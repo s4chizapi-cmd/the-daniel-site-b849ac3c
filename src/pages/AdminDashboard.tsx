@@ -2,10 +2,11 @@ import { useEffect, useState, useRef, type ElementType } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2 } from "lucide-react";
+import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2, Users, ShieldOff } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import UsersTab from "@/components/admin/UsersTab";
 
-type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "settings";
+type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "users" | "settings";
 
 const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "courses", label: "Courses", icon: BookOpen },
@@ -13,6 +14,7 @@ const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "videos", label: "Videos", icon: Video },
   { key: "youtube", label: "YouTube", icon: Youtube },
   { key: "products", label: "Products", icon: Package },
+  { key: "users", label: "Users", icon: Users },
   { key: "requests", label: "Requests", icon: CreditCard },
   { key: "settings", label: "Settings", icon: Settings },
 ];
@@ -26,18 +28,27 @@ const AdminDashboard = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfInputRef = useRef<HTMLInputElement>(null);
+  const [authState, setAuthState] = useState<"checking" | "ok" | "denied">("checking");
 
   useEffect(() => {
     let isMounted = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT" && isMounted) navigate("/admin");
     });
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
       if (!isMounted) return;
-      if (!session?.user) { navigate("/admin"); return; }
+      if (!session?.user) { setAuthState("denied"); navigate("/admin"); return; }
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
-      if (isMounted && !roles?.some((r) => r.role === "admin")) navigate("/admin");
-    });
+      if (!isMounted) return;
+      if (roles?.some((r) => r.role === "admin")) {
+        setAuthState("ok");
+      } else {
+        setAuthState("denied");
+        toast.error("Admin access required");
+        setTimeout(() => navigate("/admin"), 600);
+      }
+    })();
     return () => { isMounted = false; subscription.unsubscribe(); };
   }, [navigate]);
 
@@ -61,12 +72,13 @@ const AdminDashboard = () => {
     },
   });
 
-  const getTableName = () => {
-    if (activeTab === "videos") return "recorded_videos" as const;
-    if (activeTab === "youtube") return "youtube_videos" as const;
-    if (activeTab === "requests") return "payment_requests" as const;
-    if (activeTab === "settings") return "site_settings" as const;
-    return activeTab;
+  const getTableName = (): "courses" | "live_classes" | "products" | "recorded_videos" | "youtube_videos" | "payment_requests" | "site_settings" => {
+    if (activeTab === "videos") return "recorded_videos";
+    if (activeTab === "youtube") return "youtube_videos";
+    if (activeTab === "requests") return "payment_requests";
+    if (activeTab === "settings") return "site_settings";
+    if (activeTab === "users") return "courses"; // unused for users tab
+    return activeTab as "courses" | "live_classes" | "products";
   };
 
   const deleteMutation = useMutation({
@@ -231,6 +243,27 @@ const AdminDashboard = () => {
 
   const isCrudTab = ["courses", "live_classes", "videos", "products", "youtube"].includes(activeTab);
   const items = isCrudTab ? getItems() : [];
+
+  if (authState === "checking") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Loader2 size={16} className="animate-spin" /> Verifying admin access...
+        </div>
+      </div>
+    );
+  }
+  if (authState === "denied") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center">
+          <ShieldOff size={42} className="mx-auto text-destructive mb-3" />
+          <h2 className="font-display text-xl font-bold text-foreground">Access denied</h2>
+          <p className="text-sm text-muted-foreground mt-1">Redirecting to admin login...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -553,6 +586,11 @@ const AdminDashboard = () => {
               </div>}
             </div>
           </>
+        )}
+
+        {/* Users Tab */}
+        {activeTab === "users" && (
+          <UsersTab courses={courses || []} />
         )}
 
         {/* Payment Requests Tab */}
