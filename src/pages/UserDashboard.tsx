@@ -349,9 +349,9 @@ const UserDashboard = () => {
                                           {video.duration && (
                                             <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
                                           )}
-                                          {watched && (
-                                            <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
-                                              <CheckCircle2 size={10} /> Watched
+                                          {video.is_preview && (
+                                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-orange px-2 py-0.5 text-[10px] font-bold text-white">
+                                              FREE PREVIEW
                                             </span>
                                           )}
                                           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
@@ -374,16 +374,28 @@ const UserDashboard = () => {
                                     <div className="p-4">
                                       <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
                                       {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
-                                      {video.video_url ? (
-                                        <button
-                                          onClick={() => setPlayerVideo(video)}
-                                          className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
-                                        >
-                                          <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
-                                        </button>
-                                      ) : (
-                                        <span className="mt-3 inline-block text-xs text-muted-foreground">Video not available</span>
-                                      )}
+                                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                                        {video.video_url ? (
+                                          <button
+                                            onClick={() => setPlayerVideo(video)}
+                                            className="inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
+                                          >
+                                            <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
+                                          </button>
+                                        ) : (
+                                          <span className="text-xs text-muted-foreground">Video not available</span>
+                                        )}
+                                        {video.resource_url && (
+                                          <a
+                                            href={video.resource_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-secondary transition"
+                                          >
+                                            📎 {video.resource_label || "Resource"}
+                                          </a>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
                                 );
