@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Play, Youtube } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 
 const fallbackVideos = [
@@ -31,27 +30,18 @@ const YouTubeSection = () => {
       <div className="absolute top-0 left-0 w-full h-[1px] luxury-line opacity-20" />
       
       <div className="mx-auto max-w-7xl relative">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-20"
-        >
+        <div className="text-center mb-20">
           <p className="text-[11px] font-bold tracking-[0.5em] uppercase text-primary mb-6">— Free Tutorials</p>
           <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl text-foreground">
             Learn & <span className="text-gradient italic">Grow</span>
           </h2>
           <div className="luxury-line w-32 mx-auto mt-12 opacity-40" />
-        </motion.div>
+        </div>
 
         <div className={`grid gap-10 ${displayVideos.length === 1 ? "max-w-3xl mx-auto" : displayVideos.length === 2 ? "md:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
-          {displayVideos.map((video: any, idx) => (
-            <motion.div 
+          {displayVideos.map((video: any) => (
+            <div 
               key={video.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1 }}
               className="group relative rounded-none border border-black/5 bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/30"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-secondary/50">
@@ -90,7 +80,7 @@ const YouTubeSection = () => {
                   <h3 className="font-display text-xl text-foreground/90 leading-tight group-hover:text-primary transition-colors duration-500">{video.title}</h3>
                 </div>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
       </div>
