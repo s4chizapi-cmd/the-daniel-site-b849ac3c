@@ -58,18 +58,16 @@ const Footer = () => {
         <div className="grid gap-16 lg:grid-cols-6 mb-16">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-8">
-              <div className="h-8 w-8 flex items-center justify-center border border-primary/30 rotate-45 gold-pulse">
-                <span className="font-display text-sm text-primary -rotate-45">JP</span>
-              </div>
+              <img src={danielAvatar.url} alt="Daniel Brooks" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
                   The <span className="text-gradient italic font-bold">Daniel</span>
                 </span>
-                <span className="text-[8px] uppercase tracking-[0.3em] text-primary font-bold mt-1">The Master</span>
+                <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1">by Daniel Brooks</span>
               </div>
             </div>
             <p className="max-w-xs text-[15px] text-muted-foreground/80 leading-relaxed font-light mb-10">
-              USA Based Social Media Growth Tools. High-quality support and fast growth for all your accounts.
+              Premium courses, live classes, and growth tools — curated by Daniel Brooks. Learn deep, grow fast.
             </p>
             <div className="flex gap-4">
               {socials.map((s) => (
