@@ -1,162 +1,145 @@
-import { Globe, Zap, ShieldCheck, ArrowRight, CheckCircle2, XCircle, Sparkles, Lock, Cpu } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
+import CourseDetailModal from "./CourseDetailModal";
+import PaymentModal from "./PaymentModal";
 
-const platforms = [
-  {
-    id: "pro",
-    title: "OrganicSMM Pro",
-    subtitle: "FULL ACCESS TO THE 1% SECRETS",
-    description: "Unlock the exact systems, AI scripts, and exclusive Whop strategies that generate real wealth. Stop guessing and start copying what actually works right now.",
-    price: "$10",
-    period: "PER MONTH (LIMITED TIME OFFER)",
-    lifetime: "$99 ONE-TIME PASSPORT",
-    features: [
-      "Private $1k/Day Strategies",
-      "Exclusive Whop Blueprints",
-      "Done-For-You AI Scripts",
-      "VIP Inner Circle Access",
-      "Secret Automated Hacks",
-      "24/7 Elite Mentorship",
-    ],
-    missingFeatures: [],
-    theme: "amber",
-    accent: "#fbbf24",
-    link: "https://organicsmm.pro",
-    tag: "GUARANTEED ROI",
-    icon: ShieldCheck,
-  },
-  {
-    id: "lite",
-    title: "OrganicSMM Lite",
-    subtitle: "TASTER OF THE REAL POTENTIAL",
-    description: "A glimpse into how the elite make money online. Good for absolute beginners, but missing the heavy-hitting strategies that scale automatically.",
-    price: "FREE",
-    period: "FOREVER",
-    lifetime: "MAJOR SECRETS LOCKED",
-    features: [
-      "Basic Earning Guides",
-      "Public Community Access",
-      "Standard Growth Tips",
-      "Email Support",
-    ],
-    missingFeatures: [
-      "Private $1k/Day Strategies",
-      "Exclusive Whop Blueprints",
-      "Done-For-You AI Scripts",
-    ],
-    theme: "zinc",
-    accent: "#a1a1aa",
-    link: "https://organicsmm.online",
-    tag: "BEGINNER ACCESS",
-    icon: Lock,
-  },
-];
+interface Course {
+  id: string;
+  title: string;
+  description: string | null;
+  price: string;
+  original_price: string | null;
+  tag: string | null;
+  duration: string | null;
+  features: string[] | null;
+  image_url: string | null;
+  pdf_url: string | null;
+}
 
 const Courses = () => {
+  const [selected, setSelected] = useState<Course | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [payOpen, setPayOpen] = useState(false);
+
+  const { data: courses, isLoading } = useQuery({
+    queryKey: ["public_courses"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("courses")
+        .select("*")
+        .eq("is_active", true)
+        .order("created_at", { ascending: true });
+      if (error) throw error;
+      return (data || []) as Course[];
+    },
+  });
+
+  const openDetail = (c: Course) => {
+    setSelected(c);
+    setDetailOpen(true);
+  };
+
+  const handleEnroll = (c: Course) => {
+    setSelected(c);
+    setDetailOpen(false);
+    setTimeout(() => setPayOpen(true), 150);
+  };
+
   return (
     <section id="courses" className="relative py-20 px-6 sm:px-10 overflow-hidden mesh-bg">
-      {/* Background Decor */}
       <div className="absolute top-0 right-0 w-[50%] h-full bg-primary/5 blur-[120px] rounded-full opacity-20 pointer-events-none translate-x-1/2" />
-      <div className="absolute bottom-0 left-0 w-[50%] h-full bg-primary/5 blur-[120px] rounded-full opacity-10 pointer-events-none -translate-x-1/2" />
-      
+
       <div className="mx-auto max-w-7xl relative">
         <div className="text-center mb-16">
           <div className="flex items-center justify-center gap-3 mb-6">
             <div className="h-[1px] w-12 bg-primary/30" />
-            <span className="text-[10px] font-bold tracking-[0.6em] uppercase text-primary">High Quality Growth</span>
+            <span className="text-[10px] font-bold tracking-[0.6em] uppercase text-primary">Premium Programs</span>
             <div className="h-[1px] w-12 bg-primary/30" />
           </div>
           <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl text-foreground leading-[1.1] tracking-tighter">
-            Our <br />
-            <span className="text-gradient italic font-bold">Platforms</span>
+            Our <span className="text-gradient italic font-bold">Courses</span>
           </h2>
+          <p className="mt-6 max-w-2xl mx-auto text-base text-muted-foreground">
+            Tap any course to see the full breakdown, syllabus and what you'll learn.
+          </p>
         </div>
 
-        <div className="grid gap-16 lg:grid-cols-2 max-w-6xl mx-auto">
-          {platforms.map((platform, idx) => (
-            <div
-              key={platform.id}
-              className="luxury-card group bg-white text-zinc-950"
-            >
-              <div className="p-10 sm:p-12 h-full flex flex-col">
-                {/* Header Section */}
-                <div className="flex items-start justify-between mb-12">
-                  <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 border border-black/5 bg-black/5 mb-6">
-                      <Sparkles size={10} className="text-primary" />
-                      <span className="text-[9px] font-bold tracking-[0.3em] uppercase text-foreground/70">{platform.tag}</span>
-                    </div>
-                    <h3 className="font-display text-4xl sm:text-5xl text-foreground mb-3 tracking-tight">{platform.title}</h3>
-                    <p className="text-[10px] font-bold tracking-[0.4em] uppercase" style={{ color: platform.accent }}>{platform.subtitle}</p>
-                  </div>
-                  <div className="h-14 w-14 flex items-center justify-center border border-black/5 bg-black/5 rotate-45">
-                    <platform.icon size={22} className="-rotate-45" style={{ color: platform.accent }} />
-                  </div>
-                </div>
-
-                <div className="luxury-line opacity-20 mb-12 shadow-sm" />
-
-                <p className="text-[16px] text-zinc-700 leading-relaxed font-medium mb-12 min-h-[80px]">
-                  {platform.description}
-                </p>
-
-                {/* Features Section */}
-                <div className="space-y-5 mb-16 flex-grow">
-                  {platform.features.map((feature) => (
-                    <div key={feature} className="flex items-center gap-4 group/feature">
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full border border-black/5 bg-black/5">
-                        <CheckCircle2 size={12} style={{ color: platform.accent }} className="font-bold border-2" />
-                      </div>
-                      <span className="text-[13px] text-zinc-800 font-semibold tracking-wide">{feature}</span>
-                    </div>
-                  ))}
-                  {platform.missingFeatures.map((feature) => (
-                    <div key={feature} className="flex items-center gap-4">
-                      <div className="flex h-5 w-5 items-center justify-center rounded-full border border-black/10 bg-black/5 shadow-sm">
-                        <XCircle size={12} className="text-red-500 font-bold" />
-                      </div>
-                      <span className="text-[13px] text-zinc-500 font-medium tracking-wide line-through decoration-zinc-400">{feature}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Footer / CTA Section */}
-                <div className="mt-auto pt-10 border-t border-black/5 flex flex-col sm:flex-row sm:items-end justify-between gap-8">
-                  <div className="order-2 sm:order-1">
-                    <p className="text-[9px] font-bold tracking-[0.4em] uppercase text-muted-foreground/60 mb-2">{platform.period}</p>
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display text-5xl sm:text-6xl text-foreground">{platform.price}</span>
-                    </div>
-                    <p className="text-[10px] font-bold tracking-[0.2em] text-primary mt-3 uppercase border-l-2 border-primary/40 pl-3">
-                      {platform.lifetime}
-                    </p>
-                  </div>
-
-                  <a
-                    href={platform.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="order-1 sm:order-2 inline-flex items-center justify-center gap-3 px-8 sm:px-10 py-5 text-[11px] font-bold tracking-[0.4em] uppercase text-primary-foreground shadow-2xl w-full sm:w-auto"
-                    style={{ backgroundColor: platform.theme === "amber" ? "#b45309" : "#3f3f46" }}
-                  >
-                    Get Access Now <ArrowRight size={14} />
-                  </a>
-                </div>
-              </div>
-
-              {/* Decorative Corner */}
-              <div className="absolute top-0 right-0 w-2 h-2 border-t border-r border-black/10" />
-              <div className="absolute bottom-0 left-0 w-2 h-2 border-b border-l border-black/10" />
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-32 text-center">
-          <div className="inline-flex items-center gap-4 px-8 py-4 border border-black/5 bg-white/60 rounded-none backdrop-blur-xl shadow-2xl">
-            <Cpu size={14} className="text-primary" />
-            <span className="text-[10px] font-bold tracking-[0.4em] uppercase text-zinc-600">Global Distribution Nodes: <span className="text-primary">Operational</span></span>
+        {isLoading ? (
+          <div className="flex items-center justify-center py-20">
+            <Loader2 className="animate-spin text-primary" size={32} />
           </div>
-        </div>
+        ) : !courses || courses.length === 0 ? (
+          <p className="text-center text-muted-foreground py-20">No courses available yet. Check back soon.</p>
+        ) : (
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {courses.map((c) => (
+              <button
+                key={c.id}
+                onClick={() => openDetail(c)}
+                className="group relative text-left bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
+              >
+                <div className="relative h-48 w-full overflow-hidden bg-muted">
+                  {c.image_url ? (
+                    <img
+                      src={c.image_url}
+                      alt={c.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-gradient-to-br from-primary/30 via-primary/10 to-transparent" />
+                  )}
+                  {c.tag && (
+                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
+                      <Sparkles size={10} /> {c.tag}
+                    </span>
+                  )}
+                </div>
+
+                <div className="p-6">
+                  <h3 className="font-display text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                    {c.title}
+                  </h3>
+                  {c.description && (
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{c.description}</p>
+                  )}
+
+                  <div className="flex items-center justify-between pt-4 border-t border-border">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-2xl font-bold text-foreground">{c.price}</span>
+                      {c.original_price && (
+                        <span className="text-sm text-muted-foreground line-through">{c.original_price}</span>
+                      )}
+                    </div>
+                    {c.duration && (
+                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock size={12} /> {c.duration}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
+                    View Details <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
+
+      <CourseDetailModal
+        course={selected}
+        isOpen={detailOpen}
+        onClose={() => setDetailOpen(false)}
+        onEnroll={handleEnroll}
+      />
+      <PaymentModal
+        isOpen={payOpen}
+        onClose={() => setPayOpen(false)}
+        course={selected ? { id: selected.id, title: selected.title, price: selected.price } : null}
+      />
     </section>
   );
 };
