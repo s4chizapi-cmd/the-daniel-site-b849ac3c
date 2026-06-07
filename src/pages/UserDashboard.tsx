@@ -417,6 +417,13 @@ const UserDashboard = () => {
           </div>
         )}
       </div>
+
+      <VideoPlayer
+        open={!!playerVideo}
+        onClose={() => setPlayerVideo(null)}
+        video={playerVideo}
+        userId={user?.id || null}
+      />
     </div>
   );
 };
