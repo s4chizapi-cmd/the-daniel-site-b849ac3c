@@ -3,11 +3,10 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, ExternalLink, Settings, FileText, Loader2 } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
@@ -31,12 +30,6 @@ const UserDashboard = () => {
         setIsAdmin(!!roles?.some((r) => r.role === "admin"));
       }
 
-      // Self-heal: ensure approved requests always create enrollment rows
-      const { error } = await supabase.rpc("sync_my_enrollments");
-      if (!error && isMounted) {
-        queryClient.invalidateQueries({ queryKey: ["user_enrollments", user.id] });
-      }
-
       if (isMounted) setAuthReady(true);
     };
 
@@ -56,7 +49,7 @@ const UserDashboard = () => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [navigate, queryClient]);
+  }, [navigate]);
 
   const { data: enrollments } = useQuery({
     queryKey: ["user_enrollments", user?.id],
