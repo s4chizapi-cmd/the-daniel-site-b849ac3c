@@ -220,7 +220,8 @@ const AdminDashboard = () => {
   const handleSave = () => {
     const data: Record<string, unknown> = {};
     getFields().forEach((f) => {
-      if (f.key === "features") data[f.key] = formData[f.key]?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      if (f.key === "features") data[f.key] = (formData[f.key] as string)?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+      else if (f.type === "toggle") data[f.key] = !!formData[f.key];
       else if (f.key === "course_id") data[f.key] = formData[f.key] || null;
       else data[f.key] = formData[f.key] || null;
     });
