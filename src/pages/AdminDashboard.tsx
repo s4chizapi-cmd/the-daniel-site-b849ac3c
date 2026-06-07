@@ -2,7 +2,7 @@ import { useEffect, useState, useRef, type ElementType } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2 } from "lucide-react";
+import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2, Users, ShieldCheck, ShieldOff, UserPlus, Mail } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "users" | "settings";
