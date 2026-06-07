@@ -349,6 +349,11 @@ const UserDashboard = () => {
                                           {video.duration && (
                                             <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
                                           )}
+                                          {watched && (
+                                            <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+                                              <CheckCircle2 size={10} /> Watched
+                                            </span>
+                                          )}
                                           {video.is_preview && (
                                             <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-orange px-2 py-0.5 text-[10px] font-bold text-white">
                                               FREE PREVIEW
