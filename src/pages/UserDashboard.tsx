@@ -35,14 +35,15 @@ const UserDashboard = () => {
 
     bootstrap();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
-      if (!session?.user) {
+      // Only react to explicit sign-out; ignore INITIAL_SESSION/TOKEN_REFRESHED noise
+      if (event === "SIGNED_OUT") {
         setUser(null);
         navigate("/auth");
         return;
       }
-      setUser(session.user);
+      if (session?.user) setUser(session.user);
     });
 
     return () => {
