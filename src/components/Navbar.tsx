@@ -62,14 +62,19 @@ const Navbar = () => {
     };
 
     const start = () => void loadAuthState();
-    const idleId = "requestIdleCallback" in window
-      ? window.requestIdleCallback(start, { timeout: 1200 })
-      : window.setTimeout(start, 400);
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const usingIdle = Boolean(idleWindow.requestIdleCallback);
+    const idleId = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(start, { timeout: 1200 })
+      : globalThis.setTimeout(start, 400);
 
     return () => {
       isMounted = false;
-      if ("cancelIdleCallback" in window && typeof idleId === "number") window.cancelIdleCallback(idleId);
-      else window.clearTimeout(idleId as number);
+      if (usingIdle) idleWindow.cancelIdleCallback?.(idleId as number);
+      else globalThis.clearTimeout(idleId);
       subscription?.unsubscribe();
     };
   }, []);
