@@ -1,5 +1,5 @@
 import { Link as RouterLink, useLocation as useRouterLocation, useNavigate as useRouterNavigate } from "@tanstack/react-router";
-import type { AnchorHTMLAttributes, ReactNode } from "react";
+import { useCallback, type AnchorHTMLAttributes, type ReactNode } from "react";
 
 type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
   to: string;
@@ -24,7 +24,7 @@ export function Link({ to, children, ...props }: LinkProps) {
 
 export function useNavigate() {
   const navigate = useRouterNavigate();
-  return (to: string) => navigate({ to: to as never });
+  return useCallback((to: string) => navigate({ to: to as never }), [navigate]);
 }
 
 export function useLocation() {

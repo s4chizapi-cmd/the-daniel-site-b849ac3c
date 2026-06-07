@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, useTransition } from "react";
 import { Radio, Clock, FileText, Calendar, CheckCircle2 } from "lucide-react";
 const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
@@ -48,6 +48,7 @@ function formatCountdown(ms: number): string {
 export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [tick, setTick] = useState(0);
   const [joined, setJoined] = useState(false);
+  const [isPending, startTransition] = useTransition();
   useEffect(() => {
     if (cls.is_live_now || !cls.scheduled_at) return;
     const currentState = deriveState(cls).state;
@@ -120,10 +121,12 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
       <div className="mt-4 flex flex-wrap gap-2">
         {canJoin ? (
           <button
-            onClick={() => setJoined(true)}
+            onClick={() => startTransition(() => setJoined(true))}
+            disabled={isPending}
             className="inline-flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105"
           >
-            <Radio size={14} /> {state === "live" ? "Join Live Now" : "Enter Room"}
+            {isPending ? <Clock size={14} className="animate-spin" /> : <Radio size={14} />}
+            {isPending ? "Opening..." : state === "live" ? "Join Live Now" : "Enter Room"}
           </button>
         ) : state === "ended" ? (
           <span className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-bold text-muted-foreground">
@@ -150,10 +153,28 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
       </div>
     </div>
     {joined && (
-      <Suspense fallback={null}>
+      <Suspense fallback={<LiveRoomFallback title={cls.title} onClose={() => setJoined(false)} />}>
         <LiveRoom liveClassId={cls.id} title={cls.title} onClose={() => setJoined(false)} />
       </Suspense>
     )}
     </>
+  );
+}
+
+function LiveRoomFallback({ title, onClose }: { title: string; onClose: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[100] flex flex-col bg-background">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-3">
+        <h2 className="truncate font-display text-base font-bold">{title}</h2>
+        <button onClick={onClose} className="rounded-full p-2 text-muted-foreground hover:bg-secondary hover:text-foreground" aria-label="Close">
+          ✕
+        </button>
+      </div>
+      <div className="flex flex-1 items-center justify-center">
+        <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <Clock size={16} className="animate-spin text-primary" /> Opening live class...
+        </div>
+      </div>
+    </div>
   );
 }
