@@ -146,5 +146,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
         )}
       </div>
     </div>
+    {joined && <LiveRoom liveClassId={cls.id} title={cls.title} onClose={() => setJoined(false)} />}
+    </>
   );
 }
