@@ -29,6 +29,7 @@ const AdminDashboard = () => {
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const [authState, setAuthState] = useState<"checking" | "ok" | "denied">("checking");
+  const [broadcastingClass, setBroadcastingClass] = useState<{ id: string; title: string } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
