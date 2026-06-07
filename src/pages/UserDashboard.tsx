@@ -43,9 +43,6 @@ const UserDashboard = () => {
       }
       setUser(session.user);
       setAuthReady(true);
-      supabase.from("user_roles").select("role").eq("user_id", session.user.id).then(({ data: roles }) => {
-        if (isMounted) setIsAdmin(!!roles?.some((r) => r.role === "admin"));
-      });
     });
 
     return () => {
@@ -118,7 +115,7 @@ const UserDashboard = () => {
 
   const { data: requests } = useQuery({
     queryKey: ["user_requests", user?.id],
-    enabled: !!user && activeTab === "recorded",
+    enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase
         .from("payment_requests")
@@ -131,7 +128,7 @@ const UserDashboard = () => {
 
   const { data: progress } = useQuery({
     queryKey: ["video_progress", user?.id],
-    enabled: !!user,
+    enabled: !!user && activeTab === "recorded",
     queryFn: async () => {
       const { data } = await supabase
         .from("video_progress")
