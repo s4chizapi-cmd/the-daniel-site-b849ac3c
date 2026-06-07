@@ -1,20 +1,22 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
-import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, ExternalLink, Settings, FileText, Loader2 } from "lucide-react";
+import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, ExternalLink, Settings, FileText, Loader2, Calendar, GraduationCap } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+
+type Tab = "live" | "recorded" | "syllabus";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
+  const [activeCourse, setActiveCourse] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>("live");
 
   useEffect(() => {
     let isMounted = true;
 
-    // Register listener FIRST so we don't miss any events
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
       if (event === "SIGNED_OUT") {
@@ -24,7 +26,6 @@ const UserDashboard = () => {
       }
       if (session?.user) {
         setUser(session.user);
-        // Defer role fetch so we never block the auth callback
         setTimeout(async () => {
           const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
           if (isMounted) setIsAdmin(!!roles?.some((r) => r.role === "admin"));
@@ -32,7 +33,6 @@ const UserDashboard = () => {
       }
     });
 
-    // Then hydrate from existing session (synchronous read from localStorage)
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!isMounted) return;
       if (!session?.user) {
@@ -67,13 +67,20 @@ const UserDashboard = () => {
 
   const enrolledCourseIds = (enrollments || []).map((e: any) => e.course_id);
 
+  // Auto-select first course
+  useEffect(() => {
+    if (!activeCourse && enrolledCourseIds.length > 0) {
+      setActiveCourse(enrolledCourseIds[0]);
+    }
+  }, [enrolledCourseIds, activeCourse]);
+
   const { data: liveClasses } = useQuery({
     queryKey: ["user_live_classes", enrolledCourseIds],
     enabled: enrolledCourseIds.length > 0,
     queryFn: async () => {
       const { data } = await supabase
         .from("live_classes")
-        .select("*, courses(title)")
+        .select("*")
         .in("course_id", enrolledCourseIds)
         .eq("is_active", true)
         .order("created_at", { ascending: false });
@@ -87,7 +94,7 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("recorded_videos")
-        .select("*, courses(title)")
+        .select("*")
         .in("course_id", enrolledCourseIds)
         .eq("is_active", true)
         .order("created_at", { ascending: false });
@@ -137,23 +144,29 @@ const UserDashboard = () => {
 
   if (!user) return null;
 
+  const currentEnrollment = enrollments?.find((e: any) => e.course_id === activeCourse);
+  const currentCourse = currentEnrollment?.courses;
+  const courseLive = (liveClasses || []).filter((c: any) => c.course_id === activeCourse);
+  const courseRecorded = (recordedVideos || []).filter((v: any) => v.course_id === activeCourse);
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="border-b border-border bg-card">
+      {/* Top bar */}
+      <div className="border-b border-border bg-card sticky top-0 z-30 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <ArrowLeft size={16} /> Home
             </Link>
-            <h1 className="font-display text-xl font-black text-gradient">My Dashboard</h1>
+            <h1 className="font-display text-xl font-black text-gradient">My Learning</h1>
           </div>
           <div className="flex items-center gap-3">
             {isAdmin && (
-              <Link to="/admin/dashboard" className="flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
-                <Settings size={16} /> Admin Panel
+              <Link to="/admin/dashboard" className="hidden sm:flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
+                <Settings size={16} /> Admin
               </Link>
             )}
-            <span className="text-sm text-muted-foreground hidden sm:block">{user.email}</span>
+            <span className="text-sm text-muted-foreground hidden md:block">{user.email}</span>
             <button onClick={handleLogout} className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary transition-colors">
               <LogOut size={16} /> Logout
             </button>
@@ -162,141 +175,206 @@ const UserDashboard = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {/* Enrolled Courses */}
-        <h2 className="font-display text-2xl font-extrabold text-foreground mb-6 flex items-center gap-2">
-          <BookOpen size={24} className="text-primary" /> My Courses
-        </h2>
+        {/* Welcome */}
+        <div className="mb-8">
+          <p className="text-sm text-muted-foreground">Welcome back,</p>
+          <h2 className="font-display text-3xl font-extrabold text-foreground">
+            {user.user_metadata?.full_name || user.email?.split("@")[0]} 👋
+          </h2>
+        </div>
+
+        {/* Stats */}
+        <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+          <StatCard icon={<GraduationCap size={20} />} label="Courses" value={enrollments?.length || 0} />
+          <StatCard icon={<Radio size={20} />} label="Live Classes" value={liveClasses?.length || 0} />
+          <StatCard icon={<Video size={20} />} label="Recorded" value={recordedVideos?.length || 0} />
+        </div>
+
         {enrollments && enrollments.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-12">
-            {enrollments.map((enrollment: any) => (
-              <div key={enrollment.id} className="rounded-2xl border border-accent/30 bg-card p-6 shadow-card">
-                <div className="flex items-center gap-2 mb-2">
-                  <CheckCircle size={16} className="text-accent" />
-                  <span className="text-xs font-bold text-accent uppercase">Enrolled</span>
-                </div>
-                <h3 className="font-display text-lg font-bold text-foreground">{enrollment.courses?.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{enrollment.courses?.description}</p>
-                {enrollment.courses?.pdf_url && (
-                  <a href={enrollment.courses.pdf_url} target="_blank" rel="noreferrer"
-                    className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-cyan hover:underline">
-                    <FileText size={14} /> Download Course Material (PDF)
-                  </a>
-                )}
-                <p className="mt-3 text-xs text-muted-foreground">
-                  Enrolled on: {new Date(enrollment.enrolled_at).toLocaleDateString("en-IN")}
-                </p>
+          <>
+            {/* Course tabs */}
+            <div className="mb-6">
+              <h3 className="text-xs font-bold tracking-[0.3em] uppercase text-muted-foreground mb-3">My Courses</h3>
+              <div className="flex gap-2 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+                {enrollments.map((e: any) => (
+                  <button
+                    key={e.id}
+                    onClick={() => { setActiveCourse(e.course_id); setActiveTab("live"); }}
+                    className={`shrink-0 px-5 py-3 rounded-xl border text-sm font-bold transition ${
+                      activeCourse === e.course_id
+                        ? "bg-primary text-primary-foreground border-primary shadow-lg"
+                        : "bg-card text-foreground border-border hover:border-primary/40"
+                    }`}
+                  >
+                    {e.courses?.title}
+                  </button>
+                ))}
               </div>
-            ))}
-          </div>
+            </div>
+
+            {/* Active course content */}
+            {currentCourse && (
+              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card mb-12">
+                {/* Course header */}
+                <div className="relative">
+                  {currentCourse.image_url ? (
+                    <div className="h-40 sm:h-56 w-full overflow-hidden">
+                      <img src={currentCourse.image_url} alt={currentCourse.title} className="w-full h-full object-cover" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+                    </div>
+                  ) : (
+                    <div className="h-32 bg-gradient-to-br from-primary/30 via-primary/10 to-transparent" />
+                  )}
+                  <div className="p-6 sm:p-8">
+                    <div className="flex items-center gap-2 mb-2">
+                      <CheckCircle size={14} className="text-accent" />
+                      <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-accent">Enrolled</span>
+                    </div>
+                    <h3 className="font-display text-2xl sm:text-3xl font-extrabold text-foreground mb-2">{currentCourse.title}</h3>
+                    {currentCourse.description && (
+                      <p className="text-sm text-muted-foreground line-clamp-2 max-w-2xl">{currentCourse.description}</p>
+                    )}
+                    <p className="mt-3 text-xs text-muted-foreground inline-flex items-center gap-1.5">
+                      <Calendar size={12} /> Enrolled {new Date(currentEnrollment.enrolled_at).toLocaleDateString("en-IN")}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Tabs */}
+                <div className="border-t border-border flex">
+                  {[
+                    { id: "live" as Tab, label: "Live Classes", icon: Radio, count: courseLive.length },
+                    { id: "recorded" as Tab, label: "Recorded", icon: Video, count: courseRecorded.length },
+                    { id: "syllabus" as Tab, label: "Syllabus", icon: FileText, count: currentCourse.pdf_url ? 1 : 0 },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      onClick={() => setActiveTab(t.id)}
+                      className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold border-b-2 transition ${
+                        activeTab === t.id
+                          ? "border-primary text-primary bg-primary/5"
+                          : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                      }`}
+                    >
+                      <t.icon size={16} />
+                      <span className="hidden sm:inline">{t.label}</span>
+                      <span className="text-xs opacity-60">({t.count})</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Tab content */}
+                <div className="p-4 sm:p-6">
+                  {activeTab === "live" && (
+                    courseLive.length > 0 ? (
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        {courseLive.map((cls: any) => (
+                          <div key={cls.id} className="rounded-xl border border-border bg-background p-5 hover:border-primary/30 transition">
+                            <div className="flex items-center justify-between mb-3">
+                              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                                cls.class_type === "Live" ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent"
+                              }`}>
+                                {cls.class_type === "Live" ? "🔴 Live" : "📅 Scheduled"}
+                              </span>
+                              {cls.spots && <span className="text-xs text-muted-foreground">{cls.spots}</span>}
+                            </div>
+                            <h4 className="font-display text-base font-bold text-foreground">{cls.title}</h4>
+                            {cls.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{cls.description}</p>}
+                            <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
+                              {cls.schedule_date && <span className="bg-secondary rounded-full px-2.5 py-1">📅 {cls.schedule_date}</span>}
+                              {cls.schedule_time && <span className="bg-secondary rounded-full px-2.5 py-1">🕐 {cls.schedule_time}</span>}
+                            </div>
+                            <div className="mt-4 flex flex-wrap gap-2">
+                              {cls.meeting_link && (
+                                <a href={cls.meeting_link} target="_blank" rel="noreferrer"
+                                  className="inline-flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
+                                  <ExternalLink size={14} /> Join Now
+                                </a>
+                              )}
+                              {cls.pdf_url && (
+                                <a href={cls.pdf_url} target="_blank" rel="noreferrer"
+                                  className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-secondary transition">
+                                  <FileText size={14} /> PDF
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <EmptyState icon={<Radio size={36} />} text="No live classes scheduled yet." />
+                  )}
+
+                  {activeTab === "recorded" && (
+                    courseRecorded.length > 0 ? (
+                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {courseRecorded.map((video: any) => (
+                          <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
+                            {video.thumbnail_url ? (
+                              <div className="relative aspect-video overflow-hidden">
+                                <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                                {video.duration && (
+                                  <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
+                                )}
+                                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition">
+                                  <Play size={48} className="text-white" />
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="aspect-video flex items-center justify-center bg-secondary">
+                                <Play size={36} className="text-muted-foreground" />
+                              </div>
+                            )}
+                            <div className="p-4">
+                              <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
+                              {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
+                              {video.video_url && (
+                                <a href={video.video_url} target="_blank" rel="noreferrer"
+                                  className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105">
+                                  <Play size={12} /> Watch
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : <EmptyState icon={<Video size={36} />} text="No recorded videos uploaded yet." />
+                  )}
+
+                  {activeTab === "syllabus" && (
+                    currentCourse.pdf_url ? (
+                      <div className="rounded-xl border border-border bg-background p-6 flex flex-col sm:flex-row items-center gap-4">
+                        <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                          <FileText size={28} className="text-primary" />
+                        </div>
+                        <div className="flex-1 text-center sm:text-left">
+                          <h4 className="font-display text-lg font-bold text-foreground">Course Syllabus</h4>
+                          <p className="text-sm text-muted-foreground">Complete syllabus and study material for {currentCourse.title}</p>
+                        </div>
+                        <a href={currentCourse.pdf_url} target="_blank" rel="noreferrer"
+                          className="inline-flex items-center gap-2 rounded-full gradient-cta px-6 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
+                          <FileText size={14} /> Download PDF
+                        </a>
+                      </div>
+                    ) : <EmptyState icon={<FileText size={36} />} text="No syllabus uploaded for this course." />
+                  )}
+                </div>
+              </div>
+            )}
+          </>
         ) : (
-          <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card mb-12">
-            <BookOpen size={40} className="mx-auto text-muted-foreground mb-3" />
-            <p className="text-muted-foreground">No courses enrolled yet.</p>
-            <Link to="/#courses" className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">
+          <div className="rounded-2xl border border-border bg-card py-16 text-center shadow-card mb-12">
+            <BookOpen size={48} className="mx-auto text-muted-foreground mb-4" />
+            <h3 className="font-display text-lg font-bold text-foreground mb-2">No courses yet</h3>
+            <p className="text-sm text-muted-foreground mb-4">Browse our catalog and enroll in your first course.</p>
+            <Link to="/" className="inline-flex items-center gap-2 rounded-full gradient-cta px-6 py-3 text-sm font-bold text-primary-foreground">
               Browse Courses →
             </Link>
           </div>
         )}
 
-        {/* Live Classes for enrolled courses */}
-        {enrolledCourseIds.length > 0 && (
-          <>
-            <h2 className="font-display text-2xl font-extrabold text-foreground mb-6 flex items-center gap-2">
-              <Radio size={24} className="text-destructive" /> My Live Classes
-            </h2>
-            {liveClasses && liveClasses.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-12">
-                {liveClasses.map((cls: any) => (
-                  <div key={cls.id} className="rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-card">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                        cls.class_type === "Live" ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent"
-                      }`}>
-                        {cls.class_type === "Live" ? "🔴 Live" : "📹 Recorded"}
-                      </span>
-                      <span className="text-xs text-muted-foreground">{cls.spots}</span>
-                    </div>
-                    <h3 className="font-display text-base sm:text-lg font-bold text-foreground">{cls.title}</h3>
-                    {cls.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{cls.description}</p>}
-                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                      {cls.schedule_date && <span className="bg-secondary rounded-full px-2.5 py-1">📅 {cls.schedule_date}</span>}
-                      {cls.schedule_time && <span className="bg-secondary rounded-full px-2.5 py-1">🕐 {cls.schedule_time}</span>}
-                    </div>
-                    {cls.courses?.title && <p className="mt-2 text-xs font-semibold text-orange">📚 {cls.courses.title}</p>}
-                    <div className="mt-4 flex flex-col sm:flex-row gap-2">
-                      {cls.meeting_link && (
-                        <a href={cls.meeting_link} target="_blank" rel="noreferrer"
-                          className="inline-flex items-center justify-center gap-2 rounded-full gradient-cta px-5 py-2.5 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
-                          <ExternalLink size={14} /> Join Meeting
-                        </a>
-                      )}
-                      {cls.pdf_url && (
-                        <a href={cls.pdf_url} target="_blank" rel="noreferrer"
-                          className="inline-flex items-center justify-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-5 py-2.5 text-sm font-bold text-cyan transition-transform hover:scale-105">
-                          <FileText size={14} /> Download PDF
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card mb-12">
-                <Radio size={40} className="mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No live classes scheduled for your courses yet.</p>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* Recorded Videos for enrolled courses */}
-        {enrolledCourseIds.length > 0 && (
-          <>
-            <h2 className="font-display text-2xl font-extrabold text-foreground mb-6 flex items-center gap-2">
-              <Video size={24} className="text-cyan" /> My Recorded Videos
-            </h2>
-            {recordedVideos && recordedVideos.length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-12">
-                {recordedVideos.map((video: any) => (
-                  <div key={video.id} className="group rounded-2xl border border-border bg-card overflow-hidden shadow-card">
-                    {video.thumbnail_url ? (
-                      <div className="relative aspect-video overflow-hidden">
-                        <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
-                        {video.duration && (
-                          <span className="absolute bottom-2 right-2 rounded-lg bg-foreground/80 px-2 py-0.5 text-xs font-medium text-background">{video.duration}</span>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="aspect-video flex items-center justify-center bg-secondary">
-                        <Play size={40} className="text-muted-foreground" />
-                      </div>
-                    )}
-                    <div className="p-4 sm:p-5">
-                      <h3 className="font-display text-base sm:text-lg font-bold text-foreground line-clamp-2">{video.title}</h3>
-                      {video.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{video.description}</p>}
-                      {video.courses?.title && <p className="mt-2 text-xs font-semibold text-orange">📚 {video.courses.title}</p>}
-                      {video.video_url && (
-                        <a href={video.video_url} target="_blank" rel="noreferrer"
-                          className="mt-4 inline-flex items-center justify-center w-full sm:w-auto gap-2 rounded-full gradient-accent px-5 py-2.5 text-sm font-bold text-accent-foreground transition-transform hover:scale-105">
-                          <Play size={14} /> Watch Now
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card mb-12">
-                <Video size={40} className="mx-auto text-muted-foreground mb-3" />
-                <p className="text-muted-foreground">No recorded videos for your courses yet.</p>
-              </div>
-            )}
-          </>
-        )}
-
         {/* Payment Requests */}
         <h2 className="font-display text-2xl font-extrabold text-foreground mb-6 flex items-center gap-2">
-          <Send size={24} className="text-orange" /> My Payment Requests
+          <Send size={24} className="text-orange" /> Payment Requests
         </h2>
         {requests && requests.length > 0 ? (
           <div className="space-y-3">
@@ -326,5 +404,26 @@ const UserDashboard = () => {
     </div>
   );
 };
+
+const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
+  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
+    <div className="flex items-center gap-3">
+      <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+        {icon}
+      </div>
+      <div>
+        <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground">{label}</p>
+        <p className="font-display text-2xl font-extrabold text-foreground">{value}</p>
+      </div>
+    </div>
+  </div>
+);
+
+const EmptyState = ({ icon, text }: { icon: React.ReactNode; text: string }) => (
+  <div className="py-12 text-center">
+    <div className="mx-auto text-muted-foreground mb-3 flex justify-center">{icon}</div>
+    <p className="text-sm text-muted-foreground">{text}</p>
+  </div>
+);
 
 export default UserDashboard;
