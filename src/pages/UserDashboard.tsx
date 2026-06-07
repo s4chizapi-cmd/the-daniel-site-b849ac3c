@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, ExternalLink, Settings, FileText, Loader2 } from "lucide-react";

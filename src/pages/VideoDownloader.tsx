@@ -1,5 +1,5 @@
 import { ArrowLeft, Download, Sparkles, ExternalLink, RefreshCw } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "@/lib/router-compat";
 import { motion } from "framer-motion";
 
 const VideoDownloader = () => {
