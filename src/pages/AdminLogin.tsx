@@ -27,9 +27,16 @@ const AdminLogin = () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { toast.error("Login failed"); setLoading(false); return; }
 
-    // Auto-assign admin for the owner email through the secure backend helper.
+    // Auto-assign admin for allowed owner emails.
     if (user.email && ADMIN_EMAILS.includes(user.email)) {
-      await supabase.rpc("claim_admin_role");
+      const { error: roleError } = await supabase
+        .from("user_roles")
+        .insert({ user_id: user.id, role: "admin" });
+      if (roleError && roleError.code !== "23505") {
+        toast.error(roleError.message);
+        setLoading(false);
+        return;
+      }
     }
 
     const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
