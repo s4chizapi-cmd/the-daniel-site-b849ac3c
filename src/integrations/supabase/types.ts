@@ -105,10 +105,12 @@ export type Database = {
           description: string | null
           id: string
           is_active: boolean | null
+          is_live_now: boolean
           meeting_link: string | null
           pdf_url: string | null
           schedule_date: string | null
           schedule_time: string | null
+          scheduled_at: string | null
           spots: string | null
           title: string
           updated_at: string
@@ -120,10 +122,12 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_live_now?: boolean
           meeting_link?: string | null
           pdf_url?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
+          scheduled_at?: string | null
           spots?: string | null
           title: string
           updated_at?: string
@@ -135,10 +139,12 @@ export type Database = {
           description?: string | null
           id?: string
           is_active?: boolean | null
+          is_live_now?: boolean
           meeting_link?: string | null
           pdf_url?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
+          scheduled_at?: string | null
           spots?: string | null
           title?: string
           updated_at?: string
@@ -345,6 +351,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      video_progress: {
+        Row: {
+          completed: boolean
+          duration_seconds: number | null
+          id: string
+          position_seconds: number
+          updated_at: string
+          user_id: string
+          video_id: string
+        }
+        Insert: {
+          completed?: boolean
+          duration_seconds?: number | null
+          id?: string
+          position_seconds?: number
+          updated_at?: string
+          user_id: string
+          video_id: string
+        }
+        Update: {
+          completed?: boolean
+          duration_seconds?: number | null
+          id?: string
+          position_seconds?: number
+          updated_at?: string
+          user_id?: string
+          video_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "video_progress_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "recorded_videos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       youtube_videos: {
         Row: {
