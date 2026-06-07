@@ -14,36 +14,37 @@ const UserDashboard = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const bootstrap = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!isMounted) return;
-
-      if (!user) {
-        setAuthReady(true);
-        navigate("/auth");
-        return;
-      }
-
-      setUser(user);
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      if (isMounted) {
-        setIsAdmin(!!roles?.some((r) => r.role === "admin"));
-      }
-
-      if (isMounted) setAuthReady(true);
-    };
-
-    bootstrap();
-
+    // Register listener FIRST so we don't miss any events
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!isMounted) return;
-      // Only react to explicit sign-out; ignore INITIAL_SESSION/TOKEN_REFRESHED noise
       if (event === "SIGNED_OUT") {
         setUser(null);
         navigate("/auth");
         return;
       }
-      if (session?.user) setUser(session.user);
+      if (session?.user) {
+        setUser(session.user);
+        // Defer role fetch so we never block the auth callback
+        setTimeout(async () => {
+          const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
+          if (isMounted) setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+        }, 0);
+      }
+    });
+
+    // Then hydrate from existing session (synchronous read from localStorage)
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!isMounted) return;
+      if (!session?.user) {
+        setAuthReady(true);
+        navigate("/auth");
+        return;
+      }
+      setUser(session.user);
+      setAuthReady(true);
+      supabase.from("user_roles").select("role").eq("user_id", session.user.id).then(({ data: roles }) => {
+        if (isMounted) setIsAdmin(!!roles?.some((r) => r.role === "admin"));
+      });
     });
 
     return () => {
