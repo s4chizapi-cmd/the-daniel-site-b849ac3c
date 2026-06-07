@@ -478,7 +478,6 @@ function RecordingFolderModal({
           <button onClick={uploadRecording} disabled={uploading} className="flex flex-1 items-center justify-center gap-2 rounded-full gradient-cta px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">
             {uploading ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />} {uploading ? "Uploading..." : "Upload"}
           </button>
-          <button onClick={onDone} disabled={uploading} className="rounded-full border border-border px-4 py-2.5 text-sm font-bold text-foreground hover:bg-secondary">Later</button>
         </div>
       </div>
     </div>
@@ -640,6 +639,10 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
       toast.error("End the class before closing the broadcaster room");
       return;
     }
+    if (isAdmin && classState.recording_status === "processing") {
+      toast.error("Upload the recording before closing");
+      return;
+    }
     onClose();
   };
 
@@ -724,7 +727,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
                 </div>
               )}
             </div>
-            <aside className={`${chatOpen ? "flex" : "hidden md:flex"} min-h-0 border-l border-border md:w-80 md:flex-col`}>
+            <aside className={`${chatOpen ? "flex" : "hidden md:flex"} min-h-0 w-full flex-1 flex-col border-l border-border md:w-80 md:flex-none`}>
               <ChatPanel liveClassId={liveClassId} isAdmin={isAdmin} onRaiseHand={raiseHand} raisedHands={raisedHands} onLowerAll={lowerAllHands} />
             </aside>
           </div>
