@@ -27,18 +27,27 @@ const AdminDashboard = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfInputRef = useRef<HTMLInputElement>(null);
+  const [authState, setAuthState] = useState<"checking" | "ok" | "denied">("checking");
 
   useEffect(() => {
     let isMounted = true;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT" && isMounted) navigate("/admin");
     });
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    (async () => {
+      const { data: { session } } = await supabase.auth.getSession();
       if (!isMounted) return;
-      if (!session?.user) { navigate("/admin"); return; }
+      if (!session?.user) { setAuthState("denied"); navigate("/admin"); return; }
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
-      if (isMounted && !roles?.some((r) => r.role === "admin")) navigate("/admin");
-    });
+      if (!isMounted) return;
+      if (roles?.some((r) => r.role === "admin")) {
+        setAuthState("ok");
+      } else {
+        setAuthState("denied");
+        toast.error("Admin access required");
+        setTimeout(() => navigate("/admin"), 600);
+      }
+    })();
     return () => { isMounted = false; subscription.unsubscribe(); };
   }, [navigate]);
 
