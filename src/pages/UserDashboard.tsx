@@ -118,6 +118,20 @@ const UserDashboard = () => {
     },
   });
 
+  const { data: progress } = useQuery({
+    queryKey: ["video_progress", user?.id, playerVideo?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("video_progress")
+        .select("video_id, position_seconds, duration_seconds, completed")
+        .eq("user_id", user.id);
+      return data || [];
+    },
+  });
+  const progressMap = new Map((progress || []).map((p: any) => [p.video_id, p]));
+
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/");
