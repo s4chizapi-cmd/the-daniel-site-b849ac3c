@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -78,10 +79,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "James Portal" },
-      { name: "description", content: "Welcome to James Portal — your gateway to something amazing." },
+      { name: "description", content: "James Portal offers social media growth courses, tools, live classes, and tutorials." },
       { name: "author", content: "James Portal" },
       { property: "og:title", content: "James Portal" },
-      { property: "og:description", content: "Welcome to James Portal — your gateway to something amazing." },
+      { property: "og:description", content: "Social media growth tools, courses, and premium learning resources." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@JamesPortal" },
@@ -120,6 +121,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <Toaster richColors position="top-right" />
     </QueryClientProvider>
   );
 }

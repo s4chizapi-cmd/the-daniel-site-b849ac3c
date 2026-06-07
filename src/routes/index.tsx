@@ -1,29 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import IndexPage from "@/pages/Index";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "James Portal" },
+      { name: "description", content: "James Portal offers social media growth courses, tools, live classes, and tutorials." },
+      { property: "og:title", content: "James Portal" },
+      { property: "og:description", content: "Social media growth tools, courses, and premium learning resources." },
     ],
   }),
-  component: Index,
+  component: IndexPage,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
