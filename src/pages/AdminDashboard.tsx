@@ -22,7 +22,7 @@ const AdminDashboard = () => {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>("courses");
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formData, setFormData] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState<Record<string, any>>({});
   const [isAdding, setIsAdding] = useState(false);
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfInputRef = useRef<HTMLInputElement>(null);
@@ -158,7 +158,7 @@ const AdminDashboard = () => {
   const getFields = (): { key: string; label: string; type?: string }[] => {
     switch (activeTab) {
       case "courses": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "original_price", label: "Original Price" }, { key: "tag", label: "Tag" }, { key: "duration", label: "Duration" }, { key: "features", label: "Features (comma separated)" }, { key: "image_url", label: "Image URL" }, { key: "external_link", label: "External Link (free/direct access URL)" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
-      case "live_classes": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "class_type", label: "Type", type: "class_type" }, { key: "schedule_date", label: "Schedule Date", type: "date" }, { key: "schedule_time", label: "Schedule Time", type: "time" }, { key: "spots", label: "Spots" }, { key: "meeting_link", label: "Meeting Link" }, { key: "course_id", label: "Link to Course" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
+      case "live_classes": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "class_type", label: "Type", type: "class_type" }, { key: "scheduled_at", label: "Scheduled Start (date & time)", type: "datetime" }, { key: "schedule_date", label: "Display Date (optional)", type: "date" }, { key: "schedule_time", label: "Display Time (optional)", type: "time" }, { key: "is_live_now", label: "🔴 Go Live Now (broadcast active)", type: "toggle" }, { key: "spots", label: "Spots" }, { key: "meeting_link", label: "Meeting / Broadcast Link" }, { key: "course_id", label: "Link to Course" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
       case "videos": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "video_url", label: "Video File / URL", type: "video" }, { key: "thumbnail_url", label: "Thumbnail URL" }, { key: "duration", label: "Duration" }, { key: "course_id", label: "Link to Course" }];
       case "youtube": return [{ key: "title", label: "Video Title" }, { key: "youtube_id", label: "YouTube Video ID (e.g. LzjPV5zmejI)" }];
       case "products": return [{ key: "title", label: "Title" }, { key: "subtitle", label: "Subtitle" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "icon", label: "Icon (Zap/BarChart3)" }, { key: "cta_text", label: "CTA Text" }, { key: "features", label: "Features (comma separated)" }, { key: "external_link", label: "External Link" }];
@@ -220,7 +220,8 @@ const AdminDashboard = () => {
   const handleSave = () => {
     const data: Record<string, unknown> = {};
     getFields().forEach((f) => {
-      if (f.key === "features") data[f.key] = formData[f.key]?.split(",").map((s) => s.trim()).filter(Boolean) || [];
+      if (f.key === "features") data[f.key] = (formData[f.key] as string)?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+      else if (f.type === "toggle") data[f.key] = !!formData[f.key];
       else if (f.key === "course_id") data[f.key] = formData[f.key] || null;
       else data[f.key] = formData[f.key] || null;
     });
@@ -333,6 +334,19 @@ const AdminDashboard = () => {
                             className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                             placeholder="https://... or upload above" />
                         </div>
+                      ) : field.type === "datetime" ? (
+                        <input type="datetime-local"
+                          value={formData[field.key] ? new Date(formData[field.key] as string).toISOString().slice(0, 16) : ""}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value ? new Date(e.target.value).toISOString() : null }))}
+                          className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                      ) : field.type === "toggle" ? (
+                        <label className="mt-1.5 flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 cursor-pointer hover:border-primary/40 transition">
+                          <input type="checkbox"
+                            checked={!!formData[field.key]}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.checked }))}
+                            className="h-5 w-5 accent-destructive cursor-pointer" />
+                          <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
+                        </label>
                       ) : (
                         <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                           className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
