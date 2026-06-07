@@ -303,6 +303,25 @@ const UserDashboard = () => {
                   {activeTab === "recorded" && (
                     courseRecorded.length > 0 ? (
                       <div className="space-y-8">
+                        {(() => {
+                          const total = courseRecorded.length;
+                          const completed = courseRecorded.filter((v: any) => progressMap.get(v.id)?.completed).length;
+                          const pct = total ? Math.round((completed / total) * 100) : 0;
+                          return (
+                            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                              <div className="flex items-center justify-between mb-2">
+                                <div>
+                                  <p className="font-display text-sm font-bold text-foreground">Course Progress</p>
+                                  <p className="text-xs text-muted-foreground">{completed} of {total} lesson{total === 1 ? "" : "s"} completed</p>
+                                </div>
+                                <span className="font-display text-2xl font-black text-primary">{pct}%</span>
+                              </div>
+                              <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                                <div className="h-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          );
+                        })()}
                         {categoryNames.map((cat) => (
                           <div key={cat}>
                             <div className="mb-3 flex items-center gap-3">
