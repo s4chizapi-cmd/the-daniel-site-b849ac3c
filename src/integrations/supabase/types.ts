@@ -167,6 +167,12 @@ export type Database = {
           meeting_link: string | null
           pdf_url: string | null
           pinned_message: string | null
+          recording_blob_url: string | null
+          recording_ended_at: string | null
+          recording_error: string | null
+          recording_started_at: string | null
+          recording_status: string
+          recording_video_id: string | null
           schedule_date: string | null
           schedule_time: string | null
           scheduled_at: string | null
@@ -188,6 +194,12 @@ export type Database = {
           meeting_link?: string | null
           pdf_url?: string | null
           pinned_message?: string | null
+          recording_blob_url?: string | null
+          recording_ended_at?: string | null
+          recording_error?: string | null
+          recording_started_at?: string | null
+          recording_status?: string
+          recording_video_id?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
           scheduled_at?: string | null
@@ -209,6 +221,12 @@ export type Database = {
           meeting_link?: string | null
           pdf_url?: string | null
           pinned_message?: string | null
+          recording_blob_url?: string | null
+          recording_ended_at?: string | null
+          recording_error?: string | null
+          recording_started_at?: string | null
+          recording_status?: string
+          recording_video_id?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
           scheduled_at?: string | null
@@ -342,9 +360,11 @@ export type Database = {
           is_active: boolean | null
           is_preview: boolean
           notes: string | null
+          recording_status: string
           resource_label: string | null
           resource_url: string | null
           sort_order: number
+          source_live_class_id: string | null
           thumbnail_url: string | null
           title: string
           updated_at: string
@@ -360,9 +380,11 @@ export type Database = {
           is_active?: boolean | null
           is_preview?: boolean
           notes?: string | null
+          recording_status?: string
           resource_label?: string | null
           resource_url?: string | null
           sort_order?: number
+          source_live_class_id?: string | null
           thumbnail_url?: string | null
           title: string
           updated_at?: string
@@ -378,9 +400,11 @@ export type Database = {
           is_active?: boolean | null
           is_preview?: boolean
           notes?: string | null
+          recording_status?: string
           resource_label?: string | null
           resource_url?: string | null
           sort_order?: number
+          source_live_class_id?: string | null
           thumbnail_url?: string | null
           title?: string
           updated_at?: string
@@ -392,6 +416,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recorded_videos_source_live_class_id_fkey"
+            columns: ["source_live_class_id"]
+            isOneToOne: false
+            referencedRelation: "live_classes"
             referencedColumns: ["id"]
           },
         ]

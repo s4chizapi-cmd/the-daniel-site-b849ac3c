@@ -49,6 +49,8 @@ export const getLiveKitToken = createServerFn({ method: "POST" })
       identity: userId,
       name: email,
       ttl: 60 * 60 * 4, // 4h
+      metadata: JSON.stringify({ role: isAdmin ? "broadcaster" : "student" }),
+      attributes: { role: isAdmin ? "broadcaster" : "student" },
     });
     at.addGrant({
       room: roomName,
