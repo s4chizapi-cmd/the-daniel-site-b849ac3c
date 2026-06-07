@@ -1,13 +1,19 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
+import Courses from "@/components/Courses";
 
-const Courses = lazy(() => import("@/components/Courses"));
-const Products = lazy(() => import("@/components/Products"));
-const LiveClasses = lazy(() => import("@/components/LiveClasses"));
-const RecordedVideos = lazy(() => import("@/components/RecordedVideos"));
-const YouTubeSection = lazy(() => import("@/components/YouTubeSection"));
-const Footer = lazy(() => import("@/components/Footer"));
+const loadProducts = () => import("@/components/Products");
+const loadLiveClasses = () => import("@/components/LiveClasses");
+const loadRecordedVideos = () => import("@/components/RecordedVideos");
+const loadYouTubeSection = () => import("@/components/YouTubeSection");
+const loadFooter = () => import("@/components/Footer");
+
+const Products = lazy(loadProducts);
+const LiveClasses = lazy(loadLiveClasses);
+const RecordedVideos = lazy(loadRecordedVideos);
+const YouTubeSection = lazy(loadYouTubeSection);
+const Footer = lazy(loadFooter);
 
 const SectionFallback = () => (
   <div className="py-16 flex justify-center">
@@ -39,7 +45,7 @@ const LazySection = ({ anchorId, estimate, children }: { anchorId?: string; esti
           observer.disconnect();
         }
       },
-      { rootMargin: "80px 0px" },
+      { rootMargin: "640px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -53,13 +59,32 @@ const LazySection = ({ anchorId, estimate, children }: { anchorId?: string; esti
 };
 
 const Index = () => {
+  useEffect(() => {
+    const preloadRest = () => {
+      void loadProducts();
+      void loadLiveClasses();
+      void loadRecordedVideos();
+      void loadYouTubeSection();
+      void loadFooter();
+    };
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const id = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(preloadRest, { timeout: 1800 })
+      : globalThis.setTimeout(preloadRest, 900);
+    return () => {
+      if (idleWindow.cancelIdleCallback) idleWindow.cancelIdleCallback(id as number);
+      else globalThis.clearTimeout(id);
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <LazySection anchorId="courses" estimate={980}>
-        <Courses />
-      </LazySection>
+      <Courses />
       <LazySection anchorId="products" estimate={1180}>
         <Products />
       </LazySection>

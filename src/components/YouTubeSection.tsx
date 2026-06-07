@@ -12,6 +12,9 @@ const YouTubeSection = () => {
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const { data: videos } = useQuery({
     queryKey: ["youtube_videos"],
+    staleTime: 5 * 60_000,
+    gcTime: 20 * 60_000,
+    refetchOnMount: false,
     queryFn: async () => {
       const { data } = await supabase
         .from("youtube_videos")

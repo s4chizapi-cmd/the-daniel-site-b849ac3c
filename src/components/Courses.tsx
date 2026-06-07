@@ -1,10 +1,13 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
 
-const CourseDetailModal = lazy(() => import("./CourseDetailModal"));
-const PaymentModal = lazy(() => import("./PaymentModal"));
+const loadCourseDetailModal = () => import("./CourseDetailModal");
+const loadPaymentModal = () => import("./PaymentModal");
+
+const CourseDetailModal = lazy(loadCourseDetailModal);
+const PaymentModal = lazy(loadPaymentModal);
 
 interface Course {
   id: string;
@@ -24,12 +27,33 @@ const Courses = () => {
   const [detailOpen, setDetailOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
 
+  useEffect(() => {
+    const preloadModals = () => {
+      void loadCourseDetailModal();
+      void loadPaymentModal();
+    };
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const id = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(preloadModals, { timeout: 2200 })
+      : globalThis.setTimeout(preloadModals, 1200);
+    return () => {
+      if (idleWindow.cancelIdleCallback) idleWindow.cancelIdleCallback(id as number);
+      else globalThis.clearTimeout(id);
+    };
+  }, []);
+
   const { data: courses, isLoading } = useQuery({
     queryKey: ["public_courses"],
+    staleTime: 5 * 60_000,
+    gcTime: 20 * 60_000,
+    refetchOnMount: false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("id,title,description,price,original_price,tag,duration,features,image_url,pdf_url,level,language,instructor,learning_outcomes,requirements,external_link")
+        .select("id,title,description,price,original_price,tag,duration,features,image_url,pdf_url")
         .eq("is_active", true)
         .order("created_at", { ascending: true })
         .limit(24);
@@ -87,6 +111,8 @@ const Courses = () => {
                     <img
                       src={c.image_url}
                       alt={c.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (

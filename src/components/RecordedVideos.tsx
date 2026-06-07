@@ -6,6 +6,9 @@ import { Link } from "@/lib/router-compat";
 const RecordedVideos = () => {
   const { data: videos } = useQuery({
     queryKey: ["recorded_videos"],
+    staleTime: 5 * 60_000,
+    gcTime: 20 * 60_000,
+    refetchOnMount: false,
     queryFn: async () => {
       const { data } = await supabase
         .from("recorded_videos")
