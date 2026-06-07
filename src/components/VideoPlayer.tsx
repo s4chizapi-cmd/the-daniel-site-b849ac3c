@@ -26,6 +26,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   const [resumeAt, setResumeAt] = useState<number | null>(null);
   const [showResume, setShowResume] = useState(false);
   const saveTimer = useRef<NodeJS.Timeout | null>(null);
+  const lastUiUpdateRef = useRef(0);
 
   // Load resume position
   useEffect(() => {
@@ -74,7 +75,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   // Save on close
   const handleClose = () => {
     const v = videoRef.current;
-    if (v && v.currentTime > 0) saveProgress(v.currentTime, v.duration || 0, v.duration ? v.currentTime / v.duration > 0.95 : false);
+    if (v && v.currentTime > 0) void saveProgress(v.currentTime, v.duration || 0, v.duration ? v.currentTime / v.duration > 0.95 : false);
     onClose();
   };
 
@@ -169,7 +170,13 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
           src={video.video_url}
           className="w-full aspect-video bg-black"
           onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
-          onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
+          onTimeUpdate={(e) => {
+            const now = performance.now();
+            if (now - lastUiUpdateRef.current > 500) {
+              lastUiUpdateRef.current = now;
+              setCurrent(e.currentTarget.currentTime);
+            }
+          }}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}

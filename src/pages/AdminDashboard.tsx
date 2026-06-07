@@ -1,11 +1,12 @@
-import { useEffect, useState, useRef, type ElementType } from "react";
+import { lazy, Suspense, useEffect, useState, useRef, type ElementType } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2, Users, ShieldOff } from "lucide-react";
-import LiveRoom from "@/components/LiveRoom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import UsersTab from "@/components/admin/UsersTab";
+
+const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
 type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "users" | "settings";
 
@@ -54,13 +55,14 @@ const AdminDashboard = () => {
     return () => { isMounted = false; subscription.unsubscribe(); };
   }, [navigate]);
 
-  const { data: courses } = useQuery({ queryKey: ["admin_courses"], queryFn: async () => { const { data } = await supabase.from("courses").select("*").order("created_at"); return data || []; } });
-  const { data: liveClasses } = useQuery({ queryKey: ["admin_live_classes"], queryFn: async () => { const { data } = await supabase.from("live_classes").select("*, courses(title)").order("created_at"); return data || []; } });
-  const { data: videos } = useQuery({ queryKey: ["admin_videos"], queryFn: async () => { const { data } = await supabase.from("recorded_videos").select("*, courses(title)").order("created_at"); return data || []; } });
-  const { data: products } = useQuery({ queryKey: ["admin_products"], queryFn: async () => { const { data } = await supabase.from("products").select("*").order("created_at"); return data || []; } });
-  const { data: youtubeVideos } = useQuery({ queryKey: ["admin_youtube"], queryFn: async () => { const { data } = await supabase.from("youtube_videos").select("*").order("created_at"); return data || []; } });
+  const { data: courses } = useQuery({ queryKey: ["admin_courses"], enabled: authState === "ok" && ["courses", "live_classes", "videos"].includes(activeTab), queryFn: async () => { const { data } = await supabase.from("courses").select("*").order("created_at"); return data || []; } });
+  const { data: liveClasses } = useQuery({ queryKey: ["admin_live_classes"], enabled: authState === "ok" && activeTab === "live_classes", queryFn: async () => { const { data } = await supabase.from("live_classes").select("*, courses(title)").order("created_at"); return data || []; } });
+  const { data: videos } = useQuery({ queryKey: ["admin_videos"], enabled: authState === "ok" && activeTab === "videos", queryFn: async () => { const { data } = await supabase.from("recorded_videos").select("*, courses(title)").order("created_at"); return data || []; } });
+  const { data: products } = useQuery({ queryKey: ["admin_products"], enabled: authState === "ok" && activeTab === "products", queryFn: async () => { const { data } = await supabase.from("products").select("*").order("created_at"); return data || []; } });
+  const { data: youtubeVideos } = useQuery({ queryKey: ["admin_youtube"], enabled: authState === "ok" && activeTab === "youtube", queryFn: async () => { const { data } = await supabase.from("youtube_videos").select("*").order("created_at"); return data || []; } });
   const { data: requests } = useQuery({
     queryKey: ["admin_requests"],
+    enabled: authState === "ok" && activeTab === "requests",
     queryFn: async () => {
       const { data } = await supabase.from("payment_requests").select("*, courses(title)").order("created_at", { ascending: false });
       return data || [];
@@ -68,6 +70,7 @@ const AdminDashboard = () => {
   });
   const { data: siteSettings } = useQuery({
     queryKey: ["admin_settings"],
+    enabled: authState === "ok" && activeTab === "settings",
     queryFn: async () => {
       const { data } = await supabase.from("site_settings").select("*").order("key");
       return data || [];
@@ -700,11 +703,13 @@ const AdminDashboard = () => {
       </div>
     </div>
     {broadcastingClass && (
-      <LiveRoom
-        liveClassId={broadcastingClass.id}
-        title={broadcastingClass.title}
-        onClose={() => setBroadcastingClass(null)}
-      />
+      <Suspense fallback={null}>
+        <LiveRoom
+          liveClassId={broadcastingClass.id}
+          title={broadcastingClass.title}
+          onClose={() => setBroadcastingClass(null)}
+        />
+      </Suspense>
     )}
     </>
   );
