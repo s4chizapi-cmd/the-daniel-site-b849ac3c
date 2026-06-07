@@ -62,12 +62,13 @@ const AdminDashboard = () => {
     },
   });
 
-  const getTableName = () => {
-    if (activeTab === "videos") return "recorded_videos" as const;
-    if (activeTab === "youtube") return "youtube_videos" as const;
-    if (activeTab === "requests") return "payment_requests" as const;
-    if (activeTab === "settings") return "site_settings" as const;
-    return activeTab;
+  const getTableName = (): "courses" | "live_classes" | "products" | "recorded_videos" | "youtube_videos" | "payment_requests" | "site_settings" => {
+    if (activeTab === "videos") return "recorded_videos";
+    if (activeTab === "youtube") return "youtube_videos";
+    if (activeTab === "requests") return "payment_requests";
+    if (activeTab === "settings") return "site_settings";
+    if (activeTab === "users") return "courses"; // unused for users tab
+    return activeTab as "courses" | "live_classes" | "products";
   };
 
   const deleteMutation = useMutation({
