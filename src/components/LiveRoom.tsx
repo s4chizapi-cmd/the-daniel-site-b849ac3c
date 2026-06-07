@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   LiveKitRoom,
@@ -136,17 +136,19 @@ function ChatPanel({
   const [input, setInput] = useState("");
   const [floatingReactions, setFloatingReactions] = useState<{ id: string; emoji: string }[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+  const chatQueryKey = ["live_chat", liveClassId];
 
-  const { data: messages = [], refetch } = useQuery({
-    queryKey: ["live_chat", liveClassId],
+  const { data: messages = [] } = useQuery({
+    queryKey: chatQueryKey,
     queryFn: async () => {
       const { data } = await supabase
         .from("live_chat_messages")
-        .select("*")
+        .select("id,user_id,user_email,message,is_reaction,msg_type,created_at")
         .eq("live_class_id", liveClassId)
-        .order("created_at", { ascending: true })
-        .limit(200);
-      return (data || []) as ChatMsg[];
+        .order("created_at", { ascending: false })
+        .limit(120);
+      return ((data || []) as ChatMsg[]).reverse();
     },
   });
 
@@ -160,22 +162,29 @@ function ChatPanel({
           const m = payload.new as ChatMsg;
           if (m.is_reaction || m.msg_type === "reaction") {
             const id = `${m.id}-${Math.random()}`;
-            setFloatingReactions((r) => [...r, { id, emoji: m.message }]);
+            setFloatingReactions((r) => [...r.slice(-8), { id, emoji: m.message }]);
             setTimeout(() => setFloatingReactions((r) => r.filter((x) => x.id !== id)), 2500);
           }
-          refetch();
+          queryClient.setQueryData<ChatMsg[]>(chatQueryKey, (old = []) => [...old.slice(-119), m]);
         },
       )
       .on(
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "live_chat_messages", filter: `live_class_id=eq.${liveClassId}` },
-        () => refetch(),
+        (payload) => {
+          const deleted = payload.old as Partial<ChatMsg>;
+          if (deleted.id) {
+            queryClient.setQueryData<ChatMsg[]>(chatQueryKey, (old = []) => old.filter((m) => m.id !== deleted.id));
+          } else {
+            queryClient.invalidateQueries({ queryKey: chatQueryKey });
+          }
+        },
       )
       .subscribe();
     return () => {
       supabase.removeChannel(ch);
     };
-  }, [liveClassId, refetch]);
+  }, [liveClassId, queryClient]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -205,7 +214,7 @@ function ChatPanel({
         .delete()
         .eq("live_class_id", liveClassId);
       if (error) throw error;
-      await refetch();
+      queryClient.setQueryData<ChatMsg[]>(chatQueryKey, []);
     },
   });
 
@@ -405,8 +414,9 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
     (async () => {
       const { data: rows } = await supabase
         .from("live_chat_messages")
-        .select("*")
+        .select("id,user_id,user_email,message,is_reaction,msg_type,created_at")
         .eq("live_class_id", liveClassId)
+        .eq("msg_type", "hand_raise")
         .order("created_at", { ascending: false })
         .limit(50);
       if (mounted) setChatMessages((rows || []) as ChatMsg[]);
@@ -416,14 +426,15 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "live_chat_messages", filter: `live_class_id=eq.${liveClassId}` },
-        async () => {
-          const { data: rows } = await supabase
-            .from("live_chat_messages")
-            .select("*")
-            .eq("live_class_id", liveClassId)
-            .order("created_at", { ascending: false })
-            .limit(50);
-          if (mounted) setChatMessages((rows || []) as ChatMsg[]);
+        (payload) => {
+          if (!mounted) return;
+          const next = payload.new as ChatMsg | null;
+          const old = payload.old as Partial<ChatMsg> | null;
+          if (next?.msg_type === "hand_raise") {
+            setChatMessages((rows) => [next, ...rows.filter((m) => m.id !== next.id)].slice(0, 50));
+          } else if (old?.id) {
+            setChatMessages((rows) => rows.filter((m) => m.id !== old.id));
+          }
         },
       )
       .subscribe();
