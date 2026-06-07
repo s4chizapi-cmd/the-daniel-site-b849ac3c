@@ -164,7 +164,15 @@ const UserDashboard = () => {
   const currentEnrollment = enrollments?.find((e: any) => e.course_id === activeCourse);
   const currentCourse = currentEnrollment?.courses;
   const courseLive = (liveClasses || []).filter((c: any) => c.course_id === activeCourse);
-  const courseRecorded = (recordedVideos || []).filter((v: any) => v.course_id === activeCourse);
+  const courseRecorded = (recordedVideos || [])
+    .filter((v: any) => v.course_id === activeCourse)
+    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const recordedByCategory = courseRecorded.reduce((acc: Record<string, any[]>, v: any) => {
+    const cat = (v.category || "General").trim() || "General";
+    (acc[cat] ||= []).push(v);
+    return acc;
+  }, {});
+  const categoryNames = Object.keys(recordedByCategory);
 
   return (
     <div className="min-h-screen bg-background">
