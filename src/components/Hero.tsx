@@ -3,7 +3,11 @@ import avatar from "@/assets/avatar.webp";
 
 const Hero = () => {
   const scrollTo = (href: string) => {
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    const id = href.startsWith("#") ? href.slice(1) : href;
+    window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: id }));
+    requestAnimationFrame(() => {
+      document.querySelector(href)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   };
 
   return (

@@ -15,9 +15,18 @@ const SectionFallback = () => (
   </div>
 );
 
-const LazySection = ({ anchorId, children }: { anchorId?: string; children: ReactNode }) => {
+const LazySection = ({ anchorId, estimate, children }: { anchorId?: string; estimate: number; children: ReactNode }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    if (!anchorId || shouldRender) return;
+    const onReveal = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === anchorId) setShouldRender(true);
+    };
+    window.addEventListener("homepage:reveal-section", onReveal);
+    return () => window.removeEventListener("homepage:reveal-section", onReveal);
+  }, [anchorId, shouldRender]);
 
   useEffect(() => {
     if (shouldRender) return;
@@ -30,14 +39,14 @@ const LazySection = ({ anchorId, children }: { anchorId?: string; children: Reac
           observer.disconnect();
         }
       },
-      { rootMargin: "800px 0px" },
+      { rootMargin: "80px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, [shouldRender]);
 
   return (
-    <div ref={ref} id={shouldRender ? undefined : anchorId} className="min-h-4">
+    <div ref={ref} id={anchorId} style={{ minHeight: shouldRender ? undefined : estimate }}>
       {shouldRender ? <Suspense fallback={<SectionFallback />}>{children}</Suspense> : null}
     </div>
   );
@@ -48,22 +57,22 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <LazySection anchorId="courses">
+      <LazySection anchorId="courses" estimate={980}>
         <Courses />
       </LazySection>
-      <LazySection anchorId="products">
+      <LazySection anchorId="products" estimate={1180}>
         <Products />
       </LazySection>
-      <LazySection anchorId="live-classes">
+      <LazySection anchorId="live-classes" estimate={780}>
         <LiveClasses />
       </LazySection>
-      <LazySection anchorId="vault">
+      <LazySection anchorId="vault" estimate={760}>
         <RecordedVideos />
       </LazySection>
-      <LazySection anchorId="videos">
+      <LazySection anchorId="videos" estimate={720}>
         <YouTubeSection />
       </LazySection>
-      <LazySection anchorId="contact">
+      <LazySection anchorId="contact" estimate={360}>
         <Footer />
       </LazySection>
     </div>

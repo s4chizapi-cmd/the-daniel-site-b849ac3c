@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Menu, X, User } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
 import danielAvatar from "@/assets/daniel-brooks.png.asset.json";
 
 const navLinks = [
@@ -19,26 +18,65 @@ const Navbar = () => {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 10);
+        frame = 0;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    let subscription: { unsubscribe: () => void } | undefined;
+
+    const loadAuthState = async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      if (!isMounted) return;
+
     const checkAdmin = async (userId: string) => {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-      setIsAdmin(!!data?.some((r) => r.role === "admin"));
+      if (isMounted) setIsAdmin(!!data?.some((r) => r.role === "admin"));
     };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return;
       setUser(session?.user || null);
       if (session?.user) checkAdmin(session.user.id);
       else setIsAdmin(false);
     });
+    subscription = data.subscription;
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!isMounted) return;
       setUser(session?.user || null);
       if (session?.user) checkAdmin(session.user.id);
     });
-    return () => subscription.unsubscribe();
+
+    };
+
+    const start = () => void loadAuthState();
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const usingIdle = Boolean(idleWindow.requestIdleCallback);
+    const idleId = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(start, { timeout: 1200 })
+      : globalThis.setTimeout(start, 400);
+
+    return () => {
+      isMounted = false;
+      if (usingIdle) idleWindow.cancelIdleCallback?.(idleId as number);
+      else globalThis.clearTimeout(idleId);
+      subscription?.unsubscribe();
+    };
   }, []);
 
   const navigate = useNavigate();
@@ -51,17 +89,20 @@ const Navbar = () => {
     }
     
     const isHomePage = window.location.pathname === "/";
+    const id = href.startsWith("#") ? href.slice(1) : href;
+    window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: id }));
     const element = document.querySelector(href);
     
     if (isHomePage && element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      requestAnimationFrame(() => element.scrollIntoView({ behavior: "smooth", block: "start" }));
     } else {
       navigate("/");
       // Wait for navigation to complete before scrolling
       setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: id }));
         const targetElement = document.querySelector(href);
         if (targetElement) {
-          targetElement.scrollIntoView({ behavior: "smooth" });
+          targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 100);
     }

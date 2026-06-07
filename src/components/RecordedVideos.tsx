@@ -1,6 +1,5 @@
 import { Lock, Film, PlayCircle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { Link } from "@/lib/router-compat";
 
@@ -25,27 +24,18 @@ const RecordedVideos = () => {
       <div className="absolute top-0 right-0 w-full h-[1px] luxury-line opacity-20" />
       
       <div className="mx-auto max-w-7xl relative">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-16"
-        >
+        <div className="text-center mb-16">
           <p className="text-[11px] font-bold tracking-[0.5em] uppercase text-primary mb-6">— Video Library</p>
           <h2 className="font-display text-5xl sm:text-6xl lg:text-7xl text-foreground">
             SMM <span className="text-gradient italic">Lessons</span>
           </h2>
           <div className="luxury-line w-32 mx-auto mt-12 opacity-40" />
-        </motion.div>
+        </div>
 
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
-          {videos.map((video, idx) => (
-            <motion.div 
+          {videos.map((video) => (
+            <div 
               key={video.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.1 }}
               className="group relative rounded-none border border-black/5 bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/40"
             >
               <div className="relative aspect-video overflow-hidden">
@@ -78,20 +68,15 @@ const RecordedVideos = () => {
                   Login to Watch
                 </Link>
               </div>
-            </motion.div>
+            </div>
           ))}
         </div>
 
-        <motion.div 
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          className="mt-20 text-center"
-        >
+        <div className="mt-20 text-center">
           <p className="text-[11px] tracking-[0.2em] font-medium text-muted-foreground/60 uppercase">
             Already have an account? <Link to="/dashboard" className="text-primary hover:tracking-[0.3em] transition-all ml-2">Login to your account →</Link>
           </p>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
