@@ -15,11 +15,6 @@ const SectionFallback = () => (
   </div>
 );
 
-const revealSection = (anchorId?: string) => {
-  if (!anchorId || typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: anchorId }));
-};
-
 const LazySection = ({ anchorId, estimate, children }: { anchorId?: string; estimate: number; children: ReactNode }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [shouldRender, setShouldRender] = useState(false);
