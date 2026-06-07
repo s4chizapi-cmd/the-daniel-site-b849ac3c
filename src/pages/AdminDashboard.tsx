@@ -243,6 +243,27 @@ const AdminDashboard = () => {
   const isCrudTab = ["courses", "live_classes", "videos", "products", "youtube"].includes(activeTab);
   const items = isCrudTab ? getItems() : [];
 
+  if (authState === "checking") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Loader2 size={16} className="animate-spin" /> Verifying admin access...
+        </div>
+      </div>
+    );
+  }
+  if (authState === "denied") {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center px-4">
+        <div className="text-center">
+          <ShieldOff size={42} className="mx-auto text-destructive mb-3" />
+          <h2 className="font-display text-xl font-bold text-foreground">Access denied</h2>
+          <p className="text-sm text-muted-foreground mt-1">Redirecting to admin login...</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card">
