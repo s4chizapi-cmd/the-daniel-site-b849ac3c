@@ -3,6 +3,7 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2, Users, ShieldOff } from "lucide-react";
+import LiveRoom from "@/components/LiveRoom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import UsersTab from "@/components/admin/UsersTab";
 
