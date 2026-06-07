@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Radio, Clock, ExternalLink, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import { Radio, Clock, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import LiveRoom from "@/components/LiveRoom";
 
 interface Cls {
   id: string;
@@ -46,6 +47,7 @@ function formatCountdown(ms: number): string {
 
 export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [tick, setTick] = useState(0);
+  const [joined, setJoined] = useState(false);
   useEffect(() => {
     const i = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(i);
@@ -62,7 +64,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
     open: { bg: "bg-accent/10 text-accent border-accent/30", label: "✓ Open", pulse: false },
   }[state];
 
-  const canJoin = (state === "live" || state === "open") && !!cls.meeting_link;
+  const canJoin = state === "live" || state === "open";
   const inWaiting = state === "waiting";
 
   return (
