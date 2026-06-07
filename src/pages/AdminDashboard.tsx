@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, type ElementType } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -7,7 +7,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
 type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "settings";
 
-const tabs: { key: Tab; label: string; icon: React.ElementType }[] = [
+const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "courses", label: "Courses", icon: BookOpen },
   { key: "live_classes", label: "Live Classes", icon: Radio },
   { key: "videos", label: "Videos", icon: Video },
