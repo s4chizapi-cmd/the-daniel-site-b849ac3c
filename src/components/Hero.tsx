@@ -1,5 +1,5 @@
 import { ArrowRight, Zap, ShieldCheck, Globe } from "lucide-react";
-import avatar from "@/assets/avatar.webp";
+import avatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const Hero = () => {
   const scrollTo = (href: string) => {
