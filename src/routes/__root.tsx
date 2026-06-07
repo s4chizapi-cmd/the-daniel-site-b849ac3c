@@ -92,6 +92,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "preconnect", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co", crossOrigin: "anonymous" },
+      { rel: "dns-prefetch", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co" },
     ],
   }),
   shellComponent: RootShell,
