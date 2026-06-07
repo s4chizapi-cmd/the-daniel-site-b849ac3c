@@ -1,0 +1,11 @@
+CREATE INDEX IF NOT EXISTS idx_enrollments_user_id ON public.enrollments(user_id);
+CREATE INDEX IF NOT EXISTS idx_enrollments_course_id ON public.enrollments(course_id);
+CREATE INDEX IF NOT EXISTS idx_payment_requests_user_id ON public.payment_requests(user_id);
+CREATE INDEX IF NOT EXISTS idx_payment_requests_status ON public.payment_requests(status);
+CREATE INDEX IF NOT EXISTS idx_payment_requests_course_id ON public.payment_requests(course_id);
+CREATE INDEX IF NOT EXISTS idx_user_roles_user_id ON public.user_roles(user_id);
+CREATE INDEX IF NOT EXISTS idx_courses_created_at ON public.courses(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_live_classes_is_active ON public.live_classes(is_active);
+CREATE INDEX IF NOT EXISTS idx_recorded_videos_course_id ON public.recorded_videos(course_id);
+CREATE INDEX IF NOT EXISTS idx_products_created_at ON public.products(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_youtube_videos_created_at ON public.youtube_videos(created_at DESC);
