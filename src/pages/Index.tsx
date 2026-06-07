@@ -37,7 +37,7 @@ const LazySection = ({ anchorId, children }: { anchorId?: string; children: Reac
   }, [shouldRender]);
 
   return (
-    <div ref={ref} id={anchorId} className="min-h-4">
+    <div ref={ref} id={shouldRender ? undefined : anchorId} className="min-h-4">
       {shouldRender ? <Suspense fallback={<SectionFallback />}>{children}</Suspense> : null}
     </div>
   );
