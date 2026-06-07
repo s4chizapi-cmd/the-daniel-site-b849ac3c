@@ -1,0 +1,149 @@
+import { useEffect, useState } from "react";
+import { Radio, Clock, ExternalLink, FileText, Calendar, CheckCircle2 } from "lucide-react";
+
+interface Cls {
+  id: string;
+  title: string;
+  description?: string | null;
+  class_type: string;
+  schedule_date?: string | null;
+  schedule_time?: string | null;
+  scheduled_at?: string | null;
+  spots?: string | null;
+  meeting_link?: string | null;
+  pdf_url?: string | null;
+  is_live_now?: boolean | null;
+}
+
+type State = "live" | "waiting" | "scheduled" | "ended" | "open";
+
+function deriveState(cls: Cls): { state: State; msLeft: number } {
+  if (cls.is_live_now) return { state: "live", msLeft: 0 };
+  if (cls.scheduled_at) {
+    const start = new Date(cls.scheduled_at).getTime();
+    const now = Date.now();
+    const diff = start - now;
+    if (diff > 15 * 60 * 1000) return { state: "scheduled", msLeft: diff };
+    if (diff > -2 * 60 * 60 * 1000) return { state: "waiting", msLeft: diff };
+    return { state: "ended", msLeft: 0 };
+  }
+  if (cls.class_type === "Live") return { state: "live", msLeft: 0 };
+  return { state: "open", msLeft: 0 };
+}
+
+function formatCountdown(ms: number): string {
+  if (ms <= 0) return "Starting any moment";
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (d > 0) return `${d}d ${h}h ${m}m`;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${sec}s`;
+  return `${sec}s`;
+}
+
+export default function LiveJoinCard({ cls }: { cls: Cls }) {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const i = setInterval(() => setTick((t) => t + 1), 1000);
+    return () => clearInterval(i);
+  }, []);
+
+  const { state, msLeft } = deriveState(cls);
+  void tick;
+
+  const badge = {
+    live: { bg: "bg-destructive/10 text-destructive border-destructive/30", label: "🔴 Live Now", pulse: true },
+    waiting: { bg: "bg-orange/10 text-orange border-orange/30", label: "⏳ Waiting Room", pulse: false },
+    scheduled: { bg: "bg-primary/10 text-primary border-primary/30", label: "📅 Scheduled", pulse: false },
+    ended: { bg: "bg-muted text-muted-foreground border-border", label: "⏹ Ended", pulse: false },
+    open: { bg: "bg-accent/10 text-accent border-accent/30", label: "✓ Open", pulse: false },
+  }[state];
+
+  const canJoin = (state === "live" || state === "open") && !!cls.meeting_link;
+  const inWaiting = state === "waiting";
+
+  return (
+    <div className={`rounded-xl border bg-background p-5 transition ${
+      state === "live" ? "border-destructive/40 shadow-[0_0_0_3px_hsl(var(--destructive)/0.08)]" : "border-border hover:border-primary/30"
+    }`}>
+      <div className="flex items-center justify-between mb-3">
+        <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.bg}`}>
+          {badge.pulse && <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />}
+          {badge.label}
+        </span>
+        {cls.spots && <span className="text-xs text-muted-foreground">{cls.spots}</span>}
+      </div>
+
+      <h4 className="font-display text-base font-bold text-foreground">{cls.title}</h4>
+      {cls.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{cls.description}</p>}
+
+      {/* Schedule + countdown */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        {cls.scheduled_at ? (
+          <span className="bg-secondary rounded-full px-2.5 py-1 inline-flex items-center gap-1.5">
+            <Calendar size={11} />
+            {new Date(cls.scheduled_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+          </span>
+        ) : (
+          <>
+            {cls.schedule_date && <span className="bg-secondary rounded-full px-2.5 py-1">📅 {cls.schedule_date}</span>}
+            {cls.schedule_time && <span className="bg-secondary rounded-full px-2.5 py-1">🕐 {cls.schedule_time}</span>}
+          </>
+        )}
+        {(state === "scheduled" || state === "waiting") && msLeft > 0 && (
+          <span className="bg-primary/10 text-primary rounded-full px-2.5 py-1 inline-flex items-center gap-1.5 font-bold">
+            <Clock size={11} /> in {formatCountdown(msLeft)}
+          </span>
+        )}
+      </div>
+
+      {/* Waiting room banner */}
+      {inWaiting && (
+        <div className="mt-3 rounded-lg border border-orange/30 bg-orange/5 p-3 text-xs text-orange flex items-start gap-2">
+          <Clock size={14} className="mt-0.5 shrink-0" />
+          <div>
+            <p className="font-bold">Waiting for admin to start the broadcast</p>
+            <p className="text-orange/80 mt-0.5">The Join button will activate the moment the class goes live.</p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        {canJoin ? (
+          <a
+            href={cls.meeting_link!}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105"
+          >
+            <Radio size={14} /> {state === "live" ? "Join Live Now" : "Join Class"}
+          </a>
+        ) : state === "ended" ? (
+          <span className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-bold text-muted-foreground">
+            <CheckCircle2 size={14} /> Session Ended
+          </span>
+        ) : (
+          <button
+            disabled
+            className="inline-flex items-center gap-2 rounded-full bg-secondary px-4 py-2 text-sm font-bold text-muted-foreground cursor-not-allowed"
+          >
+            <Clock size={14} /> {inWaiting ? "Waiting for admin..." : "Not started yet"}
+          </button>
+        )}
+        {cls.pdf_url && (
+          <a
+            href={cls.pdf_url}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-secondary transition"
+          >
+            <FileText size={14} /> Material
+          </a>
+        )}
+      </div>
+    </div>
+  );
+}
