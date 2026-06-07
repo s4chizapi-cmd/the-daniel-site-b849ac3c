@@ -71,7 +71,7 @@ const Navbar = () => {
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 sm:px-8">
         <button onClick={() => scrollTo("#home")} className="flex items-center text-left group">
           <span className="font-display text-2xl font-bold tracking-tight text-foreground transition-all">
-            JamesPortal<span className="text-primary group-hover:pl-0.5 transition-all">.</span>
+            TheDaniel<span className="text-primary group-hover:pl-0.5 transition-all">.</span>
           </span>
         </button>
 

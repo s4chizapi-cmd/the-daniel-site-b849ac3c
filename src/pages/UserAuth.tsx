@@ -58,12 +58,12 @@ const UserAuth = () => {
           <ArrowLeft size={14} /> Back
         </Link>
         <div className="mb-10">
-          <p className="text-[11px] font-medium tracking-[0.3em] uppercase text-primary/70 mb-3">— James Portal</p>
+          <p className="text-[11px] font-medium tracking-[0.3em] uppercase text-primary/70 mb-3">— The Daniel</p>
           <h1 className="font-display text-3xl text-foreground">
             {isSignup ? "Create Account" : "Welcome Back"}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
-            {isSignup ? "Join James Portal" : "Login to your account"}
+            {isSignup ? "Join The Daniel" : "Login to your account"}
           </p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-5">

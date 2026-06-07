@@ -4,8 +4,8 @@ import VideoDownloader from "@/pages/VideoDownloader";
 export const Route = createFileRoute("/downloader")({
   head: () => ({
     meta: [
-      { title: "Video Downloader | James Portal" },
-      { name: "description", content: "Use the James Portal video downloader tool." },
+      { title: "Video Downloader | The Daniel" },
+      { name: "description", content: "Use the The Daniel video downloader tool." },
     ],
   }),
   component: VideoDownloader,

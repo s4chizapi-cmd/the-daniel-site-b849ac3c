@@ -62,7 +62,7 @@ const Footer = () => {
               </div>
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
-                  James <span className="text-gradient italic font-bold">Portal</span>
+                  The <span className="text-gradient italic font-bold">Daniel</span>
                 </span>
                 <span className="text-[8px] uppercase tracking-[0.3em] text-primary font-bold mt-1">The Master</span>
               </div>
@@ -115,7 +115,7 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
           <div className="flex items-center gap-8">
-            <span>© {new Date().getFullYear()} James Portal</span>
+            <span>© {new Date().getFullYear()} The Daniel</span>
             <span className="hidden sm:inline opacity-20">|</span>
             <span className="text-primary/60">USA Based • High Quality</span>
           </div>

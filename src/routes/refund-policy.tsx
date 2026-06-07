@@ -4,8 +4,8 @@ import RefundPolicy from "@/pages/RefundPolicy";
 export const Route = createFileRoute("/refund-policy")({
   head: () => ({
     meta: [
-      { title: "Refund Policy | James Portal" },
-      { name: "description", content: "Read the James Portal refund policy for courses and services." },
+      { title: "Refund Policy | The Daniel" },
+      { name: "description", content: "Read the The Daniel refund policy for courses and services." },
     ],
   }),
   component: RefundPolicy,

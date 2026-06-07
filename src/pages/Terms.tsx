@@ -12,12 +12,12 @@ const Terms = () => (
       <div className="luxury-line w-16 mt-8 mb-12" />
       <div className="space-y-4">
         {[
-          { title: "Acceptance of Terms", content: "By using James Portal website and services, you agree to these terms." },
+          { title: "Acceptance of Terms", content: "By using The Daniel website and services, you agree to these terms." },
           { title: "Services", content: "We provide online courses, live classes, recorded videos, SMM Panel services, and Insight Editor tool." },
           { title: "User Responsibilities", content: "You are responsible for your account security. Sharing or redistributing course content is prohibited." },
           { title: "Payment Terms", content: "All payments are taken in advance. Prices may change without notice." },
-          { title: "Intellectual Property", content: "All course materials, videos, and content are property of James Portal and protected by copyright laws." },
-          { title: "Limitation of Liability", content: "James Portal does not guarantee earnings from courses. Results depend on individual effort." },
+          { title: "Intellectual Property", content: "All course materials, videos, and content are property of The Daniel and protected by copyright laws." },
+          { title: "Limitation of Liability", content: "The Daniel does not guarantee earnings from courses. Results depend on individual effort." },
           { title: "Contact", content: "For terms-related queries, reach out via our support channels." },
         ].map((item, i) => (
           <div key={i} className="border border-border bg-card p-6">
