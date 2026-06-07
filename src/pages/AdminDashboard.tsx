@@ -494,7 +494,9 @@ const AdminDashboard = () => {
                               ))}
                             </div>
                           </div>
-                          <img src="https://placehold.co/80x80/6c3beb/fff?text=IMG" alt="" className="w-16 h-16 rounded-xl object-cover" />
+                          <div className="flex h-16 w-16 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                            <BookOpen size={24} />
+                          </div>
                         </div>
                       </div>
                       <div className="text-xs text-muted-foreground bg-card rounded-lg p-3 border border-border">
