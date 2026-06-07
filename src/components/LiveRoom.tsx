@@ -511,7 +511,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
   const [showPinForm, setShowPinForm] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMsg[]>([]);
   const [recordingBlob, setRecordingBlob] = useState<Blob | null>(null);
-  const [chatOpen, setChatOpen] = useState(true);
+  const [chatOpen, setChatOpen] = useState(false);
 
   const { data: liveClassDetails } = useQuery({
     queryKey: ["live_class_details", liveClassId],
