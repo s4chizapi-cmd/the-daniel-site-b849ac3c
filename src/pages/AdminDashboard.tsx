@@ -382,7 +382,7 @@ const AdminDashboard = () => {
                             checked={!!formData[field.key]}
                             onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.checked }))}
                             className="h-5 w-5 accent-destructive cursor-pointer" />
-                          <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
+                          <span className="text-sm font-medium text-foreground">{field.key === "is_live_now" ? (formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start") : (formData[field.key] ? `✓ ${field.label} — enabled` : `${field.label} — disabled`)}</span>
                         </label>
                       ) : field.type === "number" ? (
                         <input type="number" value={formData[field.key] ?? ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
