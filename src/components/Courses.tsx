@@ -1,10 +1,13 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
 
-const CourseDetailModal = lazy(() => import("./CourseDetailModal"));
-const PaymentModal = lazy(() => import("./PaymentModal"));
+const loadCourseDetailModal = () => import("./CourseDetailModal");
+const loadPaymentModal = () => import("./PaymentModal");
+
+const CourseDetailModal = lazy(loadCourseDetailModal);
+const PaymentModal = lazy(loadPaymentModal);
 
 interface Course {
   id: string;
@@ -23,6 +26,24 @@ const Courses = () => {
   const [selected, setSelected] = useState<Course | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
+
+  useEffect(() => {
+    const preloadModals = () => {
+      void loadCourseDetailModal();
+      void loadPaymentModal();
+    };
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const id = idleWindow.requestIdleCallback
+      ? idleWindow.requestIdleCallback(preloadModals, { timeout: 2200 })
+      : globalThis.setTimeout(preloadModals, 1200);
+    return () => {
+      if (idleWindow.cancelIdleCallback) idleWindow.cancelIdleCallback(id as number);
+      else globalThis.clearTimeout(id);
+    };
+  }, []);
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["public_courses"],
