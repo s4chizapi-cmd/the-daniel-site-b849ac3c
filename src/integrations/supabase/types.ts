@@ -422,6 +422,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_enroll_user: {
+        Args: { target_course: string; target_user: string }
+        Returns: undefined
+      }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          created_at: string
+          email: string
+          enrollment_count: number
+          is_admin: boolean
+          user_id: string
+        }[]
+      }
+      admin_set_admin_role: {
+        Args: { make_admin: boolean; target_user: string }
+        Returns: undefined
+      }
+      admin_unenroll_user: {
+        Args: { target_course: string; target_user: string }
+        Returns: undefined
+      }
       claim_admin_role: { Args: never; Returns: boolean }
       has_role: {
         Args: {
