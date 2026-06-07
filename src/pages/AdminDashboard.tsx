@@ -384,6 +384,28 @@ const AdminDashboard = () => {
                             className="h-5 w-5 accent-destructive cursor-pointer" />
                           <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
                         </label>
+                      ) : field.type === "number" ? (
+                        <input type="number" value={formData[field.key] ?? ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                          className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                          placeholder="0" />
+                      ) : field.type === "thumbnail" ? (
+                        <div className="mt-1.5 space-y-2">
+                          {formData[field.key] && (
+                            <div className="relative inline-block">
+                              <img src={formData[field.key]} alt="thumbnail" className="h-24 rounded-lg border border-border object-cover" />
+                              <button onClick={() => setFormData(prev => ({ ...prev, [field.key]: "" }))} className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground"><X size={12} /></button>
+                            </div>
+                          )}
+                          <label className="flex items-center gap-2 cursor-pointer rounded-xl border border-dashed border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary font-medium hover:bg-primary/10 transition-colors w-fit">
+                            {uploadingPdf ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                            {uploadingPdf ? "Uploading..." : "Upload Thumbnail Image"}
+                            <input type="file" accept="image/*" className="hidden"
+                              onChange={(e) => { const f = e.target.files?.[0]; if (f) handlePdfUpload(f, field.key); e.target.value = ""; }} />
+                          </label>
+                          <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                            placeholder="Or paste image URL" />
+                        </div>
                       ) : (
                         <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                           className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
