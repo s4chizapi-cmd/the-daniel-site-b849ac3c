@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import VideoPlayer from "@/components/VideoPlayer";
-import LiveJoinCard from "@/components/LiveJoinCard";
+
+const VideoPlayer = lazy(() => import("@/components/VideoPlayer"));
+const LiveJoinCard = lazy(() => import("@/components/LiveJoinCard"));
 
 type Tab = "live" | "recorded" | "syllabus";
 
@@ -68,7 +69,7 @@ const UserDashboard = () => {
     },
   });
 
-  const enrolledCourseIds = (enrollments || []).map((e: any) => e.course_id);
+  const enrolledCourseIds = useMemo(() => (enrollments || []).map((e: any) => e.course_id), [enrollments]);
 
   // Auto-select first course
   useEffect(() => {
@@ -83,7 +84,7 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("live_classes")
-        .select("*")
+        .select("id,title,description,class_type,schedule_date,schedule_time,scheduled_at,spots,meeting_link,pdf_url,is_live_now,course_id")
         .in("course_id", enrolledCourseIds)
         .eq("is_active", true)
         .order("created_at", { ascending: false });
@@ -97,7 +98,7 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("recorded_videos")
-        .select("*")
+        .select("id,title,description,category,sort_order,is_preview,video_url,thumbnail_url,duration,notes,resource_label,resource_url,course_id")
         .in("course_id", enrolledCourseIds)
         .eq("is_active", true)
         .order("created_at", { ascending: false });
@@ -119,7 +120,7 @@ const UserDashboard = () => {
   });
 
   const { data: progress } = useQuery({
-    queryKey: ["video_progress", user?.id, playerVideo?.id],
+    queryKey: ["video_progress", user?.id],
     enabled: !!user,
     queryFn: async () => {
       const { data } = await supabase
@@ -294,7 +295,9 @@ const UserDashboard = () => {
                     courseLive.length > 0 ? (
                       <div className="grid gap-4 sm:grid-cols-2">
                         {courseLive.map((cls: any) => (
-                          <LiveJoinCard key={cls.id} cls={cls} />
+                          <Suspense key={cls.id} fallback={null}>
+                            <LiveJoinCard cls={cls} />
+                          </Suspense>
                         ))}
                       </div>
                     ) : <EmptyState icon={<Radio size={36} />} text="No live classes scheduled yet." />
@@ -345,7 +348,7 @@ const UserDashboard = () => {
                                     >
                                       {video.thumbnail_url ? (
                                         <div className="relative aspect-video overflow-hidden">
-                                          <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                                           <img src={video.thumbnail_url} alt={video.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
                                           {video.duration && (
                                             <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
                                           )}
@@ -475,12 +478,16 @@ const UserDashboard = () => {
         )}
       </div>
 
-      <VideoPlayer
-        open={!!playerVideo}
-        onClose={() => setPlayerVideo(null)}
-        video={playerVideo}
-        userId={user?.id || null}
-      />
+      {playerVideo && (
+        <Suspense fallback={null}>
+          <VideoPlayer
+            open={!!playerVideo}
+            onClose={() => setPlayerVideo(null)}
+            video={playerVideo}
+            userId={user?.id || null}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

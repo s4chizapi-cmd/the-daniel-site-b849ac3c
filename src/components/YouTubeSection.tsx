@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Play, Youtube } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -9,6 +10,7 @@ const fallbackVideos = [
 ];
 
 const YouTubeSection = () => {
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const { data: videos } = useQuery({
     queryKey: ["youtube_videos"],
     queryFn: async () => {
@@ -47,15 +49,34 @@ const YouTubeSection = () => {
               transition={{ delay: idx * 0.1 }}
               className="group relative rounded-none border border-black/5 bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/30"
             >
-              <div className="relative aspect-video w-full overflow-hidden">
-                <iframe
-                  src={`https://www.youtube.com/embed/${video.youtube_id}`}
-                  title={video.title}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  className="absolute inset-0 h-full w-full transition-all duration-1000"
-                  loading="lazy"
-                />
+              <div className="relative aspect-video w-full overflow-hidden bg-secondary/50">
+                {activeVideo === video.id ? (
+                  <iframe
+                    src={`https://www.youtube.com/embed/${video.youtube_id}?autoplay=1`}
+                    title={video.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="absolute inset-0 h-full w-full transition-all duration-1000"
+                  />
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setActiveVideo(video.id)}
+                    className="absolute inset-0 flex h-full w-full items-center justify-center"
+                    aria-label={`Play ${video.title}`}
+                  >
+                    <img
+                      src={`https://i.ytimg.com/vi/${video.youtube_id}/hqdefault.jpg`}
+                      alt={video.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover opacity-80 transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <span className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elevated transition-transform group-hover:scale-110">
+                      <Play size={24} fill="currentColor" />
+                    </span>
+                  </button>
+                )}
                 <div className="absolute inset-0 pointer-events-none border-[12px] border-card/40 transition-all duration-700 group-hover:border-card/0" />
               </div>
               <div className="p-8">
