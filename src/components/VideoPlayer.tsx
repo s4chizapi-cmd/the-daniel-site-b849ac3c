@@ -14,6 +14,7 @@ const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -47,6 +48,21 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         }
       });
   }, [open, video, userId]);
+
+  useEffect(() => {
+    if (!open || !video?.video_url) return;
+    let cancelled = false;
+    setResolvedUrl(null);
+    if (video.video_url.startsWith("storage:videos/")) {
+      const path = video.video_url.replace("storage:videos/", "");
+      supabase.storage.from("videos").createSignedUrl(path, 60 * 60).then(({ data }) => {
+        if (!cancelled) setResolvedUrl(data?.signedUrl || null);
+      });
+    } else {
+      setResolvedUrl(video.video_url);
+    }
+    return () => { cancelled = true; };
+  }, [open, video]);
 
   // Save progress
   const saveProgress = useCallback(async (pos: number, dur: number, done = false) => {
@@ -167,7 +183,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
         <video
           ref={videoRef}
-          src={video.video_url}
+          src={resolvedUrl || undefined}
           className="w-full aspect-video bg-black"
           onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
           onTimeUpdate={(e) => {
