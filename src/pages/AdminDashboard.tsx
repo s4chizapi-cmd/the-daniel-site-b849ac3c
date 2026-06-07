@@ -587,6 +587,11 @@ const AdminDashboard = () => {
           </>
         )}
 
+        {/* Users Tab */}
+        {activeTab === "users" && (
+          <UsersTab courses={courses || []} />
+        )}
+
         {/* Payment Requests Tab */}
         {activeTab === "requests" && (
           <>
