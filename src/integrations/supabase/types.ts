@@ -104,6 +104,7 @@ export type Database = {
           is_reaction: boolean
           live_class_id: string
           message: string
+          msg_type: string
           user_email: string | null
           user_id: string
         }
@@ -113,6 +114,7 @@ export type Database = {
           is_reaction?: boolean
           live_class_id: string
           message: string
+          msg_type?: string
           user_email?: string | null
           user_id: string
         }
@@ -122,6 +124,7 @@ export type Database = {
           is_reaction?: boolean
           live_class_id?: string
           message?: string
+          msg_type?: string
           user_email?: string | null
           user_id?: string
         }
@@ -141,15 +144,19 @@ export type Database = {
           course_id: string | null
           created_at: string
           description: string | null
+          ended_at: string | null
           id: string
           is_active: boolean | null
           is_live_now: boolean
+          is_paused: boolean
           meeting_link: string | null
           pdf_url: string | null
+          pinned_message: string | null
           schedule_date: string | null
           schedule_time: string | null
           scheduled_at: string | null
           spots: string | null
+          started_at: string | null
           title: string
           updated_at: string
         }
@@ -158,15 +165,19 @@ export type Database = {
           course_id?: string | null
           created_at?: string
           description?: string | null
+          ended_at?: string | null
           id?: string
           is_active?: boolean | null
           is_live_now?: boolean
+          is_paused?: boolean
           meeting_link?: string | null
           pdf_url?: string | null
+          pinned_message?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
           scheduled_at?: string | null
           spots?: string | null
+          started_at?: string | null
           title: string
           updated_at?: string
         }
@@ -175,15 +186,19 @@ export type Database = {
           course_id?: string | null
           created_at?: string
           description?: string | null
+          ended_at?: string | null
           id?: string
           is_active?: boolean | null
           is_live_now?: boolean
+          is_paused?: boolean
           meeting_link?: string | null
           pdf_url?: string | null
+          pinned_message?: string | null
           schedule_date?: string | null
           schedule_time?: string | null
           scheduled_at?: string | null
           spots?: string | null
+          started_at?: string | null
           title?: string
           updated_at?: string
         }
