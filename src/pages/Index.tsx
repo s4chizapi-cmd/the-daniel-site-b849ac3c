@@ -1,23 +1,33 @@
+import { lazy, Suspense } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Courses from "@/components/Courses";
-import Products from "@/components/Products";
-import LiveClasses from "@/components/LiveClasses";
-import RecordedVideos from "@/components/RecordedVideos";
-import YouTubeSection from "@/components/YouTubeSection";
-import Footer from "@/components/Footer";
+
+const Courses = lazy(() => import("@/components/Courses"));
+const Products = lazy(() => import("@/components/Products"));
+const LiveClasses = lazy(() => import("@/components/LiveClasses"));
+const RecordedVideos = lazy(() => import("@/components/RecordedVideos"));
+const YouTubeSection = lazy(() => import("@/components/YouTubeSection"));
+const Footer = lazy(() => import("@/components/Footer"));
+
+const SectionFallback = () => (
+  <div className="py-16 flex justify-center">
+    <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+  </div>
+);
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <Courses />
-      <Products />
-      <LiveClasses />
-      <RecordedVideos />
-      <YouTubeSection />
-      <Footer />
+      <Suspense fallback={<SectionFallback />}>
+        <Courses />
+        <Products />
+        <LiveClasses />
+        <RecordedVideos />
+        <YouTubeSection />
+        <Footer />
+      </Suspense>
     </div>
   );
 };
