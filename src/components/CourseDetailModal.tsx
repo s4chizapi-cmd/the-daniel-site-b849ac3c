@@ -7,12 +7,12 @@ interface Course {
   title: string;
   description: string | null;
   price: string;
-  original_price?: string | null;
-  tag?: string | null;
-  duration?: string | null;
-  features?: string[] | null;
-  image_url?: string | null;
-  pdf_url?: string | null;
+  original_price: string | null;
+  tag: string | null;
+  duration: string | null;
+  features: string[] | null;
+  image_url: string | null;
+  pdf_url: string | null;
 }
 
 interface Props {
