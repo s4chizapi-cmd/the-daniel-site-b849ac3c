@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Menu, X, User } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
-import { supabase } from "@/integrations/supabase/client";
 import danielAvatar from "@/assets/daniel-brooks.png.asset.json";
 
 const navLinks = [
@@ -29,24 +28,50 @@ const Navbar = () => {
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    let subscription: { unsubscribe: () => void } | undefined;
+
+    const loadAuthState = async () => {
+      const { supabase } = await import("@/integrations/supabase/client");
+      if (!isMounted) return;
+
     const checkAdmin = async (userId: string) => {
       const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
-      setIsAdmin(!!data?.some((r) => r.role === "admin"));
+      if (isMounted) setIsAdmin(!!data?.some((r) => r.role === "admin"));
     };
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!isMounted) return;
       setUser(session?.user || null);
       if (session?.user) checkAdmin(session.user.id);
       else setIsAdmin(false);
     });
+    subscription = data.subscription;
     supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!isMounted) return;
       setUser(session?.user || null);
       if (session?.user) checkAdmin(session.user.id);
     });
-    return () => subscription.unsubscribe();
+
+    };
+
+    const start = () => void loadAuthState();
+    const idleId = "requestIdleCallback" in window
+      ? window.requestIdleCallback(start, { timeout: 1200 })
+      : window.setTimeout(start, 400);
+
+    return () => {
+      isMounted = false;
+      if ("cancelIdleCallback" in window && typeof idleId === "number") window.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId as number);
+      subscription?.unsubscribe();
+    };
   }, []);
 
   const navigate = useNavigate();
