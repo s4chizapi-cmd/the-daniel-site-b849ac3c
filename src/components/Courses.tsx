@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
-import CourseDetailModal from "./CourseDetailModal";
-import PaymentModal from "./PaymentModal";
+
+const CourseDetailModal = lazy(() => import("./CourseDetailModal"));
+const PaymentModal = lazy(() => import("./PaymentModal"));
 
 interface Course {
   id: string;
@@ -130,17 +131,23 @@ const Courses = () => {
         )}
       </div>
 
-      <CourseDetailModal
-        course={selected}
-        isOpen={detailOpen}
-        onClose={() => setDetailOpen(false)}
-        onEnroll={handleEnroll}
-      />
-      <PaymentModal
-        isOpen={payOpen}
-        onClose={() => setPayOpen(false)}
-        course={selected ? { id: selected.id, title: selected.title, price: selected.price } : null}
-      />
+      <Suspense fallback={null}>
+        {detailOpen && selected && (
+          <CourseDetailModal
+            course={selected}
+            isOpen={detailOpen}
+            onClose={() => setDetailOpen(false)}
+            onEnroll={handleEnroll}
+          />
+        )}
+        {payOpen && selected && (
+          <PaymentModal
+            isOpen={payOpen}
+            onClose={() => setPayOpen(false)}
+            course={{ id: selected.id, title: selected.title, price: selected.price }}
+          />
+        )}
+      </Suspense>
     </section>
   );
 };
