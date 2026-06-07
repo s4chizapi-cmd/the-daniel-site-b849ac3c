@@ -623,9 +623,9 @@ const AdminDashboard = () => {
                       </span>
                       {req.status === "pending" && (
                         <div className="flex gap-2 mt-2">
-                          <button onClick={() => approveRequest.mutate(req)}
-                            className="flex items-center gap-1.5 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105">
-                            <CheckCircle size={14} /> Approve
+                          <button onClick={() => approveRequest.mutate(req)} disabled={approveRequest.isPending}
+                            className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground shadow-md transition-transform hover:scale-105 disabled:opacity-50">
+                            <CheckCircle size={14} /> {approveRequest.isPending ? "Approving..." : "Approve"}
                           </button>
                           <button onClick={() => rejectRequest.mutate(req.id)}
                             className="flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 px-4 py-2 text-xs font-bold text-destructive transition-colors hover:bg-destructive/10">
