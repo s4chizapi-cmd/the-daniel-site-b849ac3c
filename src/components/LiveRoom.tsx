@@ -414,8 +414,9 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
     (async () => {
       const { data: rows } = await supabase
         .from("live_chat_messages")
-        .select("*")
+        .select("id,user_id,user_email,message,is_reaction,msg_type,created_at")
         .eq("live_class_id", liveClassId)
+        .eq("msg_type", "hand_raise")
         .order("created_at", { ascending: false })
         .limit(50);
       if (mounted) setChatMessages((rows || []) as ChatMsg[]);
@@ -425,14 +426,15 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "live_chat_messages", filter: `live_class_id=eq.${liveClassId}` },
-        async () => {
-          const { data: rows } = await supabase
-            .from("live_chat_messages")
-            .select("*")
-            .eq("live_class_id", liveClassId)
-            .order("created_at", { ascending: false })
-            .limit(50);
-          if (mounted) setChatMessages((rows || []) as ChatMsg[]);
+        (payload) => {
+          if (!mounted) return;
+          const next = payload.new as ChatMsg | null;
+          const old = payload.old as Partial<ChatMsg> | null;
+          if (next?.msg_type === "hand_raise") {
+            setChatMessages((rows) => [next, ...rows.filter((m) => m.id !== next.id)].slice(0, 50));
+          } else if (old?.id) {
+            setChatMessages((rows) => rows.filter((m) => m.id !== old.id));
+          }
         },
       )
       .subscribe();
