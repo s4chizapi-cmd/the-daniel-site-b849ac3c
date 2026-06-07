@@ -28,13 +28,17 @@ const AdminDashboard = () => {
   const pdfInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const checkAdmin = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { navigate("/admin"); return; }
-      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-      if (!roles?.some((r) => r.role === "admin")) { navigate("/admin"); return; }
-    };
-    checkAdmin();
+    let isMounted = true;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT" && isMounted) navigate("/admin");
+    });
+    supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!isMounted) return;
+      if (!session?.user) { navigate("/admin"); return; }
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
+      if (isMounted && !roles?.some((r) => r.role === "admin")) navigate("/admin");
+    });
+    return () => { isMounted = false; subscription.unsubscribe(); };
   }, [navigate]);
 
   const { data: courses } = useQuery({ queryKey: ["admin_courses"], queryFn: async () => { const { data } = await supabase.from("courses").select("*").order("created_at"); return data || []; } });
