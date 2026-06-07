@@ -333,6 +333,19 @@ const AdminDashboard = () => {
                             className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
                             placeholder="https://... or upload above" />
                         </div>
+                      ) : field.type === "datetime" ? (
+                        <input type="datetime-local"
+                          value={formData[field.key] ? new Date(formData[field.key] as string).toISOString().slice(0, 16) : ""}
+                          onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value ? new Date(e.target.value).toISOString() : null }))}
+                          className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
+                      ) : field.type === "toggle" ? (
+                        <label className="mt-1.5 flex items-center gap-3 rounded-xl border border-border bg-background px-4 py-3 cursor-pointer hover:border-primary/40 transition">
+                          <input type="checkbox"
+                            checked={!!formData[field.key]}
+                            onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.checked }))}
+                            className="h-5 w-5 accent-destructive cursor-pointer" />
+                          <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
+                        </label>
                       ) : (
                         <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                           className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
