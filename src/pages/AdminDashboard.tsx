@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 
-type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "settings";
+type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "users" | "settings";
 
 const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "courses", label: "Courses", icon: BookOpen },
@@ -13,6 +13,7 @@ const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "videos", label: "Videos", icon: Video },
   { key: "youtube", label: "YouTube", icon: Youtube },
   { key: "products", label: "Products", icon: Package },
+  { key: "users", label: "Users", icon: Users },
   { key: "requests", label: "Requests", icon: CreditCard },
   { key: "settings", label: "Settings", icon: Settings },
 ];
