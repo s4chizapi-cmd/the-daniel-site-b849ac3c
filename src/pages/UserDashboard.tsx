@@ -286,36 +286,7 @@ const UserDashboard = () => {
                     courseLive.length > 0 ? (
                       <div className="grid gap-4 sm:grid-cols-2">
                         {courseLive.map((cls: any) => (
-                          <div key={cls.id} className="rounded-xl border border-border bg-background p-5 hover:border-primary/30 transition">
-                            <div className="flex items-center justify-between mb-3">
-                              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-                                cls.class_type === "Live" ? "bg-destructive/10 text-destructive" : "bg-accent/10 text-accent"
-                              }`}>
-                                {cls.class_type === "Live" ? "🔴 Live" : "📅 Scheduled"}
-                              </span>
-                              {cls.spots && <span className="text-xs text-muted-foreground">{cls.spots}</span>}
-                            </div>
-                            <h4 className="font-display text-base font-bold text-foreground">{cls.title}</h4>
-                            {cls.description && <p className="mt-1 text-sm text-muted-foreground line-clamp-2">{cls.description}</p>}
-                            <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted-foreground">
-                              {cls.schedule_date && <span className="bg-secondary rounded-full px-2.5 py-1">📅 {cls.schedule_date}</span>}
-                              {cls.schedule_time && <span className="bg-secondary rounded-full px-2.5 py-1">🕐 {cls.schedule_time}</span>}
-                            </div>
-                            <div className="mt-4 flex flex-wrap gap-2">
-                              {cls.meeting_link && (
-                                <a href={cls.meeting_link} target="_blank" rel="noreferrer"
-                                  className="inline-flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
-                                  <ExternalLink size={14} /> Join Now
-                                </a>
-                              )}
-                              {cls.pdf_url && (
-                                <a href={cls.pdf_url} target="_blank" rel="noreferrer"
-                                  className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-bold text-foreground hover:bg-secondary transition">
-                                  <FileText size={14} /> PDF
-                                </a>
-                              )}
-                            </div>
-                          </div>
+                          <LiveJoinCard key={cls.id} cls={cls} />
                         ))}
                       </div>
                     ) : <EmptyState icon={<Radio size={36} />} text="No live classes scheduled yet." />
@@ -324,38 +295,66 @@ const UserDashboard = () => {
                   {activeTab === "recorded" && (
                     courseRecorded.length > 0 ? (
                       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {courseRecorded.map((video: any) => (
-                          <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
-                            {video.thumbnail_url ? (
-                              <div className="relative aspect-video overflow-hidden">
-                                <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
-                                {video.duration && (
-                                  <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
+                        {courseRecorded.map((video: any) => {
+                          const p: any = progressMap.get(video.id);
+                          const pct = p && p.duration_seconds ? Math.min(100, (Number(p.position_seconds) / Number(p.duration_seconds)) * 100) : 0;
+                          const watched = p?.completed;
+                          return (
+                            <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
+                              <button
+                                onClick={() => video.video_url && setPlayerVideo(video)}
+                                disabled={!video.video_url}
+                                className="block w-full text-left disabled:cursor-not-allowed"
+                              >
+                                {video.thumbnail_url ? (
+                                  <div className="relative aspect-video overflow-hidden">
+                                    <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                                    {video.duration && (
+                                      <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
+                                    )}
+                                    {watched && (
+                                      <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+                                        <CheckCircle2 size={10} /> Watched
+                                      </span>
+                                    )}
+                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
+                                      <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
+                                        <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
+                                      </div>
+                                    </div>
+                                    {pct > 0 && !watched && (
+                                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
+                                        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                                      </div>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <div className="aspect-video flex items-center justify-center bg-secondary">
+                                    <Play size={36} className="text-muted-foreground" />
+                                  </div>
                                 )}
-                                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/30 transition">
-                                  <Play size={48} className="text-white" />
-                                </div>
+                              </button>
+                              <div className="p-4">
+                                <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
+                                {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
+                                {video.video_url ? (
+                                  <button
+                                    onClick={() => setPlayerVideo(video)}
+                                    className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
+                                  >
+                                    <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
+                                  </button>
+                                ) : (
+                                  <span className="mt-3 inline-block text-xs text-muted-foreground">Video not available</span>
+                                )}
                               </div>
-                            ) : (
-                              <div className="aspect-video flex items-center justify-center bg-secondary">
-                                <Play size={36} className="text-muted-foreground" />
-                              </div>
-                            )}
-                            <div className="p-4">
-                              <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
-                              {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
-                              {video.video_url && (
-                                <a href={video.video_url} target="_blank" rel="noreferrer"
-                                  className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105">
-                                  <Play size={12} /> Watch
-                                </a>
-                              )}
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : <EmptyState icon={<Video size={36} />} text="No recorded videos uploaded yet." />
                   )}
+
 
                   {activeTab === "syllabus" && (
                     currentCourse.pdf_url ? (
