@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 
@@ -15,29 +15,57 @@ const SectionFallback = () => (
   </div>
 );
 
+const LazySection = ({ anchorId, children }: { anchorId?: string; children: ReactNode }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [shouldRender, setShouldRender] = useState(false);
+
+  useEffect(() => {
+    if (shouldRender) return;
+    const node = ref.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldRender(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shouldRender]);
+
+  return (
+    <div ref={ref} id={anchorId} className="min-h-4">
+      {shouldRender ? <Suspense fallback={<SectionFallback />}>{children}</Suspense> : null}
+    </div>
+  );
+};
+
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       <Hero />
-      <Suspense fallback={<SectionFallback />}>
+      <LazySection anchorId="courses">
         <Courses />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </LazySection>
+      <LazySection anchorId="products">
         <Products />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </LazySection>
+      <LazySection anchorId="live-classes">
         <LiveClasses />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </LazySection>
+      <LazySection anchorId="vault">
         <RecordedVideos />
-      </Suspense>
-      <Suspense fallback={<SectionFallback />}>
+      </LazySection>
+      <LazySection anchorId="videos">
         <YouTubeSection />
-      </Suspense>
-      <Suspense fallback={null}>
+      </LazySection>
+      <LazySection anchorId="contact">
         <Footer />
-      </Suspense>
+      </LazySection>
     </div>
   );
 };
