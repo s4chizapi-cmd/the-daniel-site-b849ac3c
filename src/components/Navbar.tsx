@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X, User } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
-import danielAvatar from "@/assets/daniel-brooks.png.asset.json";
+import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const navLinks = [
   { label: "Home", href: "#home" },
