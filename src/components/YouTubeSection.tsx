@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const fallbackVideos = [
   { id: "1", youtube_id: "LzjPV5zmejI", title: "Whop Clipping Insight Editor App - Complete Tutorial" },
-  { id: "2", youtube_id: "ywKkkpzbA_g", title: "Live Stream - The Daniel" },
+  { id: "2", youtube_id: "ywKkkpzbA_g", title: "How to use OrganicSMM pannel" },
 ];
 
 const YouTubeSection = () => {
