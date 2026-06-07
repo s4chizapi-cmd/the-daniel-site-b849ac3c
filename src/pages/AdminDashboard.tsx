@@ -675,6 +675,14 @@ const AdminDashboard = () => {
         )}
       </div>
     </div>
+    {broadcastingClass && (
+      <LiveRoom
+        liveClassId={broadcastingClass.id}
+        title={broadcastingClass.title}
+        onClose={() => setBroadcastingClass(null)}
+      />
+    )}
+    </>
   );
 };
 
