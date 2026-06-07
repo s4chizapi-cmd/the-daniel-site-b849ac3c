@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
@@ -17,6 +17,7 @@ const UserDashboard = () => {
   const [activeCourse, setActiveCourse] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("live");
   const [playerVideo, setPlayerVideo] = useState<any>(null);
+  const [isSwitching, startTransition] = useTransition();
 
   useEffect(() => {
     let isMounted = true;
@@ -30,10 +31,6 @@ const UserDashboard = () => {
       }
       if (session?.user) {
         setUser(session.user);
-        setTimeout(async () => {
-          const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", session.user.id);
-          if (isMounted) setIsAdmin(!!roles?.some((r) => r.role === "admin"));
-        }, 0);
       }
     });
 
@@ -69,6 +66,19 @@ const UserDashboard = () => {
     },
   });
 
+  const { data: adminRoles } = useQuery({
+    queryKey: ["dashboard_admin_role", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin");
+      return data || [];
+    },
+  });
+
+  useEffect(() => {
+    setIsAdmin(!!adminRoles?.some((r: any) => r.role === "admin"));
+  }, [adminRoles]);
+
   const enrolledCourseIds = useMemo(() => (enrollments || []).map((e: any) => e.course_id), [enrollments]);
 
   // Auto-select first course
@@ -80,7 +90,7 @@ const UserDashboard = () => {
 
   const { data: liveClasses } = useQuery({
     queryKey: ["user_live_classes", enrolledCourseIds],
-    enabled: enrolledCourseIds.length > 0,
+    enabled: enrolledCourseIds.length > 0 && activeTab === "live",
     queryFn: async () => {
       const { data } = await supabase
         .from("live_classes")
@@ -94,7 +104,7 @@ const UserDashboard = () => {
 
   const { data: recordedVideos } = useQuery({
     queryKey: ["user_recorded_videos", enrolledCourseIds],
-    enabled: enrolledCourseIds.length > 0,
+    enabled: enrolledCourseIds.length > 0 && activeTab === "recorded",
     queryFn: async () => {
       const { data } = await supabase
         .from("recorded_videos")
@@ -108,7 +118,7 @@ const UserDashboard = () => {
 
   const { data: requests } = useQuery({
     queryKey: ["user_requests", user?.id],
-    enabled: !!user,
+    enabled: !!user && activeTab === "recorded",
     queryFn: async () => {
       const { data } = await supabase
         .from("payment_requests")
@@ -225,7 +235,7 @@ const UserDashboard = () => {
                 {enrollments.map((e: any) => (
                   <button
                     key={e.id}
-                    onClick={() => { setActiveCourse(e.course_id); setActiveTab("live"); }}
+                    onClick={() => startTransition(() => { setActiveCourse(e.course_id); setActiveTab("live"); })}
                     className={`shrink-0 px-5 py-3 rounded-xl border text-sm font-bold transition ${
                       activeCourse === e.course_id
                         ? "bg-primary text-primary-foreground border-primary shadow-lg"
@@ -275,7 +285,7 @@ const UserDashboard = () => {
                   ].map((t) => (
                     <button
                       key={t.id}
-                      onClick={() => setActiveTab(t.id)}
+                      onClick={() => startTransition(() => setActiveTab(t.id))}
                       className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold border-b-2 transition ${
                         activeTab === t.id
                           ? "border-primary text-primary bg-primary/5"
@@ -291,6 +301,11 @@ const UserDashboard = () => {
 
                 {/* Tab content */}
                 <div className="p-4 sm:p-6">
+                  {isSwitching && (
+                    <div className="mb-4 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm font-medium text-primary">
+                      Loading section...
+                    </div>
+                  )}
                   {activeTab === "live" && (
                     courseLive.length > 0 ? (
                       <div className="grid gap-4 sm:grid-cols-2">
