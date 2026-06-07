@@ -19,8 +19,16 @@ const Navbar = () => {
   const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    window.addEventListener("scroll", onScroll);
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setScrolled(window.scrollY > 10);
+        frame = 0;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -51,17 +59,20 @@ const Navbar = () => {
     }
     
     const isHomePage = window.location.pathname === "/";
+    const id = href.startsWith("#") ? href.slice(1) : href;
+    window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: id }));
     const element = document.querySelector(href);
     
     if (isHomePage && element) {
-      element.scrollIntoView({ behavior: "smooth" });
+      requestAnimationFrame(() => element.scrollIntoView({ behavior: "smooth", block: "start" }));
     } else {
       navigate("/");
       // Wait for navigation to complete before scrolling
       setTimeout(() => {
+        window.dispatchEvent(new CustomEvent("homepage:reveal-section", { detail: id }));
         const targetElement = document.querySelector(href);
         if (targetElement) {
-          targetElement.scrollIntoView({ behavior: "smooth" });
+          targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }, 100);
     }
