@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import hackerLogo from "@/assets/hacker-logo.jpeg.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -92,6 +93,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      { rel: "icon", type: "image/jpeg", href: hackerLogo.url },
+      { rel: "shortcut icon", type: "image/jpeg", href: hackerLogo.url },
+      { rel: "apple-touch-icon", href: hackerLogo.url },
       { rel: "preconnect", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co" },
     ],

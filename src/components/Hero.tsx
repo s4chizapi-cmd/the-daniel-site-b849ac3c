@@ -1,5 +1,5 @@
 import { ArrowRight, Zap, ShieldCheck, Globe } from "lucide-react";
-import avatar from "@/assets/avatar.webp";
+import avatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const Hero = () => {
   const scrollTo = (href: string) => {
@@ -74,7 +74,7 @@ const Hero = () => {
             
             <div className="relative overflow-hidden rounded-[2.2rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] border-4 border-white">
               <img
-                src={avatar}
+                src={avatar.url}
                 alt="The Daniel"
                 width={380}
                 height={520}

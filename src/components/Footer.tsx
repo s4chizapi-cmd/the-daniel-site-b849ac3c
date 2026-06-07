@@ -1,7 +1,7 @@
 import { Youtube, Send, Instagram, Users, Lock, ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "@/lib/router-compat";
 import { motion } from "framer-motion";
-import danielAvatar from "@/assets/daniel-brooks.png.asset.json";
+import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const quickLinks = [
   { label: "Home", href: "/#home", type: "scroll" },
