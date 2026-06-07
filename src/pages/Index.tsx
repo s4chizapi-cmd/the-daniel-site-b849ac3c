@@ -22,10 +22,20 @@ const Index = () => {
       <Hero />
       <Suspense fallback={<SectionFallback />}>
         <Courses />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <Products />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <LiveClasses />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <RecordedVideos />
+      </Suspense>
+      <Suspense fallback={<SectionFallback />}>
         <YouTubeSection />
+      </Suspense>
+      <Suspense fallback={null}>
         <Footer />
       </Suspense>
     </div>
