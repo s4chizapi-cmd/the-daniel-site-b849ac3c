@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Menu, X, User } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import danielAvatar from "@/assets/daniel-brooks.png.asset.json";
 
 const navLinks = [
   { label: "Home", href: "#home" },
