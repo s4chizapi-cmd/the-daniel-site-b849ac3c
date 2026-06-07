@@ -267,6 +267,7 @@ const AdminDashboard = () => {
   }
 
   return (
+    <>
     <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
