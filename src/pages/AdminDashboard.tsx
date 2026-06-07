@@ -173,7 +173,7 @@ const AdminDashboard = () => {
     switch (activeTab) {
       case "courses": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "original_price", label: "Original Price" }, { key: "tag", label: "Tag" }, { key: "duration", label: "Duration" }, { key: "features", label: "Features (comma separated)" }, { key: "image_url", label: "Image URL" }, { key: "external_link", label: "External Link (free/direct access URL)" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
       case "live_classes": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "class_type", label: "Type", type: "class_type" }, { key: "scheduled_at", label: "Scheduled Start (date & time)", type: "datetime" }, { key: "schedule_date", label: "Display Date (optional)", type: "date" }, { key: "schedule_time", label: "Display Time (optional)", type: "time" }, { key: "is_live_now", label: "🔴 Go Live Now (broadcast active)", type: "toggle" }, { key: "spots", label: "Spots" }, { key: "meeting_link", label: "Meeting / Broadcast Link" }, { key: "course_id", label: "Link to Course" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
-      case "videos": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "video_url", label: "Video File / URL", type: "video" }, { key: "thumbnail_url", label: "Thumbnail URL" }, { key: "duration", label: "Duration" }, { key: "course_id", label: "Link to Course" }];
+      case "videos": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "category", label: "Category (e.g. Basics, Advanced, Tools, Bonus)" }, { key: "sort_order", label: "Sort Order (lower = first)", type: "number" }, { key: "video_url", label: "Video File / URL", type: "video" }, { key: "thumbnail_url", label: "Thumbnail URL (or upload below)", type: "thumbnail" }, { key: "duration", label: "Duration (e.g. 12:34)" }, { key: "course_id", label: "Link to Course" }];
       case "youtube": return [{ key: "title", label: "Video Title" }, { key: "youtube_id", label: "YouTube Video ID (e.g. LzjPV5zmejI)" }];
       case "products": return [{ key: "title", label: "Title" }, { key: "subtitle", label: "Subtitle" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "icon", label: "Icon (Zap/BarChart3)" }, { key: "cta_text", label: "CTA Text" }, { key: "features", label: "Features (comma separated)" }, { key: "external_link", label: "External Link" }];
       default: return [];
@@ -236,6 +236,7 @@ const AdminDashboard = () => {
     getFields().forEach((f) => {
       if (f.key === "features") data[f.key] = (formData[f.key] as string)?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
       else if (f.type === "toggle") data[f.key] = !!formData[f.key];
+      else if (f.type === "number") data[f.key] = formData[f.key] === "" || formData[f.key] == null ? 0 : Number(formData[f.key]);
       else if (f.key === "course_id") data[f.key] = formData[f.key] || null;
       else data[f.key] = formData[f.key] || null;
     });
@@ -383,6 +384,28 @@ const AdminDashboard = () => {
                             className="h-5 w-5 accent-destructive cursor-pointer" />
                           <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
                         </label>
+                      ) : field.type === "number" ? (
+                        <input type="number" value={formData[field.key] ?? ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                          className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                          placeholder="0" />
+                      ) : field.type === "thumbnail" ? (
+                        <div className="mt-1.5 space-y-2">
+                          {formData[field.key] && (
+                            <div className="relative inline-block">
+                              <img src={formData[field.key]} alt="thumbnail" className="h-24 rounded-lg border border-border object-cover" />
+                              <button onClick={() => setFormData(prev => ({ ...prev, [field.key]: "" }))} className="absolute -top-2 -right-2 rounded-full bg-destructive p-1 text-destructive-foreground"><X size={12} /></button>
+                            </div>
+                          )}
+                          <label className="flex items-center gap-2 cursor-pointer rounded-xl border border-dashed border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary font-medium hover:bg-primary/10 transition-colors w-fit">
+                            {uploadingPdf ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+                            {uploadingPdf ? "Uploading..." : "Upload Thumbnail Image"}
+                            <input type="file" accept="image/*" className="hidden"
+                              onChange={(e) => { const f = e.target.files?.[0]; if (f) handlePdfUpload(f, field.key); e.target.value = ""; }} />
+                          </label>
+                          <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
+                            className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+                            placeholder="Or paste image URL" />
+                        </div>
                       ) : (
                         <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                           className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"

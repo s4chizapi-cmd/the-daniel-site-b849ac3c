@@ -4,8 +4,8 @@ import AdminDashboard from "@/pages/AdminDashboard";
 export const Route = createFileRoute("/admin/dashboard")({
   head: () => ({
     meta: [
-      { title: "Admin Dashboard | James Portal" },
-      { name: "description", content: "Manage James Portal content, classes, products, and payment requests." },
+      { title: "Admin Dashboard | The Daniel" },
+      { name: "description", content: "Manage The Daniel content, classes, products, and payment requests." },
     ],
   }),
   component: AdminDashboard,

@@ -4,8 +4,8 @@ import FAQ from "@/pages/FAQ";
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ | James Portal" },
-      { name: "description", content: "Answers to common James Portal questions about courses, payments, refunds, and support." },
+      { title: "FAQ | The Daniel" },
+      { name: "description", content: "Answers to common The Daniel questions about courses, payments, refunds, and support." },
     ],
   }),
   component: FAQ,

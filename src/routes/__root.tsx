@@ -78,14 +78,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "James Portal" },
-      { name: "description", content: "James Portal offers social media growth courses, tools, live classes, and tutorials." },
-      { name: "author", content: "James Portal" },
-      { property: "og:title", content: "James Portal" },
+      { title: "The Daniel" },
+      { name: "description", content: "The Daniel offers social media growth courses, tools, live classes, and tutorials." },
+      { name: "author", content: "The Daniel" },
+      { property: "og:title", content: "The Daniel" },
       { property: "og:description", content: "Social media growth tools, courses, and premium learning resources." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@JamesPortal" },
+      { name: "twitter:site", content: "@TheDaniel" },
     ],
     links: [
       {

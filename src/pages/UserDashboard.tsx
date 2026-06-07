@@ -164,7 +164,15 @@ const UserDashboard = () => {
   const currentEnrollment = enrollments?.find((e: any) => e.course_id === activeCourse);
   const currentCourse = currentEnrollment?.courses;
   const courseLive = (liveClasses || []).filter((c: any) => c.course_id === activeCourse);
-  const courseRecorded = (recordedVideos || []).filter((v: any) => v.course_id === activeCourse);
+  const courseRecorded = (recordedVideos || [])
+    .filter((v: any) => v.course_id === activeCourse)
+    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
+  const recordedByCategory = courseRecorded.reduce((acc: Record<string, any[]>, v: any) => {
+    const cat = (v.category || "General").trim() || "General";
+    (acc[cat] ||= []).push(v);
+    return acc;
+  }, {});
+  const categoryNames = Object.keys(recordedByCategory);
 
   return (
     <div className="min-h-screen bg-background">
@@ -294,63 +302,76 @@ const UserDashboard = () => {
 
                   {activeTab === "recorded" && (
                     courseRecorded.length > 0 ? (
-                      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                        {courseRecorded.map((video: any) => {
-                          const p: any = progressMap.get(video.id);
-                          const pct = p && p.duration_seconds ? Math.min(100, (Number(p.position_seconds) / Number(p.duration_seconds)) * 100) : 0;
-                          const watched = p?.completed;
-                          return (
-                            <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
-                              <button
-                                onClick={() => video.video_url && setPlayerVideo(video)}
-                                disabled={!video.video_url}
-                                className="block w-full text-left disabled:cursor-not-allowed"
-                              >
-                                {video.thumbnail_url ? (
-                                  <div className="relative aspect-video overflow-hidden">
-                                    <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
-                                    {video.duration && (
-                                      <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
-                                    )}
-                                    {watched && (
-                                      <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
-                                        <CheckCircle2 size={10} /> Watched
-                                      </span>
-                                    )}
-                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
-                                      <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
-                                        <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
-                                      </div>
-                                    </div>
-                                    {pct > 0 && !watched && (
-                                      <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
-                                        <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
-                                      </div>
-                                    )}
-                                  </div>
-                                ) : (
-                                  <div className="aspect-video flex items-center justify-center bg-secondary">
-                                    <Play size={36} className="text-muted-foreground" />
-                                  </div>
-                                )}
-                              </button>
-                              <div className="p-4">
-                                <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
-                                {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
-                                {video.video_url ? (
-                                  <button
-                                    onClick={() => setPlayerVideo(video)}
-                                    className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
-                                  >
-                                    <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
-                                  </button>
-                                ) : (
-                                  <span className="mt-3 inline-block text-xs text-muted-foreground">Video not available</span>
-                                )}
-                              </div>
+                      <div className="space-y-8">
+                        {categoryNames.map((cat) => (
+                          <div key={cat}>
+                            <div className="mb-3 flex items-center gap-3">
+                              <h3 className="font-display text-lg font-bold text-foreground">{cat}</h3>
+                              <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-muted-foreground">
+                                {recordedByCategory[cat].length} video{recordedByCategory[cat].length === 1 ? "" : "s"}
+                              </span>
+                              <div className="flex-1 h-px bg-border" />
                             </div>
-                          );
-                        })}
+                            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                              {recordedByCategory[cat].map((video: any) => {
+                                const p: any = progressMap.get(video.id);
+                                const pct = p && p.duration_seconds ? Math.min(100, (Number(p.position_seconds) / Number(p.duration_seconds)) * 100) : 0;
+                                const watched = p?.completed;
+                                return (
+                                  <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
+                                    <button
+                                      onClick={() => video.video_url && setPlayerVideo(video)}
+                                      disabled={!video.video_url}
+                                      className="block w-full text-left disabled:cursor-not-allowed"
+                                    >
+                                      {video.thumbnail_url ? (
+                                        <div className="relative aspect-video overflow-hidden">
+                                          <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
+                                          {video.duration && (
+                                            <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
+                                          )}
+                                          {watched && (
+                                            <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
+                                              <CheckCircle2 size={10} /> Watched
+                                            </span>
+                                          )}
+                                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
+                                            <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
+                                              <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
+                                            </div>
+                                          </div>
+                                          {pct > 0 && !watched && (
+                                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
+                                              <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                                            </div>
+                                          )}
+                                        </div>
+                                      ) : (
+                                        <div className="aspect-video flex items-center justify-center bg-secondary">
+                                          <Play size={36} className="text-muted-foreground" />
+                                        </div>
+                                      )}
+                                    </button>
+                                    <div className="p-4">
+                                      <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
+                                      {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
+                                      {video.video_url ? (
+                                        <button
+                                          onClick={() => setPlayerVideo(video)}
+                                          className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
+                                        >
+                                          <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
+                                        </button>
+                                      ) : (
+                                        <span className="mt-3 inline-block text-xs text-muted-foreground">Video not available</span>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     ) : <EmptyState icon={<Video size={36} />} text="No recorded videos uploaded yet." />
                   )}
