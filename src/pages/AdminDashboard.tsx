@@ -412,6 +412,15 @@ const AdminDashboard = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
+                    {activeTab === "live_classes" && (
+                      <button
+                        onClick={() => setBroadcastingClass({ id: item.id as string, title: item.title as string })}
+                        className="rounded-xl bg-destructive p-2.5 text-destructive-foreground hover:scale-105 transition-transform"
+                        title="Open broadcast room"
+                      >
+                        <Radio size={16} />
+                      </button>
+                    )}
                     <button onClick={() => toggleActiveMutation.mutate({ id: item.id as string, isActive: !!item.is_active })}
                       className={`rounded-xl border border-border bg-background p-2.5 transition-colors ${item.is_active ? "text-accent hover:text-destructive" : "text-destructive hover:text-accent"}`}>
                       {item.is_active ? <Eye size={16} /> : <EyeOff size={16} />}
