@@ -154,7 +154,7 @@ function AdminRecorder({
   onRecordingError: (message: string) => void;
 }) {
   const room = useRoomContext();
-  const { localParticipant } = useLocalParticipant();
+  const { localParticipant, isCameraEnabled, isMicrophoneEnabled, isScreenShareEnabled } = useLocalParticipant();
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<BlobPart[]>([]);
   const startedForRef = useRef<string | null>(null);
@@ -192,7 +192,7 @@ function AdminRecorder({
       recording_error: null,
     } as never).eq("id", liveClassId);
     toast.success(`Recording started for ${title}`);
-  }, [classState.is_live_now, classState.is_paused, classState.started_at, liveClassId, localParticipant, onRecordingError, onRecordingReady, title]);
+  }, [classState.is_live_now, classState.is_paused, classState.started_at, isCameraEnabled, isMicrophoneEnabled, isScreenShareEnabled, liveClassId, localParticipant, onRecordingError, onRecordingReady, title]);
 
   useEffect(() => {
     if (!classState.ended_at || !recorderRef.current) return;
