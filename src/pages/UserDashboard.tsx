@@ -15,6 +15,7 @@ const UserDashboard = () => {
   const [authReady, setAuthReady] = useState(false);
   const [activeCourse, setActiveCourse] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<Tab>("live");
+  const [playerVideo, setPlayerVideo] = useState<any>(null);
 
   useEffect(() => {
     let isMounted = true;
