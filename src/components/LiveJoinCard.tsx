@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Radio, Clock, FileText, Calendar, CheckCircle2 } from "lucide-react";
-import LiveRoom from "@/components/LiveRoom";
+const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
 interface Cls {
   id: string;
@@ -146,7 +146,11 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
         )}
       </div>
     </div>
-    {joined && <LiveRoom liveClassId={cls.id} title={cls.title} onClose={() => setJoined(false)} />}
+    {joined && (
+      <Suspense fallback={null}>
+        <LiveRoom liveClassId={cls.id} title={cls.title} onClose={() => setJoined(false)} />
+      </Suspense>
+    )}
     </>
   );
 }
