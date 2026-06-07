@@ -10,7 +10,7 @@ const AdminLogin = () => {
   const [isSignup, setIsSignup] = useState(false);
   const navigate = useNavigate();
 
-  const ADMIN_EMAIL = "xbhishekh@gmail.com";
+  const ADMIN_EMAILS = ["xbhishekh@gmail.com", "just4abhii@gmail.com", "workparsnoluse@gmail.com"];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,7 +28,7 @@ const AdminLogin = () => {
     if (!user) { toast.error("Login failed"); setLoading(false); return; }
 
     // Auto-assign admin for the owner email
-    if (user.email === ADMIN_EMAIL) {
+    if (user.email && ADMIN_EMAILS.includes(user.email)) {
       const { data: existingRoles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
       if (!existingRoles?.some((r) => r.role === "admin")) {
         await supabase.from("user_roles").insert({ user_id: user.id, role: "admin" });
