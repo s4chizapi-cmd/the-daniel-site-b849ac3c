@@ -14,7 +14,12 @@ const YouTubeSection = () => {
   const { data: videos } = useQuery({
     queryKey: ["youtube_videos"],
     queryFn: async () => {
-      const { data } = await supabase.from("youtube_videos").select("*").eq("is_active", true).order("created_at");
+      const { data } = await supabase
+        .from("youtube_videos")
+        .select("id,youtube_id,title")
+        .eq("is_active", true)
+        .order("created_at")
+        .limit(6);
       return data && data.length > 0 ? data : null;
     },
   });

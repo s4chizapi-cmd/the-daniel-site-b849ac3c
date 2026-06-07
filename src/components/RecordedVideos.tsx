@@ -8,7 +8,12 @@ const RecordedVideos = () => {
   const { data: videos } = useQuery({
     queryKey: ["recorded_videos"],
     queryFn: async () => {
-      const { data } = await supabase.from("recorded_videos").select("*, courses(title)").eq("is_active", true).order("created_at", { ascending: false });
+      const { data } = await supabase
+        .from("recorded_videos")
+        .select("id,title,description,thumbnail_url,duration,created_at,courses(title)")
+        .eq("is_active", true)
+        .order("created_at", { ascending: false })
+        .limit(12);
       return data;
     },
   });

@@ -28,9 +28,10 @@ const Courses = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("*")
+        .select("id,title,description,price,original_price,tag,duration,features,image_url,pdf_url,level,language,instructor,learning_outcomes,requirements,external_link")
         .eq("is_active", true)
-        .order("created_at", { ascending: true });
+        .order("created_at", { ascending: true })
+        .limit(24);
       if (error) throw error;
       return (data || []) as Course[];
     },
