@@ -72,6 +72,11 @@ const Hero = () => {
               <img
                 src={avatar}
                 alt="James Portal"
+                width={380}
+                height={520}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
                 className="relative h-[520px] w-[380px] object-cover brightness-105 contrast-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />

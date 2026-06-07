@@ -45,7 +45,7 @@ const RecordedVideos = () => {
             >
               <div className="relative aspect-video overflow-hidden">
                 {video.thumbnail_url ? (
-                  <img src={video.thumbnail_url} alt={video.title} className="h-full w-full object-cover grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-1000 group-hover:scale-110" />
+                  <img src={video.thumbnail_url} alt={video.title} loading="lazy" decoding="async" className="h-full w-full object-cover grayscale opacity-40 group-hover:grayscale-0 group-hover:opacity-100 transition-all duration-1000 group-hover:scale-110" />
                 ) : (
                   <div className="h-full w-full bg-secondary/50 group-hover:bg-primary/5 transition-colors duration-1000" />
                 )}
