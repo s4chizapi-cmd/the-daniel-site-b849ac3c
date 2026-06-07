@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, ExternalLink, Settings, FileText, Loader2, Calendar, GraduationCap } from "lucide-react";
+import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import VideoPlayer from "@/components/VideoPlayer";
+import LiveJoinCard from "@/components/LiveJoinCard";
 
 type Tab = "live" | "recorded" | "syllabus";
 
