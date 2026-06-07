@@ -26,10 +26,13 @@ const Courses = () => {
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["public_courses"],
+    staleTime: 5 * 60_000,
+    gcTime: 20 * 60_000,
+    refetchOnMount: false,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("id,title,description,price,original_price,tag,duration,features,image_url,pdf_url,level,language,instructor,learning_outcomes,requirements,external_link")
+        .select("id,title,description,price,original_price,tag,duration,features,image_url,pdf_url")
         .eq("is_active", true)
         .order("created_at", { ascending: true })
         .limit(24);
@@ -87,6 +90,8 @@ const Courses = () => {
                     <img
                       src={c.image_url}
                       alt={c.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   ) : (
