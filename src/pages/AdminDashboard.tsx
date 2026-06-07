@@ -3,6 +3,7 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BookOpen, Video, Package, Radio, LogOut, Plus, Trash2, Edit2, Save, X, Home, Eye, EyeOff, CreditCard, Settings, CheckCircle, XCircle, Clock, Youtube, Upload, FileText, Loader2, Users, ShieldOff } from "lucide-react";
+import LiveRoom from "@/components/LiveRoom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import UsersTab from "@/components/admin/UsersTab";
 
@@ -29,6 +30,7 @@ const AdminDashboard = () => {
   const [uploadingPdf, setUploadingPdf] = useState(false);
   const pdfInputRef = useRef<HTMLInputElement>(null);
   const [authState, setAuthState] = useState<"checking" | "ok" | "denied">("checking");
+  const [broadcastingClass, setBroadcastingClass] = useState<{ id: string; title: string } | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -266,6 +268,7 @@ const AdminDashboard = () => {
   }
 
   return (
+    <>
     <div className="min-h-screen bg-background">
       <div className="border-b border-border bg-card">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
@@ -412,6 +415,15 @@ const AdminDashboard = () => {
                     </div>
                   </div>
                   <div className="flex gap-2">
+                    {activeTab === "live_classes" && (
+                      <button
+                        onClick={() => setBroadcastingClass({ id: item.id as string, title: item.title as string })}
+                        className="rounded-xl bg-destructive p-2.5 text-destructive-foreground hover:scale-105 transition-transform"
+                        title="Open broadcast room"
+                      >
+                        <Radio size={16} />
+                      </button>
+                    )}
                     <button onClick={() => toggleActiveMutation.mutate({ id: item.id as string, isActive: !!item.is_active })}
                       className={`rounded-xl border border-border bg-background p-2.5 transition-colors ${item.is_active ? "text-accent hover:text-destructive" : "text-destructive hover:text-accent"}`}>
                       {item.is_active ? <Eye size={16} /> : <EyeOff size={16} />}
@@ -664,6 +676,14 @@ const AdminDashboard = () => {
         )}
       </div>
     </div>
+    {broadcastingClass && (
+      <LiveRoom
+        liveClassId={broadcastingClass.id}
+        title={broadcastingClass.title}
+        onClose={() => setBroadcastingClass(null)}
+      />
+    )}
+    </>
   );
 };
 

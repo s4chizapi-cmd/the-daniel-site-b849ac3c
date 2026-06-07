@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Radio, Clock, ExternalLink, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import { Radio, Clock, FileText, Calendar, CheckCircle2 } from "lucide-react";
+import LiveRoom from "@/components/LiveRoom";
 
 interface Cls {
   id: string;
@@ -46,6 +47,7 @@ function formatCountdown(ms: number): string {
 
 export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [tick, setTick] = useState(0);
+  const [joined, setJoined] = useState(false);
   useEffect(() => {
     const i = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(i);
@@ -62,10 +64,11 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
     open: { bg: "bg-accent/10 text-accent border-accent/30", label: "✓ Open", pulse: false },
   }[state];
 
-  const canJoin = (state === "live" || state === "open") && !!cls.meeting_link;
+  const canJoin = state === "live" || state === "open";
   const inWaiting = state === "waiting";
 
   return (
+    <>
     <div className={`rounded-xl border bg-background p-5 transition ${
       state === "live" ? "border-destructive/40 shadow-[0_0_0_3px_hsl(var(--destructive)/0.08)]" : "border-border hover:border-primary/30"
     }`}>
@@ -113,14 +116,12 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {canJoin ? (
-          <a
-            href={cls.meeting_link!}
-            target="_blank"
-            rel="noreferrer"
+          <button
+            onClick={() => setJoined(true)}
             className="inline-flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105"
           >
-            <Radio size={14} /> {state === "live" ? "Join Live Now" : "Join Class"}
-          </a>
+            <Radio size={14} /> {state === "live" ? "Join Live Now" : "Enter Room"}
+          </button>
         ) : state === "ended" ? (
           <span className="inline-flex items-center gap-2 rounded-full bg-muted px-4 py-2 text-sm font-bold text-muted-foreground">
             <CheckCircle2 size={14} /> Session Ended
@@ -145,5 +146,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
         )}
       </div>
     </div>
+    {joined && <LiveRoom liveClassId={cls.id} title={cls.title} onClose={() => setJoined(false)} />}
+    </>
   );
 }
