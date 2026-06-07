@@ -303,6 +303,25 @@ const UserDashboard = () => {
                   {activeTab === "recorded" && (
                     courseRecorded.length > 0 ? (
                       <div className="space-y-8">
+                        {(() => {
+                          const total = courseRecorded.length;
+                          const completed = courseRecorded.filter((v: any) => progressMap.get(v.id)?.completed).length;
+                          const pct = total ? Math.round((completed / total) * 100) : 0;
+                          return (
+                            <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+                              <div className="flex items-center justify-between mb-2">
+                                <div>
+                                  <p className="font-display text-sm font-bold text-foreground">Course Progress</p>
+                                  <p className="text-xs text-muted-foreground">{completed} of {total} lesson{total === 1 ? "" : "s"} completed</p>
+                                </div>
+                                <span className="font-display text-2xl font-black text-primary">{pct}%</span>
+                              </div>
+                              <div className="h-2 rounded-full bg-secondary overflow-hidden">
+                                <div className="h-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          );
+                        })()}
                         {categoryNames.map((cat) => (
                           <div key={cat}>
                             <div className="mb-3 flex items-center gap-3">
@@ -335,6 +354,11 @@ const UserDashboard = () => {
                                               <CheckCircle2 size={10} /> Watched
                                             </span>
                                           )}
+                                          {video.is_preview && (
+                                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-orange px-2 py-0.5 text-[10px] font-bold text-white">
+                                              FREE PREVIEW
+                                            </span>
+                                          )}
                                           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
                                             <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
                                               <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
@@ -355,16 +379,28 @@ const UserDashboard = () => {
                                     <div className="p-4">
                                       <h4 className="font-display text-sm font-bold text-foreground line-clamp-2">{video.title}</h4>
                                       {video.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{video.description}</p>}
-                                      {video.video_url ? (
-                                        <button
-                                          onClick={() => setPlayerVideo(video)}
-                                          className="mt-3 inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
-                                        >
-                                          <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
-                                        </button>
-                                      ) : (
-                                        <span className="mt-3 inline-block text-xs text-muted-foreground">Video not available</span>
-                                      )}
+                                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                                        {video.video_url ? (
+                                          <button
+                                            onClick={() => setPlayerVideo(video)}
+                                            className="inline-flex items-center gap-2 rounded-full gradient-accent px-4 py-2 text-xs font-bold text-accent-foreground transition-transform hover:scale-105"
+                                          >
+                                            <Play size={12} fill="currentColor" /> {pct > 0 && !watched ? "Resume" : watched ? "Watch Again" : "Watch"}
+                                          </button>
+                                        ) : (
+                                          <span className="text-xs text-muted-foreground">Video not available</span>
+                                        )}
+                                        {video.resource_url && (
+                                          <a
+                                            href={video.resource_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-2 text-xs font-bold text-foreground hover:bg-secondary transition"
+                                          >
+                                            📎 {video.resource_label || "Resource"}
+                                          </a>
+                                        )}
+                                      </div>
                                     </div>
                                   </div>
                                 );

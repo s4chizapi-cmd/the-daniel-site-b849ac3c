@@ -23,10 +23,15 @@ export type Database = {
           features: string[] | null
           id: string
           image_url: string | null
+          instructor: string | null
           is_active: boolean | null
+          language: string | null
+          learning_outcomes: string[]
+          level: string | null
           original_price: string | null
           pdf_url: string | null
           price: string | null
+          requirements: string[]
           tag: string | null
           title: string
           updated_at: string
@@ -39,10 +44,15 @@ export type Database = {
           features?: string[] | null
           id?: string
           image_url?: string | null
+          instructor?: string | null
           is_active?: boolean | null
+          language?: string | null
+          learning_outcomes?: string[]
+          level?: string | null
           original_price?: string | null
           pdf_url?: string | null
           price?: string | null
+          requirements?: string[]
           tag?: string | null
           title: string
           updated_at?: string
@@ -55,10 +65,15 @@ export type Database = {
           features?: string[] | null
           id?: string
           image_url?: string | null
+          instructor?: string | null
           is_active?: boolean | null
+          language?: string | null
+          learning_outcomes?: string[]
+          level?: string | null
           original_price?: string | null
           pdf_url?: string | null
           price?: string | null
+          requirements?: string[]
           tag?: string | null
           title?: string
           updated_at?: string
@@ -325,6 +340,10 @@ export type Database = {
           duration: string | null
           id: string
           is_active: boolean | null
+          is_preview: boolean
+          notes: string | null
+          resource_label: string | null
+          resource_url: string | null
           sort_order: number
           thumbnail_url: string | null
           title: string
@@ -339,6 +358,10 @@ export type Database = {
           duration?: string | null
           id?: string
           is_active?: boolean | null
+          is_preview?: boolean
+          notes?: string | null
+          resource_label?: string | null
+          resource_url?: string | null
           sort_order?: number
           thumbnail_url?: string | null
           title: string
@@ -353,6 +376,10 @@ export type Database = {
           duration?: string | null
           id?: string
           is_active?: boolean | null
+          is_preview?: boolean
+          notes?: string | null
+          resource_label?: string | null
+          resource_url?: string | null
           sort_order?: number
           thumbnail_url?: string | null
           title?: string

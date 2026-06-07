@@ -171,9 +171,9 @@ const AdminDashboard = () => {
 
   const getFields = (): { key: string; label: string; type?: string }[] => {
     switch (activeTab) {
-      case "courses": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "original_price", label: "Original Price" }, { key: "tag", label: "Tag" }, { key: "duration", label: "Duration" }, { key: "features", label: "Features (comma separated)" }, { key: "image_url", label: "Image URL" }, { key: "external_link", label: "External Link (free/direct access URL)" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
+      case "courses": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "original_price", label: "Original Price" }, { key: "tag", label: "Tag" }, { key: "duration", label: "Duration" }, { key: "level", label: "Level (Beginner / Intermediate / Advanced)" }, { key: "language", label: "Language (e.g. English / Hindi)" }, { key: "instructor", label: "Instructor Name" }, { key: "features", label: "Features (comma separated)", type: "list" }, { key: "learning_outcomes", label: "What you'll learn (comma separated)", type: "list" }, { key: "requirements", label: "Requirements (comma separated)", type: "list" }, { key: "image_url", label: "Image URL" }, { key: "external_link", label: "External Link (free/direct access URL)" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
       case "live_classes": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "class_type", label: "Type", type: "class_type" }, { key: "scheduled_at", label: "Scheduled Start (date & time)", type: "datetime" }, { key: "schedule_date", label: "Display Date (optional)", type: "date" }, { key: "schedule_time", label: "Display Time (optional)", type: "time" }, { key: "is_live_now", label: "🔴 Go Live Now (broadcast active)", type: "toggle" }, { key: "spots", label: "Spots" }, { key: "meeting_link", label: "Meeting / Broadcast Link" }, { key: "course_id", label: "Link to Course" }, { key: "pdf_url", label: "PDF / Material", type: "pdf" }];
-      case "videos": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "category", label: "Category (e.g. Basics, Advanced, Tools, Bonus)" }, { key: "sort_order", label: "Sort Order (lower = first)", type: "number" }, { key: "video_url", label: "Video File / URL", type: "video" }, { key: "thumbnail_url", label: "Thumbnail URL (or upload below)", type: "thumbnail" }, { key: "duration", label: "Duration (e.g. 12:34)" }, { key: "course_id", label: "Link to Course" }];
+      case "videos": return [{ key: "title", label: "Title" }, { key: "description", label: "Description" }, { key: "category", label: "Category (e.g. Basics, Advanced, Tools, Bonus)" }, { key: "sort_order", label: "Sort Order (lower = first)", type: "number" }, { key: "is_preview", label: "🎁 Free Preview (visible without purchase)", type: "toggle" }, { key: "video_url", label: "Video File / URL", type: "video" }, { key: "thumbnail_url", label: "Thumbnail URL (or upload below)", type: "thumbnail" }, { key: "duration", label: "Duration (e.g. 12:34)" }, { key: "notes", label: "Lesson Notes (shown below video)" }, { key: "resource_label", label: "Resource Label (e.g. Worksheet, Slides)" }, { key: "resource_url", label: "Resource Download URL" }, { key: "course_id", label: "Link to Course" }];
       case "youtube": return [{ key: "title", label: "Video Title" }, { key: "youtube_id", label: "YouTube Video ID (e.g. LzjPV5zmejI)" }];
       case "products": return [{ key: "title", label: "Title" }, { key: "subtitle", label: "Subtitle" }, { key: "description", label: "Description" }, { key: "price", label: "Price" }, { key: "icon", label: "Icon (Zap/BarChart3)" }, { key: "cta_text", label: "CTA Text" }, { key: "features", label: "Features (comma separated)" }, { key: "external_link", label: "External Link" }];
       default: return [];
@@ -234,7 +234,7 @@ const AdminDashboard = () => {
   const handleSave = () => {
     const data: Record<string, unknown> = {};
     getFields().forEach((f) => {
-      if (f.key === "features") data[f.key] = (formData[f.key] as string)?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
+      if (f.key === "features" || f.type === "list") data[f.key] = (formData[f.key] as string)?.split(",").map((s: string) => s.trim()).filter(Boolean) || [];
       else if (f.type === "toggle") data[f.key] = !!formData[f.key];
       else if (f.type === "number") data[f.key] = formData[f.key] === "" || formData[f.key] == null ? 0 : Number(formData[f.key]);
       else if (f.key === "course_id") data[f.key] = formData[f.key] || null;
@@ -382,7 +382,7 @@ const AdminDashboard = () => {
                             checked={!!formData[field.key]}
                             onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.checked }))}
                             className="h-5 w-5 accent-destructive cursor-pointer" />
-                          <span className="text-sm font-medium text-foreground">{formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start"}</span>
+                          <span className="text-sm font-medium text-foreground">{field.key === "is_live_now" ? (formData[field.key] ? "Broadcasting LIVE — students can join instantly" : "Not live — toggle on when ready to start") : (formData[field.key] ? `✓ ${field.label} — enabled` : `${field.label} — disabled`)}</span>
                         </label>
                       ) : field.type === "number" ? (
                         <input type="number" value={formData[field.key] ?? ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
