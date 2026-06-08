@@ -38,31 +38,34 @@ const Hero = () => {
       <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-6 sm:px-10 lg:flex-row lg:gap-20 lg:pt-12">
         {/* Text Area */}
         <div className="flex-1 text-center lg:text-left">
-          <p className="mb-6 text-[13px] font-bold tracking-[0.3em] uppercase text-primary">
-            — EXCLUSIVE EARNING METHODS
+          <p className="mb-6 text-[13px] font-bold tracking-[0.3em] uppercase text-emerald-400">
+            — BUILT FOR FUTURE MILLIONAIRES
           </p>
           <h1 className="font-display text-[3.2rem] leading-[1.1] sm:text-7xl lg:text-8xl text-foreground font-bold">
-            The Ultimate
+            Stop Being
             <br />
-            <span className="text-gradient italic font-bold">Wealth Blueprint</span>
+            <span className="bg-gradient-to-r from-emerald-300 via-emerald-400 to-emerald-600 bg-clip-text text-transparent italic font-bold">Average.</span>
+            <br />
+            Start Stacking.
           </h1>
 
-          <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-foreground/80 lg:text-xl font-medium">
-            Access top-tier earning methods, exclusive Whop strategies, and premium secrets used by industry leaders. Scale your income automatically.
+          <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-foreground/85 lg:text-xl font-medium">
+            The same underground playbook the 1% uses to print money on autopilot. No fluff. No theory. Just real flex, real results.
           </p>
 
           <div className="mt-12 flex flex-col items-center gap-5 sm:flex-row lg:justify-start">
             <button
               onClick={() => scrollTo("#courses")}
-              className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-primary px-10 py-5 text-[15px] font-bold text-primary-foreground shadow-[0_20px_40px_-10px_rgba(255,102,0,0.3)] sm:w-auto"
+              className="group relative flex w-full items-center justify-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 via-emerald-400 to-emerald-600 px-10 py-5 text-[15px] font-bold text-black shadow-[0_20px_50px_-10px_rgba(16,185,129,0.55)] ring-1 ring-emerald-300/40 transition-transform hover:scale-[1.02] sm:w-auto"
             >
-              Unlock Access <ArrowRight size={18} />
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+              <span className="relative">Claim Your Spot</span> <ArrowRight size={18} className="relative" />
             </button>
             <button
               onClick={() => scrollTo("#products")}
-              className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-border bg-card px-10 py-5 text-[15px] font-bold text-foreground shadow-sm sm:w-auto"
+              className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 px-10 py-5 text-[15px] font-bold text-emerald-300 backdrop-blur-sm transition-colors hover:bg-emerald-500/20 sm:w-auto"
             >
-              View Methods
+              See The Blueprint
             </button>
           </div>
 
