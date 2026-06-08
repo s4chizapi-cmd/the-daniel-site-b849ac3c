@@ -106,15 +106,16 @@ const Courses = () => {
                 onClick={() => openDetail(c)}
                 className="group relative text-left bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
               >
-                <div className="relative h-48 w-full overflow-hidden bg-muted">
+                <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
                   {c.image_url ? (
                     <img
                       src={c.image_url}
                       alt={c.title}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
                     />
+
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-primary/30 via-primary/10 to-transparent" />
                   )}
