@@ -11,6 +11,7 @@ import {
   Pencil,
   Smartphone,
 } from "lucide-react";
+import RazorpayButton from "./RazorpayButton";
 
 
 interface Course {
