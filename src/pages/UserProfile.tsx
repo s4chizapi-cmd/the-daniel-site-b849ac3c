@@ -145,7 +145,7 @@ const UserProfile = () => {
   }
 
   const initial = (displayName || user?.email || "?").charAt(0).toUpperCase();
-  const avatarUrl = user?.user_metadata?.avatar_url;
+
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-foreground">
