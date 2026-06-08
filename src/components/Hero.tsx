@@ -46,11 +46,7 @@ const Hero = () => {
           playsInline
           preload="auto"
           disablePictureInPicture
-          disableRemotePlayback
-          // @ts-expect-error legacy webkit attr
-          webkit-playsinline="true"
-          // @ts-expect-error legacy attr
-          x5-playsinline="true"
+          {...({ "webkit-playsinline": "true", "x5-playsinline": "true" } as Record<string, string>)}
           className="absolute inset-0 w-full h-full object-cover"
         />
         {/* Light overlay so video stays visible */}
