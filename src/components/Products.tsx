@@ -143,27 +143,99 @@ const Products = () => {
                   ))}
                 </div>
 
-                <div className="pt-10 border-t border-border mt-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                  <div className="flex flex-col">
-                    <span className="text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">Access</span>
-                    <span className="font-display text-3xl text-foreground">{tool.price}</span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-3">
+                <div className="pt-10 border-t border-border mt-auto flex flex-col gap-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex flex-col">
+                      <span className="text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">Access</span>
+                      <span className="font-display text-3xl text-foreground">{tool.price}</span>
+                    </div>
                     <a href={tool.demo_link} target="_blank" rel="noreferrer"
-                      className="group flex flex-1 items-center justify-center gap-2 border border-primary/30 bg-primary/5 px-4 py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-primary whitespace-nowrap"
+                      className="flex items-center justify-center gap-2 border border-primary/30 bg-primary/5 px-4 py-3 text-[10px] font-bold tracking-[0.2em] uppercase text-primary whitespace-nowrap"
                     >
                       {tool.demo_text}
                     </a>
+                  </div>
+
+                  {"plans" in tool && Array.isArray((tool as any).plans) ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {(tool as any).plans.map((plan: any) => (
+                        <a
+                          key={plan.id}
+                          href={plan.link}
+                          target="_blank"
+                          rel="noreferrer"
+                          data-plan-id={plan.id}
+                          onClick={() => { try { console.log("[checkout] plan selected:", plan.id); } catch {} }}
+                          className="relative flex flex-col items-center justify-center gap-1 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-90 transition"
+                        >
+                          {plan.badge ? (
+                            <span className="absolute -top-2 right-3 bg-accent text-accent-foreground text-[8px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
+                              {plan.badge}
+                            </span>
+                          ) : null}
+                          <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
+                            Checkout · {plan.label}
+                          </span>
+                          <span className="text-[11px] font-semibold opacity-90 flex items-center gap-1">
+                            {plan.price} <ExternalLink size={11} />
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                  ) : (
                     <a href={tool.link} target="_blank" rel="noreferrer"
-                      className="group flex flex-1 items-center justify-center gap-2 bg-primary px-4 py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground shadow-xl whitespace-nowrap"
+                      className="flex items-center justify-center gap-2 bg-primary px-4 py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground shadow-xl"
                     >
                       {tool.cta_text} <ExternalLink size={14} />
                     </a>
-                  </div>
+                  )}
                 </div>
               </div>
             );
           })}
+        </div>
+
+        {/* After-purchase onboarding card */}
+        <div className="mb-20 luxury-card bg-card text-foreground p-10">
+          <div className="flex items-center gap-4 mb-8">
+            <div className="flex h-12 w-12 items-center justify-center border border-primary/20 bg-primary/5">
+              <ShieldCheck size={20} className="text-primary" />
+            </div>
+            <div>
+              <p className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary">After Purchase</p>
+              <h3 className="font-display text-2xl sm:text-3xl text-foreground">Quick Setup — BYO Panel API</h3>
+            </div>
+          </div>
+
+          <p className="text-[14px] text-foreground/80 font-medium leading-relaxed mb-8 max-w-3xl">
+            Boostly Pro is "bring your own panel" — connect any SMM panel (SMMKings, Peakerr, etc.) with your own API key. We deliver through your existing balance. Follow these 4 steps after checkout:
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {[
+              { n: "01", t: "Sign Up", d: "Create your account in about 20 seconds using the email you used at checkout." },
+              { n: "02", t: "Connect Your Panel", d: "Paste your panel's API URL and key in Settings. Set a priority on each panel." },
+              { n: "03", t: "Add A Reel", d: "Paste a reel URL. Pick view & engagement targets. Preview the curve before confirming." },
+              { n: "04", t: "Walk Away", d: "Boostly handles timing, ratios, and panel failover. Watch it run live in the dashboard." },
+            ].map((s) => (
+              <div key={s.n} className="border border-border bg-secondary/30 p-6">
+                <span className="text-[10px] font-bold tracking-[0.3em] text-primary">{s.n}</span>
+                <h4 className="font-display text-lg text-foreground mt-2 mb-2">{s.t}</h4>
+                <p className="text-[12px] text-muted-foreground leading-relaxed">{s.d}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href="https://boostbotting.site/#features" target="_blank" rel="noreferrer"
+              className="flex items-center justify-center gap-2 border border-primary/30 bg-primary/5 px-5 py-3 text-[10px] font-bold tracking-[0.2em] uppercase text-primary">
+              Read Full Guide
+            </a>
+            <a href="https://boostbotting.site/" target="_blank" rel="noreferrer"
+              className="flex items-center justify-center gap-2 bg-primary px-5 py-3 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground">
+              Open Dashboard <ExternalLink size={12} />
+            </a>
+          </div>
         </div>
 
         {/* Coming Soon Section */}
