@@ -193,8 +193,9 @@ const AdminDashboard = () => {
       const filePath = `${activeTab}/${fileName}`;
       const { error } = await supabase.storage.from('course-materials').upload(filePath, file);
       if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage.from('course-materials').getPublicUrl(filePath);
-      setFormData(prev => ({ ...prev, [fieldKey]: publicUrl }));
+      const { data: signed, error: sErr } = await supabase.storage.from('course-materials').createSignedUrl(filePath, 60 * 60 * 24 * 365 * 10);
+      if (sErr) throw sErr;
+      setFormData(prev => ({ ...prev, [fieldKey]: signed.signedUrl }));
       toast.success("File uploaded! ✅");
     } catch (e: any) {
       toast.error("Upload failed: " + e.message);
