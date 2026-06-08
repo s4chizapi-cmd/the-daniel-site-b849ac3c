@@ -21,6 +21,7 @@ const Footer = lazy(loadFooter);
 const Index = () => {
   const [authChecked, setAuthChecked] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
+  const [showCourses, setShowCourses] = useState(false);
 
   useEffect(() => {
     void loadProducts();
@@ -50,6 +51,20 @@ const Index = () => {
 
   const isLoggedIn = !!userId;
 
+  // Listen for "Our Courses" nav clicks to reveal the courses section for logged-in users
+  useEffect(() => {
+    const onReveal = (e: Event) => {
+      const id = (e as CustomEvent).detail;
+      if (id === "courses") setShowCourses(true);
+    };
+    window.addEventListener("homepage:reveal-section", onReveal);
+    // Also reveal if URL hash is #courses on load
+    if (typeof window !== "undefined" && window.location.hash === "#courses") {
+      setShowCourses(true);
+    }
+    return () => window.removeEventListener("homepage:reveal-section", onReveal);
+  }, []);
+
   const { data: enrollmentCount } = useQuery({
     queryKey: ["home_enrollment_count", userId],
     enabled: !!userId,
@@ -64,6 +79,8 @@ const Index = () => {
   });
 
   const hasPurchased = (enrollmentCount ?? 0) > 0;
+  // Logged-out: show full Courses section on home. Logged-in: only show when nav-revealed.
+  const renderCourses = !isLoggedIn || showCourses;
 
   return (
     <div className="min-h-screen bg-background">
@@ -73,7 +90,8 @@ const Index = () => {
       {authChecked && isLoggedIn && hasPurchased && (
         <MyEnrolledCourses userId={userId!} />
       )}
-      <Courses />
+      {renderCourses && <Courses />}
+
 
       <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
         <div id="products"><Products /></div>
