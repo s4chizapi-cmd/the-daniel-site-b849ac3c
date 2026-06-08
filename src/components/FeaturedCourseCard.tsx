@@ -11,6 +11,7 @@ import {
   Pencil,
   Smartphone,
 } from "lucide-react";
+import RazorpayButton from "./RazorpayButton";
 
 
 interface Course {
@@ -192,18 +193,22 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
               )}
             </div>
 
-            <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
-              <button
-                onClick={() => (isUnlocked ? onOpen(course) : onEnroll(course))}
-                className="flex-1 sm:flex-none group/btn relative px-5 sm:px-10 py-3 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
-              >
-                <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
-                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur opacity-30 group-hover/btn:opacity-60 transition-opacity" />
-                <span className="relative flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-black whitespace-nowrap">
-                  {isUnlocked ? "Purchased" : "Reserve Seat"}
-                  <ArrowRight size={13} className="transition-transform group-hover/btn:translate-x-1" />
-                </span>
-              </button>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+              {isUnlocked ? (
+                <button
+                  onClick={() => onOpen(course)}
+                  className="flex-1 sm:flex-none group/btn relative px-5 sm:px-10 py-3 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
+                >
+                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
+                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur opacity-30 group-hover/btn:opacity-60 transition-opacity" />
+                  <span className="relative flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-black whitespace-nowrap">
+                    Purchased
+                    <ArrowRight size={13} className="transition-transform group-hover/btn:translate-x-1" />
+                  </span>
+                </button>
+              ) : (
+                <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" className="razorpay-embed" />
+              )}
               <button
                 onClick={() => onOpen(course)}
                 className="px-4 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 text-white/80 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all"
