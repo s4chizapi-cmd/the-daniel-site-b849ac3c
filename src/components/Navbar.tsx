@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, User, LogOut, ChevronDown, Crown } from "lucide-react";
+import { Menu, X, User, LogOut, ChevronDown, Crown, UserCircle } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
@@ -184,6 +184,14 @@ const Navbar = () => {
                       <Crown size={15} className="text-primary" />
                       {isAdmin ? "Admin Console" : "Dashboard"}
                     </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                    >
+                      <UserCircle size={15} className="text-primary" />
+                      Profile & Settings
+                    </Link>
                     <button
                       onClick={handleLogout}
                       className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
@@ -242,6 +250,14 @@ const Navbar = () => {
                 >
                   <Crown size={16} className="text-primary" />
                   {isAdmin ? "Admin Console" : "Dashboard"}
+                </Link>
+                <Link
+                  to="/profile"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                >
+                  <UserCircle size={16} className="text-primary" />
+                  Profile & Settings
                 </Link>
                 <button
                   onClick={handleLogout}
