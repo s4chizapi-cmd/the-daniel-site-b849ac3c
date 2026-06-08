@@ -1,13 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, Clock, Sparkles } from "lucide-react";
+import FeaturedCourseCard from "./FeaturedCourseCard";
 
 const loadCourseDetailModal = () => import("./CourseDetailModal");
 const loadPaymentModal = () => import("./PaymentModal");
 
 const CourseDetailModal = lazy(loadCourseDetailModal);
 const PaymentModal = lazy(loadPaymentModal);
+
+const FEATURED_COURSE_ID = "00000000-0000-0000-0000-000000000001";
+
 
 interface Course {
   id: string;
