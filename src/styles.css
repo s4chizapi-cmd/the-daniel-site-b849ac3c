@@ -178,40 +178,40 @@
 @utility shadow-card { box-shadow: var(--shadow-card); }
 @utility shadow-elevated { box-shadow: var(--shadow-elevated); }
 @utility glow-primary { box-shadow: var(--glow-gold); }
-@utility gold-pulse { animation: goldPulse 3s ease-in-out infinite; }
+@utility gold-pulse { animation: whitePulse 3s ease-in-out infinite; }
 @utility float-slow { animation: floatSlow 6s ease-in-out infinite; }
 @utility float-delay { animation: floatSlow 8s ease-in-out infinite 2s; }
-@utility luxury-line { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 28%, transparent), transparent); }
+@utility luxury-line { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 20%, transparent), transparent); }
 @utility gradient-gold { background: var(--gradient-gold); }
 @utility gradient-cta { background: var(--gradient-gold); }
 @utility text-gradient {
-  background: linear-gradient(135deg, oklch(0.55 0.16 245) 0%, var(--primary) 50%, oklch(0.78 0.12 220) 100%);
+  background: linear-gradient(135deg, oklch(0.9 0 0) 0%, var(--primary) 50%, oklch(0.7 0 0) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 @utility glass {
-  background: oklch(1 0 0 / 85%);
+  background: oklch(0.1 0 0 / 85%);
   backdrop-filter: blur(20px);
-  border: 1px solid oklch(0.68 0.14 230 / 12%);
-  box-shadow: 0 4px 16px oklch(0.55 0.16 245 / 8%);
+  border: 1px solid oklch(1 0 0 / 8%);
+  box-shadow: 0 4px 16px oklch(0 0 0 / 30%);
 }
 @utility glass-card {
-  background: oklch(1 0 0 / 60%);
+  background: oklch(0.12 0 0 / 60%);
   backdrop-filter: blur(12px);
-  border: 1px solid oklch(0.68 0.14 230 / 14%);
+  border: 1px solid oklch(1 0 0 / 10%);
 }
 @utility mesh-bg {
   background-image:
-    radial-gradient(at 0% 0%, oklch(0.68 0.14 230 / 10%) 0, transparent 50%),
-    radial-gradient(at 100% 0%, oklch(0.78 0.12 220 / 8%) 0, transparent 50%);
+    radial-gradient(at 0% 0%, oklch(1 0 0 / 5%) 0, transparent 50%),
+    radial-gradient(at 100% 0%, oklch(0.7 0 0 / 4%) 0, transparent 50%);
 }
 
 @utility luxury-card {
   position: relative;
   border-radius: 2rem;
   background: var(--card);
-  box-shadow: 0 40px 80px -20px oklch(0 0 0 / 12%), 0 15px 30px -10px oklch(0 0 0 / 5%);
+  box-shadow: 0 40px 80px -20px oklch(0 0 0 / 40%), 0 15px 30px -10px oklch(0 0 0 / 15%);
 }
 @utility shimmer {
   position: relative;
@@ -222,7 +222,7 @@
   content: "";
   position: absolute;
   inset: -50%;
-  background: linear-gradient(to bottom right, transparent, oklch(1 0 0 / 26%), transparent);
+  background: linear-gradient(to bottom right, transparent, oklch(1 0 0 / 12%), transparent);
   transform: rotate(45deg) translateX(-120%);
   transition: transform 0.8s ease;
   pointer-events: none;
@@ -230,9 +230,9 @@
 
 .shimmer:hover::after { transform: rotate(45deg) translateX(120%); }
 
-@keyframes goldPulse {
-  0%, 100% { box-shadow: 0 0 15px oklch(0.68 0.14 230 / 14%), inset 0 0 15px oklch(0.68 0.14 230 / 4%); }
-  50% { box-shadow: 0 0 30px oklch(0.68 0.14 230 / 28%), inset 0 0 25px oklch(0.68 0.14 230 / 10%); }
+@keyframes whitePulse {
+  0%, 100% { box-shadow: 0 0 15px oklch(1 0 0 / 8%), inset 0 0 15px oklch(1 0 0 / 3%); }
+  50% { box-shadow: 0 0 30px oklch(1 0 0 / 18%), inset 0 0 25px oklch(1 0 0 / 6%); }
 }
 
 @keyframes floatSlow {
