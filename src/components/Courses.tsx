@@ -93,8 +93,21 @@ const Courses = () => {
         </div>
 
         {isLoading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="animate-spin text-primary" size={32} />
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse">
+                <div className="aspect-[3/2] w-full bg-muted" />
+                <div className="p-6 space-y-3">
+                  <div className="h-5 w-3/4 bg-muted rounded" />
+                  <div className="h-3 w-full bg-muted rounded" />
+                  <div className="h-3 w-2/3 bg-muted rounded" />
+                  <div className="pt-4 border-t border-border flex justify-between">
+                    <div className="h-6 w-20 bg-muted rounded" />
+                    <div className="h-4 w-12 bg-muted rounded" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         ) : !courses || courses.length === 0 ? (
           <p className="text-center text-muted-foreground py-20">No courses available yet. Check back soon.</p>
