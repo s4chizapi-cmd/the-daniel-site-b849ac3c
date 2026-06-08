@@ -10,8 +10,10 @@ import {
   CheckCircle2,
   Pencil,
   Smartphone,
+  Lock,
 } from "lucide-react";
 import RazorpayButton from "./RazorpayButton";
+import { useNavigate } from "@/lib/router-compat";
 
 
 interface Course {
@@ -32,6 +34,7 @@ interface Props {
   onOpen: (c: Course) => void;
   onEnroll: (c: Course) => void;
   isUnlocked?: boolean;
+  isLoggedIn?: boolean;
 }
 
 const LAUNCH_DATE = new Date("2026-06-20T12:00:00+05:30").getTime();
@@ -52,7 +55,8 @@ function useCountdown(target: number) {
   };
 }
 
-const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Props) => {
+const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLoggedIn = false }: Props) => {
+  const navigate = useNavigate();
   const { days, hours, minutes, seconds, live } = useCountdown(LAUNCH_DATE);
 
   const features = [
@@ -218,10 +222,20 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                     <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
                   </span>
                 </button>
-              ) : (
+              ) : isLoggedIn ? (
                 <div className="flex-1 sm:flex-none">
                   <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" />
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => navigate("/auth")}
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-10 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
+                >
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-black whitespace-nowrap">
+                    <Lock size={14} /> Login to Buy
+                  </span>
+                </button>
               )}
               <button
                 onClick={() => onOpen(course)}
