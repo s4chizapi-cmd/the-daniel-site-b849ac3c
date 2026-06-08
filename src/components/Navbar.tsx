@@ -221,9 +221,36 @@ const Navbar = () => {
             ))}
             <div className="h-[1px] w-full bg-border my-2" />
             {user ? (
-              <Link to={isAdmin ? "/admin/dashboard" : "/dashboard"} className="text-lg font-semibold text-primary">
-                {isAdmin ? "Admin Console" : "My Account"}
-              </Link>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3 mb-1">
+                  <div className="h-10 w-10 rounded-full border border-white/10 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                    {user.user_metadata?.avatar_url ? (
+                      <img src={user.user_metadata.avatar_url} alt="Profile" className="h-full w-full object-cover" />
+                    ) : (
+                      <User size={18} className="text-primary" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-[14px] font-semibold text-foreground">{user.user_metadata?.display_name || user.email?.split("@")[0] || "Member"}</p>
+                    <p className="text-[11px] text-muted-foreground">{isAdmin ? "Administrator" : "Member"}</p>
+                  </div>
+                </div>
+                <Link
+                  to={isAdmin ? "/admin/dashboard" : "/dashboard"}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                >
+                  <Crown size={16} className="text-primary" />
+                  {isAdmin ? "Admin Console" : "Dashboard"}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
+                >
+                  <LogOut size={16} className="text-red-400/70" />
+                  Sign Out
+                </button>
+              </div>
             ) : (
               <Link to="/auth" className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
                 Log in
