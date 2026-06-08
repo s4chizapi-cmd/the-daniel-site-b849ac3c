@@ -69,11 +69,9 @@ const Index = () => {
   const { data: enrolledCourseIds = [] } = useQuery({
     queryKey: ["home_enrolled_course_ids", userId],
     enabled: !!userId,
-    staleTime: 0,
-    refetchOnMount: "always",
-    refetchOnWindowFocus: "always",
-    refetchOnReconnect: "always",
-    refetchInterval: userId ? 4000 : false,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("enrollments")
@@ -83,6 +81,7 @@ const Index = () => {
       return (data || []).map((row) => row.course_id);
     },
   });
+
 
   useEffect(() => {
     if (!userId) return;
