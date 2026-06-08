@@ -7,12 +7,11 @@ import {
   Globe2,
   Bot,
   Flame,
-  Lock,
   CheckCircle2,
-  Clock,
   Pencil,
   Smartphone,
 } from "lucide-react";
+
 
 interface Course {
   id: string;
@@ -71,10 +70,12 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="relative mb-16 group"
     >
-      <div className="absolute -inset-px rounded-[28px] bg-gradient-to-br from-primary/50 via-fuchsia-500/25 to-amber-400/30 opacity-60 blur-2xl group-hover:opacity-90 transition-opacity duration-700 pointer-events-none" />
+      <div className="relative rounded-[2rem] overflow-hidden border border-white/10 bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] shadow-2xl">
+        {/* Ambient glows */}
+        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 bg-purple-600/15 blur-[100px] rounded-full" />
+        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 bg-pink-600/15 blur-[100px] rounded-full" />
 
-      <div className="relative rounded-[26px] overflow-hidden border border-white/10 bg-[#070707]/95 backdrop-blur-xl">
-        {/* THUMBNAIL — clear, full, hero */}
+        {/* THUMBNAIL */}
         <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-black">
           {course.image_url ? (
             <img
@@ -87,62 +88,46 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-primary/40 via-fuchsia-500/20 to-transparent" />
           )}
-          {/* Subtle bottom fade so badges stay readable, but image stays clear */}
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#070707] via-[#070707]/60 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#070707]/70 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0a0a0a]/70 to-transparent pointer-events-none" />
 
-          {/* Top-left status pill */}
           <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-gradient-to-r from-primary to-fuchsia-500 text-white text-[10px] font-bold tracking-[0.25em] uppercase shadow-[0_0_30px_rgba(168,85,247,0.45)]">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur text-white text-[10px] font-bold tracking-[0.25em] uppercase">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
               </span>
               {isUnlocked ? "Unlocked" : live ? "Live Now" : "20 June Launch"}
             </span>
           </div>
 
-          {/* Top-right sparkle */}
           <div className="absolute top-4 right-4">
-            <Sparkles size={18} className="text-primary animate-pulse" />
+            <Sparkles size={18} className="text-fuchsia-300/80 animate-pulse" />
           </div>
         </div>
 
         {/* CONTENT */}
-        <div className="relative p-6 sm:p-8 lg:p-10">
-          {/* Meta pills */}
-          <div className="flex flex-wrap items-center gap-2 mb-5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold tracking-[0.2em] uppercase text-white/75">
-              <Lock size={10} /> Limited Seats
-            </span>
-            {course.duration && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold tracking-[0.2em] uppercase text-white/65">
-                <Clock size={10} /> {course.duration}
-              </span>
-            )}
-          </div>
-
+        <div className="relative p-8 md:p-12">
           {/* Title */}
-          <h3 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-[1] tracking-tighter mb-4">
+          <h3 className="font-display text-4xl md:text-5xl font-bold text-white leading-[1.05] tracking-tight mb-8">
             {course.title.split(" ").slice(0, -1).join(" ")}{" "}
-            <span className="italic bg-gradient-to-r from-primary via-fuchsia-400 to-amber-300 bg-clip-text text-transparent">
+            <span className="italic bg-gradient-to-r from-pink-400 via-purple-400 to-orange-300 bg-clip-text text-transparent">
               {course.title.split(" ").slice(-1)}
             </span>
           </h3>
 
-
-          {/* Features — compact chip row */}
-          <div className="mb-7">
-            <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-white/40 mb-3">
+          {/* What's Inside */}
+          <div className="mb-10">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 font-semibold mb-4">
               What's Inside
-            </div>
+            </p>
             <div className="flex flex-wrap gap-2">
               {features.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-semibold text-white/85 hover:border-primary/40 hover:bg-white/[0.07] transition"
+                  className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 text-xs font-medium flex items-center gap-2 hover:bg-white/10 transition-colors"
                 >
-                  <Icon size={12} className="text-primary" />
+                  <Icon size={14} className="opacity-60" />
                   {label}
                 </span>
               ))}
@@ -151,11 +136,11 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
 
           {/* Countdown */}
           {!live && (
-            <div className="mb-7">
-              <div className="text-[10px] font-bold tracking-[0.3em] uppercase text-white/40 mb-3">
+            <div className="mb-10">
+              <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 font-semibold mb-6">
                 Launches In
-              </div>
-              <div className="grid grid-cols-4 gap-2 max-w-md">
+              </p>
+              <div className="grid grid-cols-4 gap-4 max-w-sm">
                 {[
                   { v: days, l: "Days" },
                   { v: hours, l: "Hrs" },
@@ -164,58 +149,63 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                 ].map((t) => (
                   <div
                     key={t.l}
-                    className="relative rounded-xl border border-white/10 bg-gradient-to-b from-white/[0.06] to-white/[0.01] backdrop-blur py-2.5 text-center"
+                    className="flex flex-col items-center p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]"
                   >
-                    <div className="font-display text-2xl font-bold text-white tabular-nums leading-none">
+                    <span className="font-mono text-2xl font-light text-white mb-1 tabular-nums">
                       {String(t.v).padStart(2, "0")}
-                    </div>
-                    <div className="text-[9px] tracking-[0.25em] uppercase text-white/40 mt-1">
+                    </span>
+                    <span className="text-[8px] uppercase tracking-widest text-white/30 font-bold">
                       {t.l}
-                    </div>
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Quick guarantees */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 mb-6 text-[11px] text-white/60">
+          {/* Perks */}
+          <div className="flex flex-wrap gap-x-8 gap-y-3 mb-12">
             {["Lifetime access", "Private community", "Step-by-step method"].map((f) => (
-              <span key={f} className="inline-flex items-center gap-1.5">
-                <CheckCircle2 size={12} className="text-emerald-400" />
+              <div key={f} className="flex items-center gap-2 text-xs text-white/60">
+                <div className="w-4 h-4 rounded-full border border-emerald-500/50 flex items-center justify-center">
+                  <CheckCircle2 size={10} className="text-emerald-400" />
+                </div>
                 {f}
-              </span>
+              </div>
             ))}
           </div>
 
-          {/* Price + CTAs */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
-            <div className="flex items-baseline gap-3">
-              <span className="font-display text-3xl sm:text-4xl font-bold text-white">
-                {course.price}
-              </span>
+          {/* Footer: price + CTAs */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-white/5">
+            <div className="flex items-baseline gap-4">
+              <span className="font-display text-4xl text-white">{course.price}</span>
               {course.original_price && (
-                <>
-                  <span className="text-base text-white/40 line-through">
+                <div className="flex flex-col">
+                  <span className="text-sm text-white/30 line-through decoration-1">
                     {course.original_price}
                   </span>
-                  <span className="inline-flex px-2 py-1 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold tracking-wider uppercase">
-                    50% Off
+                  <span className="text-[10px] font-bold text-emerald-400 tracking-wider">
+                    50% OFF
                   </span>
-                </>
+                </div>
               )}
             </div>
 
-            <div className="flex flex-1 gap-3">
+            <div className="flex gap-3 w-full sm:w-auto">
               <button
                 onClick={() => (isUnlocked ? onOpen(course) : onEnroll(course))}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary via-fuchsia-500 to-primary bg-[length:200%_100%] hover:bg-[position:100%_0] text-white text-xs font-bold tracking-[0.25em] uppercase shadow-[0_10px_40px_-10px_rgba(168,85,247,0.6)] hover:scale-[1.02] active:scale-95 transition-all duration-500"
+                className="flex-1 sm:flex-none group/btn relative px-10 py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
               >
-                {isUnlocked ? "Purchased Course" : "Reserve Seat"} <ArrowRight size={14} />
+                <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
+                <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur opacity-30 group-hover/btn:opacity-60 transition-opacity" />
+                <span className="relative flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-black">
+                  {isUnlocked ? "Purchased Course" : "Reserve Seat"}
+                  <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                </span>
               </button>
               <button
                 onClick={() => onOpen(course)}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] text-white text-xs font-bold tracking-[0.25em] uppercase transition"
+                className="px-8 py-4 rounded-2xl bg-white/[0.03] border border-white/10 text-white/80 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all"
               >
                 Details
               </button>
@@ -226,5 +216,6 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
     </motion.div>
   );
 };
+
 
 export default FeaturedCourseCard;
