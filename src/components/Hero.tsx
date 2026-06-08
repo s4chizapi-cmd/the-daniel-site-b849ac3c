@@ -33,6 +33,17 @@ const Hero = () => {
         <p className="mt-8 max-w-md text-base sm:text-lg leading-relaxed text-white/70 font-light">
           Quiet money. Loud results.
         </p>
+
+        <Link
+          to="/auth"
+          className="group relative mt-10 inline-flex items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-b from-white to-white/90 px-10 py-4 text-[11px] font-semibold uppercase tracking-[0.35em] text-black shadow-[0_8px_40px_-8px_rgba(255,255,255,0.4)] transition-all duration-500 hover:scale-[1.03] hover:shadow-[0_12px_50px_-8px_rgba(255,255,255,0.6)]"
+        >
+          <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+          <span className="relative">Join Now</span>
+        </Link>
+        <p className="mt-4 text-[10px] tracking-[0.3em] uppercase text-white/40">
+          Members Only · By Invitation
+        </p>
       </div>
     </section>
   );
