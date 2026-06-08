@@ -213,10 +213,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
             </div>
           </div>
         </div>
-
-        </div>
       </div>
     </motion.div>
+
   );
 };
 
