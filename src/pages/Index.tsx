@@ -79,8 +79,6 @@ const Index = () => {
   });
 
   const hasPurchased = enrolledCourseIds.length > 0;
-  // Logged-out: show full Courses section on home. Logged-in: only show when nav-revealed.
-  const renderCourses = !isLoggedIn || showCourses;
 
   return (
     <div className="min-h-screen bg-background">
@@ -90,7 +88,9 @@ const Index = () => {
       {authChecked && isLoggedIn && hasPurchased && showCourses && (
         <MyEnrolledCourses userId={userId!} />
       )}
-      {renderCourses && <Courses userId={userId} enrolledCourseIds={enrolledCourseIds} />}
+      <Courses userId={userId} enrolledCourseIds={enrolledCourseIds} />
+
+
 
 
 

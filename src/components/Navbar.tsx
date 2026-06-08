@@ -5,7 +5,7 @@ import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const navLinks = [
   { label: "Home", href: "#home" },
-  { label: "Our Courses", href: "#courses" },
+  { label: "Clipping Course", href: "#courses" },
   { label: "Tools", href: "#products" },
   { label: "Downloader", href: "/downloader" },
   { label: "Support", href: "#contact" },
