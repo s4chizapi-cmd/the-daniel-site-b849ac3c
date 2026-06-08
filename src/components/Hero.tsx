@@ -1,17 +1,52 @@
+import { useEffect, useRef } from "react";
 import heroVideo from "@/assets/hero-bg.mp4.asset.json";
 import { Link } from "@/lib/router-compat";
 
 const Hero = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = true;
+    const tryPlay = () => {
+      v.play().catch(() => {});
+    };
+    tryPlay();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") tryPlay();
+    };
+    const onTouch = () => tryPlay();
+    document.addEventListener("visibilitychange", onVisible);
+    document.addEventListener("touchstart", onTouch, { once: true, passive: true });
+    document.addEventListener("click", onTouch, { once: true });
+    v.addEventListener("pause", tryPlay);
+    v.addEventListener("stalled", tryPlay);
+    v.addEventListener("canplay", tryPlay);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("touchstart", onTouch);
+      document.removeEventListener("click", onTouch);
+      v.removeEventListener("pause", tryPlay);
+      v.removeEventListener("stalled", tryPlay);
+      v.removeEventListener("canplay", tryPlay);
+    };
+  }, []);
+
   return (
     <section id="home" className="relative overflow-hidden pt-32 pb-20 sm:pb-28 bg-background min-h-[88vh]">
       {/* Background Video */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <video
+          ref={videoRef}
           src={heroVideo.url}
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
+          disablePictureInPicture
+          {...({ "webkit-playsinline": "true", "x5-playsinline": "true" } as Record<string, string>)}
           className="absolute inset-0 w-full h-full object-cover"
         />
         {/* Light overlay so video stays visible */}
