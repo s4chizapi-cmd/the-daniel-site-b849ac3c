@@ -12,11 +12,25 @@ const Hero = () => {
 
   return (
     <section id="home" className="relative overflow-hidden pt-32 pb-16 sm:pb-24 bg-background">
+      {/* Background Video */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+        <iframe
+          src="https://www.youtube.com/embed/o4ltIYhVfx8?autoplay=1&mute=1&loop=1&playlist=o4ltIYhVfx8&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"
+          title="Hero Background Video"
+          allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope"
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full border-0"
+        />
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 bg-background/75" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
+      </div>
+
       {/* Background Decor */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.05] blur-[160px] pointer-events-none" />
-      <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] rounded-full bg-primary/[0.03] blur-[120px] pointer-events-none" />
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.05] blur-[160px] pointer-events-none z-0" />
+      <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] rounded-full bg-primary/[0.03] blur-[120px] pointer-events-none z-0" />
       
-      <div className="relative mx-auto flex max-w-7xl flex-col items-center px-6 sm:px-10 lg:flex-row lg:gap-20 lg:pt-12">
+      
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-6 sm:px-10 lg:flex-row lg:gap-20 lg:pt-12">
         {/* Text Area */}
         <div className="flex-1 text-center lg:text-left">
           <p className="mb-6 text-[13px] font-bold tracking-[0.3em] uppercase text-primary">
