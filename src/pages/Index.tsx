@@ -70,11 +70,11 @@ const Index = () => {
       <Navbar />
       {authChecked && !isLoggedIn && <Hero />}
       {authChecked && isLoggedIn && <div className="pt-24" />}
-      {authChecked && isLoggedIn && hasPurchased ? (
+      {authChecked && isLoggedIn && hasPurchased && (
         <MyEnrolledCourses userId={userId!} />
-      ) : (
-        <Courses />
       )}
+      <Courses />
+
       <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
         <div id="products"><Products /></div>
       </Suspense>
