@@ -92,15 +92,17 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent pointer-events-none" />
           <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0a0a0a]/70 to-transparent pointer-events-none" />
 
-          <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur text-white text-[10px] font-bold tracking-[0.25em] uppercase">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
+          {isUnlocked && (
+            <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur text-white text-[10px] font-bold tracking-[0.25em] uppercase">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
+                </span>
+                Unlocked
               </span>
-              {isUnlocked ? "Unlocked" : "Live Now"}
-            </span>
-          </div>
+            </div>
+          )}
 
           <div className="absolute top-4 right-4">
             <Sparkles size={18} className="text-fuchsia-300/80 animate-pulse" />
