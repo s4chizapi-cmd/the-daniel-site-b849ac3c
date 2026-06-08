@@ -1,4 +1,4 @@
-import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot } from "lucide-react";
+import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
 
 const tools = [
   {
