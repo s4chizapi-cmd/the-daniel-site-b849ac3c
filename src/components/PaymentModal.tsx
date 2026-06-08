@@ -103,7 +103,9 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   };
 
   if (!isOpen || !course) return null;
-  const razorpayLink = settings?.razorpay_link || "https://razorpay.me/@trivedihussainmustufabhai";
+  const qrUrl = settings?.payment_qr_url || paymentQr.url;
+  const upiId = settings?.upi_id || "organicsmm@upi";
+
 
   return (
     <AnimatePresence>
