@@ -125,14 +125,14 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                 The Curriculum
               </p>
             </div>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2.5">
+            <div className="grid grid-cols-2 gap-2 sm:gap-3">
               {features.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/[0.08] text-white/85 text-[11px] sm:text-[13px] font-light tracking-wide flex items-center gap-2 hover:border-[#c9a14a]/40 hover:text-white transition-all duration-500"
+                  className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-full bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/[0.08] text-white/85 text-[11px] sm:text-[13px] font-light tracking-wide flex items-center gap-2 hover:border-[#c9a14a]/40 hover:text-white transition-all duration-500"
                 >
-                  <Icon size={13} className="text-[#c9a14a]/80" />
-                  {label}
+                  <Icon size={13} className="text-[#c9a14a]/80 shrink-0" />
+                  <span className="truncate">{label}</span>
                 </span>
               ))}
             </div>
