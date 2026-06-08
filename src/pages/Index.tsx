@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Courses from "@/components/Courses";
@@ -19,6 +19,7 @@ const YouTubeSection = lazy(loadYouTubeSection);
 const Footer = lazy(loadFooter);
 
 const Index = () => {
+  const queryClient = useQueryClient();
   const [authChecked, setAuthChecked] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [showCourses, setShowCourses] = useState(false);
@@ -68,15 +69,37 @@ const Index = () => {
   const { data: enrolledCourseIds = [] } = useQuery({
     queryKey: ["home_enrolled_course_ids", userId],
     enabled: !!userId,
-    staleTime: 60_000,
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: "always",
+    refetchOnReconnect: "always",
+    refetchInterval: userId ? 4000 : false,
     queryFn: async () => {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("enrollments")
         .select("course_id")
         .eq("user_id", userId!);
+      if (error) throw error;
       return (data || []).map((row) => row.course_id);
     },
   });
+
+  useEffect(() => {
+    if (!userId) return;
+    const refreshEnrollments = () => {
+      queryClient.invalidateQueries({ queryKey: ["home_enrolled_course_ids", userId] });
+      queryClient.invalidateQueries({ queryKey: ["home_user_enrollments", userId] });
+      queryClient.invalidateQueries({ queryKey: ["user_enrollments", userId] });
+    };
+    window.addEventListener("focus", refreshEnrollments);
+    window.addEventListener("pageshow", refreshEnrollments);
+    document.addEventListener("visibilitychange", refreshEnrollments);
+    return () => {
+      window.removeEventListener("focus", refreshEnrollments);
+      window.removeEventListener("pageshow", refreshEnrollments);
+      document.removeEventListener("visibilitychange", refreshEnrollments);
+    };
+  }, [queryClient, userId]);
 
   const hasPurchased = enrolledCourseIds.length > 0;
 
