@@ -42,12 +42,25 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   });
 
   useEffect(() => {
-    const getUser = async () => {
+    if (!isOpen) return;
+    setSubmitted(false);
+    setPaymentId("");
+    setScreenshotFile(null);
+    (async () => {
       const { data: { user } } = await supabase.auth.getUser();
-      if (user) { setUser(user); setEmail(user.email || ""); setName(user.user_metadata?.full_name || ""); }
-    };
-    if (isOpen) { getUser(); setSubmitted(false); setStep("info"); setPaymentId(""); setScreenshotFile(null); }
+      if (!user) {
+        toast.error("Please login to continue with payment");
+        onClose();
+        navigate("/auth");
+        return;
+      }
+      setUser(user);
+      setEmail(user.email || "");
+      setName(user.user_metadata?.full_name || user.email?.split("@")[0] || "User");
+      setStep("proof");
+    })();
   }, [isOpen]);
+
 
   const validate = (): string | null => {
     const trimmedName = name.trim();
