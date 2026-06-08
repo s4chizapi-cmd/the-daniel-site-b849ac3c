@@ -113,9 +113,31 @@ const upcomingTools = [
 ];
 
 const Products = () => {
+  // Auto-redirect to Henry's Telegram on successful Razorpay payment (Insight Editor flow)
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      try {
+        if (typeof e.origin !== "string" || !e.origin.includes("razorpay.com")) return;
+        const raw = typeof e.data === "string" ? e.data : JSON.stringify(e.data ?? "");
+        const lower = raw.toLowerCase();
+        if (
+          lower.includes("payment.success") ||
+          lower.includes("payment_success") ||
+          lower.includes("razorpay_payment_id") ||
+          (lower.includes("success") && lower.includes("payment"))
+        ) {
+          window.location.href = HENRY_TG_URL;
+        }
+      } catch {}
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   return (
     <section id="products" className="py-16 px-6 sm:px-10 bg-secondary/30 relative">
       <div className="absolute inset-0 bg-primary/[0.02] pointer-events-none" />
+
       
       <div className="mx-auto max-w-7xl relative">
         <div className="text-center mb-16">
