@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Menu, X, User } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Menu, X, User, LogOut, ChevronDown, Crown } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
@@ -16,6 +16,8 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -81,6 +83,24 @@ const Navbar = () => {
 
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
+    await supabase.auth.signOut();
+    setDropdownOpen(false);
+    setIsOpen(false);
+    navigate("/");
+  };
+
   const scrollTo = (href: string) => {
     setIsOpen(false);
     if (href.startsWith("/")) {
@@ -131,9 +151,50 @@ const Navbar = () => {
           ))}
           <div className="h-4 w-[1px] bg-border mx-1" />
           {user ? (
-            <Link to={isAdmin ? "/admin/dashboard" : "/dashboard"} className="flex items-center gap-2 group text-[14px] font-semibold text-foreground transition-all hover:text-primary">
-              <User size={16} className="text-primary group-hover:scale-110 transition-transform" /> {isAdmin ? "Admin Console" : "My Account"}
-            </Link>
+            <div ref={dropdownRef} className="relative">
+              <button
+                onClick={() => setDropdownOpen(!dropdownOpen)}
+                className="flex items-center gap-2.5 group"
+              >
+                <div className="h-9 w-9 rounded-full border border-white/10 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                  {user.user_metadata?.avatar_url ? (
+                    <img src={user.user_metadata.avatar_url} alt="Profile" className="h-full w-full object-cover" />
+                  ) : (
+                    <User size={16} className="text-primary" />
+                  )}
+                </div>
+                <div className="text-left hidden sm:block">
+                  <p className="text-[13px] font-semibold text-foreground leading-none">{user.user_metadata?.display_name || user.email?.split("@")[0] || "Member"}</p>
+                  <p className="text-[10px] text-muted-foreground mt-0.5 leading-none">{isAdmin ? "Admin" : "Member"}</p>
+                </div>
+                <ChevronDown size={14} className={`text-muted-foreground transition-transform duration-300 ${dropdownOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {dropdownOpen && (
+                <div className="absolute right-0 mt-3 w-56 rounded-2xl border border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="px-5 py-4 border-b border-white/5">
+                    <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Account</p>
+                  </div>
+                  <div className="p-2">
+                    <Link
+                      to={isAdmin ? "/admin/dashboard" : "/dashboard"}
+                      onClick={() => setDropdownOpen(false)}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                    >
+                      <Crown size={15} className="text-primary" />
+                      {isAdmin ? "Admin Console" : "Dashboard"}
+                    </Link>
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
+                    >
+                      <LogOut size={15} className="text-red-400/70" />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           ) : (
             <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-primary-foreground bg-primary rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
               Log in
@@ -160,9 +221,36 @@ const Navbar = () => {
             ))}
             <div className="h-[1px] w-full bg-border my-2" />
             {user ? (
-              <Link to={isAdmin ? "/admin/dashboard" : "/dashboard"} className="text-lg font-semibold text-primary">
-                {isAdmin ? "Admin Console" : "My Account"}
-              </Link>
+              <div className="flex flex-col gap-3">
+                <div className="flex items-center gap-3 mb-1">
+                  <div className="h-10 w-10 rounded-full border border-white/10 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                    {user.user_metadata?.avatar_url ? (
+                      <img src={user.user_metadata.avatar_url} alt="Profile" className="h-full w-full object-cover" />
+                    ) : (
+                      <User size={18} className="text-primary" />
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-[14px] font-semibold text-foreground">{user.user_metadata?.display_name || user.email?.split("@")[0] || "Member"}</p>
+                    <p className="text-[11px] text-muted-foreground">{isAdmin ? "Administrator" : "Member"}</p>
+                  </div>
+                </div>
+                <Link
+                  to={isAdmin ? "/admin/dashboard" : "/dashboard"}
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                >
+                  <Crown size={16} className="text-primary" />
+                  {isAdmin ? "Admin Console" : "Dashboard"}
+                </Link>
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
+                >
+                  <LogOut size={16} className="text-red-400/70" />
+                  Sign Out
+                </button>
+              </div>
             ) : (
               <Link to="/auth" className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
                 Log in
