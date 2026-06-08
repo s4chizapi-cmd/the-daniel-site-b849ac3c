@@ -11,7 +11,7 @@ const Hero = () => {
   };
 
   return (
-    <section id="home" className="relative overflow-hidden pt-32 pb-16 sm:pb-24 bg-[#FAFAFA]">
+    <section id="home" className="relative overflow-hidden pt-32 pb-16 sm:pb-24 bg-background">
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.05] blur-[160px] pointer-events-none" />
       <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] rounded-full bg-primary/[0.03] blur-[120px] pointer-events-none" />
@@ -22,13 +22,13 @@ const Hero = () => {
           <p className="mb-6 text-[13px] font-bold tracking-[0.3em] uppercase text-primary">
             — EXCLUSIVE EARNING METHODS
           </p>
-          <h1 className="font-display text-[3.2rem] leading-[1.1] sm:text-7xl lg:text-8xl text-zinc-950 font-bold">
+          <h1 className="font-display text-[3.2rem] leading-[1.1] sm:text-7xl lg:text-8xl text-foreground font-bold">
             The Ultimate
             <br />
             <span className="text-gradient italic font-bold">Wealth Blueprint</span>
           </h1>
 
-          <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-zinc-700 lg:text-xl font-medium">
+          <p className="mt-8 max-w-lg text-[17px] leading-relaxed text-foreground/80 lg:text-xl font-medium">
             Access top-tier earning methods, exclusive Whop strategies, and premium secrets used by industry leaders. Scale your income automatically.
           </p>
 
@@ -41,7 +41,7 @@ const Hero = () => {
             </button>
             <button
               onClick={() => scrollTo("#products")}
-              className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-zinc-200 bg-white px-10 py-5 text-[15px] font-bold text-zinc-950 shadow-sm sm:w-auto"
+              className="group flex w-full items-center justify-center gap-3 rounded-2xl border border-border bg-card px-10 py-5 text-[15px] font-bold text-foreground shadow-sm sm:w-auto"
             >
               View Methods
             </button>
@@ -49,7 +49,7 @@ const Hero = () => {
 
           {/* Luxury Stats Bar */}
           <div className="mt-20">
-            <div className="h-[1px] w-full bg-zinc-200 mb-10" />
+            <div className="h-[1px] w-full bg-muted mb-10" />
             <div className="flex items-center justify-center gap-12 lg:justify-start">
               {[
                 { value: "$1M+", label: "Generated" },
@@ -57,8 +57,8 @@ const Hero = () => {
                 { value: "Verified", label: "Results" },
               ].map((stat) => (
                 <div key={stat.label} className="text-center lg:text-left">
-                  <p className="font-display text-3xl text-zinc-950 font-bold">{stat.value}</p>
-                  <p className="mt-1 text-[11px] tracking-[0.2em] font-bold uppercase text-zinc-400">{stat.label}</p>
+                  <p className="font-display text-3xl text-foreground font-bold">{stat.value}</p>
+                  <p className="mt-1 text-[11px] tracking-[0.2em] font-bold uppercase text-muted-foreground">{stat.label}</p>
                 </div>
               ))}
             </div>
@@ -87,13 +87,13 @@ const Hero = () => {
             </div>
 
             {/* Premium Floater */}
-            <div className="absolute -bottom-8 -left-8 bg-white rounded-3xl p-6 shadow-[0_30px_60px_-10px_rgba(0,0,0,0.15)] border border-zinc-50 flex items-center gap-4">
+            <div className="absolute -bottom-8 -left-8 bg-card rounded-3xl p-6 shadow-[0_30px_60px_-10px_rgba(0,0,0,0.15)] border border-border flex items-center gap-4">
               <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
                 <ShieldCheck size={24} className="text-primary" />
               </div>
               <div>
-                <h4 className="text-[15px] font-bold text-zinc-950 tracking-tight leading-tight">Whop Strategies</h4>
-                <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-[0.1em]">Methods V2.0 Active</p>
+                <h4 className="text-[15px] font-bold text-foreground tracking-tight leading-tight">Whop Strategies</h4>
+                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-[0.1em]">Methods V2.0 Active</p>
               </div>
             </div>
           </div>

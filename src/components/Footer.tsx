@@ -72,7 +72,7 @@ const Footer = () => {
             <div className="flex gap-4">
               {socials.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}
-                  className="flex h-10 w-10 items-center justify-center border border-black/5 bg-white/[0.02] text-muted-foreground transition-all hover:border-primary/40 hover:text-primary hover:bg-primary/5">
+                  className="flex h-10 w-10 items-center justify-center border border-border bg-foreground/[0.02] text-muted-foreground transition-all hover:border-primary/40 hover:text-primary hover:bg-primary/5">
                   <s.icon size={16} />
                 </a>
               ))}
@@ -110,7 +110,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="h-[1px] w-full bg-black/5 mb-12" />
+        <div className="h-[1px] w-full bg-border mb-12" />
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
           <div className="flex items-center gap-8">

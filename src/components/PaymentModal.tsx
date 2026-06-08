@@ -117,7 +117,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-xl border border-black/5 bg-card/95 p-12 overflow-hidden shadow-2xl"
+          className="relative w-full max-w-xl border border-border bg-card/95 p-12 overflow-hidden shadow-2xl"
         >
           <div className="absolute top-0 left-0 w-full h-[1px] luxury-line opacity-40" />
           
@@ -150,7 +150,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
               </div>
 
               <div className="grid gap-8">
-                <div className="flex items-center justify-between p-6 border border-black/5 bg-white/[0.02]">
+                <div className="flex items-center justify-between p-6 border border-border bg-foreground/[0.02]">
                   <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-muted-foreground">Required Assets</span>
                   <span className="font-display text-3xl text-primary">{course.price}</span>
                 </div>
@@ -159,12 +159,12 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
                   <div>
                     <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Identify Your Presence</label>
                     <input type="text" value={name} onChange={(e) => setName(e.target.value.slice(0, MAX_NAME))} required
-                      className="w-full border border-black/5 bg-white/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all placeholder:text-muted-foreground/30" placeholder="Full Legal Name" />
+                      className="w-full border border-border bg-foreground/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all placeholder:text-muted-foreground/30" placeholder="Full Legal Name" />
                   </div>
                   <div>
                     <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Communication Channel</label>
                     <input type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, MAX_EMAIL))} required
-                      className="w-full border border-black/5 bg-white/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all placeholder:text-muted-foreground/30" placeholder="Encrypted Email Address" />
+                      className="w-full border border-border bg-foreground/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all placeholder:text-muted-foreground/30" placeholder="Encrypted Email Address" />
                   </div>
                   {user ? (
                     <button onClick={handleGoToPayment}
@@ -196,7 +196,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
 
               <div className="space-y-8">
                 <a href={razorpayLink} target="_blank" rel="noreferrer"
-                  className="shimmer group w-full flex items-center justify-between bg-white/[0.03] border border-black/5 px-8 py-6 transition-all hover:border-primary/40 hover:bg-primary/5">
+                  className="shimmer group w-full flex items-center justify-between bg-foreground/[0.03] border border-border px-8 py-6 transition-all hover:border-primary/40 hover:bg-primary/5">
                   <div className="flex flex-col">
                     <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-foreground">External Gateway</span>
                     <span className="text-[10px] text-muted-foreground mt-1 uppercase">Razorpay Secure</span>
@@ -208,20 +208,20 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
                   <div>
                     <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Transaction Reference Key</label>
                     <input type="text" value={paymentId} onChange={(e) => setPaymentId(e.target.value.slice(0, MAX_PAYMENT_ID))} required
-                      className="w-full border border-black/5 bg-white/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all font-mono" placeholder="pay_XXXXXXXXXXXXXX" />
+                      className="w-full border border-border bg-foreground/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all font-mono" placeholder="pay_XXXXXXXXXXXXXX" />
                   </div>
                   <div>
                     <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Proof of Asset Transfer</label>
                     <input type="file" accept="image/*" onChange={(e) => setScreenshotFile(e.target.files?.[0] || null)} className="hidden" id="screenshot-upload" />
                     <label htmlFor="screenshot-upload"
-                      className="flex items-center justify-center gap-3 w-full border border-dashed border-black/5 bg-white/[0.02] px-6 py-6 text-[13px] text-muted-foreground cursor-pointer hover:border-primary/30 transition-all">
+                      className="flex items-center justify-center gap-3 w-full border border-dashed border-border bg-foreground/[0.02] px-6 py-6 text-[13px] text-muted-foreground cursor-pointer hover:border-primary/30 transition-all">
                       <Upload size={16} className="text-primary" />
                       {screenshotFile ? screenshotFile.name : "Upload Capture"}
                     </label>
                   </div>
                   <div className="grid grid-cols-2 gap-4 pt-4">
                     <button type="button" onClick={() => setStep("info")}
-                      className="border border-black/5 py-5 text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground hover:bg-white/[0.02] transition-all">← Revert</button>
+                      className="border border-border py-5 text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground hover:bg-foreground/[0.02] transition-all">← Revert</button>
                     <button type="submit" disabled={loading}
                       className="shimmer bg-primary py-5 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground transition-all hover:scale-[1.02] disabled:opacity-50">
                       {loading ? "Decrypting..." : "Finalize Proof"}

@@ -76,7 +76,7 @@ const Products = () => {
             return (
               <div 
                 key={tool.id}
-                className="group relative flex flex-col p-10 luxury-card h-full bg-white text-zinc-950"
+                className="group relative flex flex-col p-10 luxury-card h-full bg-card text-foreground"
               >
                 <div className="flex items-center gap-6 mb-10">
                   <div className="flex h-16 w-16 items-center justify-center border border-primary/20 bg-primary/5">
@@ -88,20 +88,20 @@ const Products = () => {
                   </div>
                 </div>
 
-                <p className="text-[15px] text-zinc-700 font-medium leading-relaxed mb-10 h-20 overflow-hidden">
+                <p className="text-[15px] text-foreground/80 font-medium leading-relaxed mb-10 h-20 overflow-hidden">
                   {tool.description}
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-12">
                   {tool.features.map((f) => (
-                    <div key={f} className="flex items-center gap-3 text-[12px] text-zinc-800 font-semibold tracking-wide uppercase">
+                    <div key={f} className="flex items-center gap-3 text-[12px] text-foreground font-semibold tracking-wide uppercase">
                       <Check size={12} className="text-primary/60" />
                       {f}
                     </div>
                   ))}
                 </div>
 
-                <div className="pt-10 border-t border-black/5 mt-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="pt-10 border-t border-border mt-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                   <div className="flex flex-col">
                     <span className="text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">Access</span>
                     <span className="font-display text-3xl text-foreground">{tool.price}</span>
@@ -126,7 +126,7 @@ const Products = () => {
 
         {/* Coming Soon Section */}
         <div className="text-center mb-16">
-          <div className="h-[1px] w-full bg-black/5 mb-16" />
+          <div className="h-[1px] w-full bg-border mb-16" />
           <h2 className="font-display text-4xl sm:text-5xl text-foreground">
             Coming <span className="text-gradient italic">Soon</span>
           </h2>
@@ -138,23 +138,23 @@ const Products = () => {
             return (
               <div 
                 key={tool.id}
-                className="group relative p-8 luxury-card bg-white text-zinc-950"
+                className="group relative p-8 luxury-card bg-card text-foreground"
               >
                 <div className="absolute top-6 right-6 px-3 py-1 bg-primary/10 border border-primary/20">
                    <span className="text-[8px] font-bold tracking-[0.2em] uppercase text-primary">Soon</span>
                 </div>
                 <div className="flex items-center gap-4 mb-8">
-                  <div className="flex h-12 w-12 items-center justify-center border border-black/5 bg-black/5">
-                    <IconComp size={20} className="text-zinc-600" />
+                  <div className="flex h-12 w-12 items-center justify-center border border-border bg-border">
+                    <IconComp size={20} className="text-muted-foreground" />
                   </div>
                   <h3 className="font-display text-xl text-foreground">{tool.title}</h3>
                 </div>
-                <p className="text-[13px] text-zinc-600 font-medium leading-relaxed mb-8 h-20 overflow-hidden">
+                <p className="text-[13px] text-muted-foreground font-medium leading-relaxed mb-8 h-20 overflow-hidden">
                   {tool.description}
                 </p>
                 <div className="space-y-3">
                   {tool.features.map((f) => (
-                    <div key={f} className="flex items-center gap-3 text-[10px] text-zinc-500 font-bold tracking-widest uppercase">
+                    <div key={f} className="flex items-center gap-3 text-[10px] text-muted-foreground font-bold tracking-widest uppercase">
                       <Zap size={10} />
                       {f}
                     </div>

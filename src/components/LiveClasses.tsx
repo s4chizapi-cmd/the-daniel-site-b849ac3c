@@ -51,7 +51,7 @@ const LiveClasses = () => {
           {privateDirectives.map((cls) => (
             <div 
               key={cls.id}
-              className="group relative rounded-none border border-black/5 bg-card/40 p-10 transition-all duration-700 hover:border-primary/30"
+              className="group relative rounded-none border border-border bg-card/40 p-10 transition-all duration-700 hover:border-primary/30"
             >
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20">
@@ -66,7 +66,7 @@ const LiveClasses = () => {
               <h3 className="font-display text-2xl text-foreground mb-4 group-hover:text-primary transition-colors duration-500">{cls.title}</h3>
               <p className="text-[14px] text-muted-foreground/70 font-light leading-relaxed mb-10 h-16 overflow-hidden">{cls.description}</p>
 
-              <div className="grid grid-cols-2 gap-4 mb-10 border-t border-black/5 pt-8">
+              <div className="grid grid-cols-2 gap-4 mb-10 border-t border-border pt-8">
                 <div className="flex flex-col gap-1">
                   <span className="text-[9px] uppercase tracking-[0.2em] text-muted-foreground/50 flex items-center gap-1.5">
                     <Calendar size={10} /> Availability
@@ -85,7 +85,7 @@ const LiveClasses = () => {
                 href={cls.link}
                 target="_blank"
                 rel="noreferrer"
-                className="shimmer w-full bg-black/5 border border-black/5 group-hover:border-primary/40 px-6 py-4 text-[11px] font-bold tracking-[0.3em] uppercase text-foreground transition-all flex items-center justify-center gap-3 hover:bg-primary hover:text-primary-foreground"
+                className="shimmer w-full bg-border border border-border group-hover:border-primary/40 px-6 py-4 text-[11px] font-bold tracking-[0.3em] uppercase text-foreground transition-all flex items-center justify-center gap-3 hover:bg-primary hover:text-primary-foreground"
               >
                 Book Meeting <Send size={14} className="group-hover:translate-x-1 transition-transform" />
               </a>
