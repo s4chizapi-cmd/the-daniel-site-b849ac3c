@@ -191,50 +191,92 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
             </>
           ) : (
             <>
-              <div className="mb-10">
-                <p className="text-[10px] font-bold tracking-[0.5em] uppercase text-primary mb-3">— Ledger Verification</p>
-                <h3 className="font-display text-4xl text-foreground">Asset Transfer</h3>
-                <p className="text-[14px] text-muted-foreground/60 font-light mt-4 italic">Provisioning: {course.price} for {course.title}</p>
-                <div className="luxury-line w-20 mt-6" />
+              <div className="mb-8">
+                <p className="text-[10px] font-bold tracking-[0.5em] uppercase text-primary mb-3">— Scan & Pay</p>
+                <h3 className="font-display text-3xl text-foreground">Complete Payment</h3>
+                <p className="text-[13px] text-muted-foreground/70 font-light mt-3">
+                  Pay <span className="text-primary font-bold">{course.price}</span> for <span className="text-foreground">{course.title}</span> using the QR below, then upload your screenshot.
+                </p>
+                <div className="luxury-line w-20 mt-5" />
               </div>
 
-              <div className="space-y-8">
-                <a href={razorpayLink} target="_blank" rel="noreferrer"
-                  className="shimmer group w-full flex items-center justify-between bg-foreground/[0.03] border border-border px-8 py-6 transition-all hover:border-primary/40 hover:bg-primary/5">
-                  <div className="flex flex-col">
-                    <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-foreground">External Gateway</span>
-                    <span className="text-[10px] text-muted-foreground mt-1 uppercase">Razorpay Secure</span>
+              <div className="space-y-6">
+                {/* QR */}
+                <div className="relative rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-foreground/[0.02] to-transparent p-5">
+                  <div className="flex flex-col sm:flex-row items-center gap-5">
+                    <div className="relative shrink-0">
+                      <div className="absolute -inset-2 rounded-2xl bg-gradient-to-br from-primary/40 to-fuchsia-500/30 blur-lg opacity-60" />
+                      <img
+                        src={qrUrl}
+                        alt="UPI Payment QR"
+                        className="relative h-44 w-44 sm:h-48 sm:w-48 object-contain rounded-xl bg-white p-2 border border-white/20 shadow-xl"
+                      />
+                    </div>
+                    <div className="flex-1 min-w-0 w-full">
+                      <div className="flex items-center gap-2 mb-2">
+                        <QrCode size={14} className="text-primary" />
+                        <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-primary">UPI / GPay / PhonePe / Paytm</span>
+                      </div>
+                      <p className="text-[12px] text-muted-foreground leading-relaxed mb-3">
+                        Scan with any UPI app. Pay <span className="text-foreground font-bold">{course.price}</span> exactly. Then take a screenshot of the success page.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { navigator.clipboard?.writeText(upiId); toast.success("UPI ID copied"); }}
+                        className="w-full inline-flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border border-border bg-foreground/[0.04] hover:bg-foreground/[0.08] transition group"
+                      >
+                        <span className="text-[11px] font-mono text-foreground truncate">{upiId}</span>
+                        <Copy size={13} className="text-primary group-hover:scale-110 transition" />
+                      </button>
+                      <a
+                        href={`upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent("The Daniel")}&am=${encodeURIComponent((course.price || "").replace(/[^\d.]/g, ""))}&cu=INR&tn=${encodeURIComponent(course.title)}`}
+                        className="mt-2 sm:hidden block text-center w-full px-3 py-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-[0.25em] uppercase"
+                      >
+                        Open UPI App
+                      </a>
+                    </div>
                   </div>
-                  <ExternalLink size={20} className="text-primary group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </a>
+                </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Steps */}
+                <ol className="grid gap-2 text-[12px] text-muted-foreground">
+                  <li><span className="text-primary font-bold">1.</span> Scan QR and pay <span className="text-foreground font-semibold">{course.price}</span></li>
+                  <li><span className="text-primary font-bold">2.</span> Screenshot the payment success screen</li>
+                  <li><span className="text-primary font-bold">3.</span> Paste UPI Transaction ID and upload screenshot below</li>
+                  <li><span className="text-primary font-bold">4.</span> Admin will verify &amp; unlock your course</li>
+                </ol>
+
+                <form onSubmit={handleSubmit} className="space-y-5">
                   <div>
-                    <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Transaction Reference Key</label>
+                    <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-2">UPI Transaction / Reference ID</label>
                     <input type="text" value={paymentId} onChange={(e) => setPaymentId(e.target.value.slice(0, MAX_PAYMENT_ID))} required
-                      className="w-full border border-border bg-foreground/[0.03] px-6 py-4 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all font-mono" placeholder="pay_XXXXXXXXXXXXXX" />
+                      className="w-full border border-border bg-foreground/[0.03] px-5 py-3.5 text-[14px] text-foreground outline-none focus:border-primary/40 transition-all font-mono" placeholder="e.g. 482103957264" />
                   </div>
                   <div>
-                    <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-3">Proof of Asset Transfer</label>
+                    <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground/60 block mb-2">Payment Screenshot *</label>
                     <input type="file" accept="image/*" onChange={(e) => setScreenshotFile(e.target.files?.[0] || null)} className="hidden" id="screenshot-upload" />
                     <label htmlFor="screenshot-upload"
-                      className="flex items-center justify-center gap-3 w-full border border-dashed border-border bg-foreground/[0.02] px-6 py-6 text-[13px] text-muted-foreground cursor-pointer hover:border-primary/30 transition-all">
+                      className={`flex items-center justify-center gap-3 w-full border border-dashed px-6 py-5 text-[13px] cursor-pointer transition-all ${screenshotFile ? "border-primary/50 bg-primary/5 text-foreground" : "border-border bg-foreground/[0.02] text-muted-foreground hover:border-primary/30"}`}>
                       <Upload size={16} className="text-primary" />
-                      {screenshotFile ? screenshotFile.name : "Upload Capture"}
+                      {screenshotFile ? screenshotFile.name : "Tap to upload screenshot"}
                     </label>
+                    {screenshotFile && (
+                      <p className="text-[10px] text-muted-foreground mt-1.5">{(screenshotFile.size / 1024).toFixed(0)} KB</p>
+                    )}
                   </div>
-                  <div className="grid grid-cols-2 gap-4 pt-4">
+                  <div className="grid grid-cols-2 gap-3 pt-2">
                     <button type="button" onClick={() => setStep("info")}
-                      className="border border-border py-5 text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground hover:bg-foreground/[0.02] transition-all">← Revert</button>
+                      className="border border-border py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground hover:bg-foreground/[0.02] transition-all">← Back</button>
                     <button type="submit" disabled={loading}
-                      className="shimmer bg-primary py-5 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground transition-all hover:scale-[1.02] disabled:opacity-50">
-                      {loading ? "Decrypting..." : "Finalize Proof"}
+                      className="shimmer bg-primary py-4 text-[10px] font-bold tracking-[0.2em] uppercase text-primary-foreground transition-all hover:scale-[1.02] disabled:opacity-50">
+                      {loading ? "Submitting..." : "Submit Request"}
                     </button>
                   </div>
                 </form>
               </div>
             </>
           )}
+
         </motion.div>
       </motion.div>
     </AnimatePresence>
