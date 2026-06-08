@@ -35,7 +35,7 @@ const Hero = () => {
           <div className="mt-12 flex flex-col items-center gap-5 sm:flex-row lg:justify-start">
             <button
               onClick={() => scrollTo("#courses")}
-              className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-primary px-10 py-5 text-[15px] font-bold text-white shadow-[0_20px_40px_-10px_rgba(255,102,0,0.3)] sm:w-auto"
+              className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-primary px-10 py-5 text-[15px] font-bold text-primary-foreground shadow-[0_20px_40px_-10px_rgba(255,102,0,0.3)] sm:w-auto"
             >
               Unlock Access <ArrowRight size={18} />
             </button>

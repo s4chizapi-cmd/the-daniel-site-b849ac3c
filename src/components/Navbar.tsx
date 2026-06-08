@@ -135,7 +135,7 @@ const Navbar = () => {
               <User size={16} className="text-primary group-hover:scale-110 transition-transform" /> {isAdmin ? "Admin Console" : "My Account"}
             </Link>
           ) : (
-            <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-white bg-foreground rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
+            <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-primary-foreground bg-primary rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
               Log in
             </Link>
           )}
@@ -164,7 +164,7 @@ const Navbar = () => {
                 {isAdmin ? "Admin Console" : "My Account"}
               </Link>
             ) : (
-              <Link to="/auth" className="w-full bg-foreground px-6 py-4 rounded-xl text-center text-base font-medium text-white shadow-md">
+              <Link to="/auth" className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
                 Log in
               </Link>
             )}
