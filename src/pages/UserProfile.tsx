@@ -12,6 +12,22 @@ const UserProfile = () => {
   const [saved, setSaved] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const resolveAvatar = async (u: any) => {
+    const path = u?.user_metadata?.avatar_path as string | undefined;
+    const externalUrl = u?.user_metadata?.avatar_url as string | undefined;
+    if (path) {
+      const { data } = await supabase.storage.from("avatars").createSignedUrl(path, 60 * 60 * 24 * 7);
+      if (data?.signedUrl) {
+        setAvatarUrl(data.signedUrl);
+        return;
+      }
+    }
+    setAvatarUrl(externalUrl || null);
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -23,15 +39,82 @@ const UserProfile = () => {
       }
       setUser(session.user);
       setDisplayName(session.user.user_metadata?.display_name || session.user.user_metadata?.full_name || "");
+      void resolveAvatar(session.user);
       setLoading(false);
     });
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
       if (!mounted) return;
       if (!session?.user) navigate("/auth");
-      else setUser(session.user);
+      else {
+        setUser(session.user);
+        void resolveAvatar(session.user);
+      }
     });
     return () => { mounted = false; subscription.unsubscribe(); };
   }, [navigate]);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Image must be under 5MB");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      setError("Please choose an image file");
+      return;
+    }
+    setUploadingAvatar(true);
+    setError(null);
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+    const { error: upErr } = await supabase.storage.from("avatars").upload(path, file, {
+      cacheControl: "3600",
+      upsert: true,
+      contentType: file.type,
+    });
+    if (upErr) {
+      setError(upErr.message);
+      setUploadingAvatar(false);
+      return;
+    }
+    // Remove old avatar file if exists
+    const oldPath = user.user_metadata?.avatar_path as string | undefined;
+    if (oldPath && oldPath !== path) {
+      void supabase.storage.from("avatars").remove([oldPath]);
+    }
+    const { data: updated, error: updErr } = await supabase.auth.updateUser({
+      data: { avatar_path: path },
+    });
+    if (updErr) {
+      setError(updErr.message);
+    } else if (updated.user) {
+      setUser(updated.user);
+      await resolveAvatar(updated.user);
+    }
+    setUploadingAvatar(false);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+
+  const handleAvatarRemove = async () => {
+    if (!user) return;
+    setUploadingAvatar(true);
+    setError(null);
+    const oldPath = user.user_metadata?.avatar_path as string | undefined;
+    if (oldPath) {
+      void supabase.storage.from("avatars").remove([oldPath]);
+    }
+    const { data: updated, error: updErr } = await supabase.auth.updateUser({
+      data: { avatar_path: null, avatar_url: null },
+    });
+    if (updErr) setError(updErr.message);
+    else if (updated.user) {
+      setUser(updated.user);
+      setAvatarUrl(null);
+    }
+    setUploadingAvatar(false);
+  };
+
 
   const handleSave = async () => {
     setSaving(true);
