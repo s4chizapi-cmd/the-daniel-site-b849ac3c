@@ -51,7 +51,7 @@ const LiveClasses = () => {
           {privateDirectives.map((cls) => (
             <div 
               key={cls.id}
-              className="group relative rounded-none border border-border bg-card/40 p-10 transition-all duration-700 hover:border-primary/30"
+              className="group relative rounded-none border border-border bg-card p-10 transition-all duration-700 hover:border-primary/30"
             >
               <div className="flex items-center justify-between mb-8">
                 <div className="flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20">

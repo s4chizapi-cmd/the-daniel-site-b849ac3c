@@ -45,7 +45,7 @@ const YouTubeSection = () => {
           {displayVideos.map((video: any) => (
             <div 
               key={video.id}
-              className="group relative rounded-none border border-border bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/30"
+              className="group relative rounded-none border border-border bg-card overflow-hidden transition-all duration-700 hover:border-primary/30"
             >
               <div className="relative aspect-video w-full overflow-hidden bg-secondary/50">
                 {activeVideo === video.id ? (
