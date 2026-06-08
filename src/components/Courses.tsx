@@ -1,13 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Clock, Sparkles, Loader2 } from "lucide-react";
+import { ArrowRight, Clock, Sparkles } from "lucide-react";
+import FeaturedCourseCard from "./FeaturedCourseCard";
 
 const loadCourseDetailModal = () => import("./CourseDetailModal");
 const loadPaymentModal = () => import("./PaymentModal");
 
 const CourseDetailModal = lazy(loadCourseDetailModal);
 const PaymentModal = lazy(loadPaymentModal);
+
+const FEATURED_COURSE_ID = "00000000-0000-0000-0000-000000000001";
+
 
 interface Course {
   id: string;
@@ -112,63 +116,79 @@ const Courses = () => {
         ) : !courses || courses.length === 0 ? (
           <p className="text-center text-muted-foreground py-20">No courses available yet. Check back soon.</p>
         ) : (
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            {courses.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => openDetail(c)}
-                className="group relative text-left bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
-              >
-                <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
-                  {c.image_url ? (
-                    <img
-                      src={c.image_url}
-                      alt={c.title}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+          <>
+            {(() => {
+              const featured = courses.find((c) => c.id === FEATURED_COURSE_ID);
+              const rest = courses.filter((c) => c.id !== FEATURED_COURSE_ID);
+              return (
+                <>
+                  {featured && (
+                    <FeaturedCourseCard
+                      course={featured}
+                      onOpen={openDetail}
+                      onEnroll={handleEnroll}
                     />
-
-                  ) : (
-                    <div className="w-full h-full bg-gradient-to-br from-primary/30 via-primary/10 to-transparent" />
                   )}
-                  {c.tag && (
-                    <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
-                      <Sparkles size={10} /> {c.tag}
-                    </span>
-                  )}
-                </div>
-
-                <div className="p-6">
-                  <h3 className="font-display text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                    {c.title}
-                  </h3>
-                  {c.description && (
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{c.description}</p>
-                  )}
-
-                  <div className="flex items-center justify-between pt-4 border-t border-border">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display text-2xl font-bold text-foreground">{c.price}</span>
-                      {c.original_price && (
-                        <span className="text-sm text-muted-foreground line-through">{c.original_price}</span>
-                      )}
+                  {rest.length > 0 && (
+                    <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+                      {rest.map((c) => (
+                        <button
+                          key={c.id}
+                          onClick={() => openDetail(c)}
+                          className="group relative text-left bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
+                        >
+                          <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
+                            {c.image_url ? (
+                              <img
+                                src={c.image_url}
+                                alt={c.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-500"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-primary/30 via-primary/10 to-transparent" />
+                            )}
+                            {c.tag && (
+                              <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
+                                <Sparkles size={10} /> {c.tag}
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-6">
+                            <h3 className="font-display text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
+                              {c.title}
+                            </h3>
+                            {c.description && (
+                              <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{c.description}</p>
+                            )}
+                            <div className="flex items-center justify-between pt-4 border-t border-border">
+                              <div className="flex items-baseline gap-2">
+                                <span className="font-display text-2xl font-bold text-foreground">{c.price}</span>
+                                {c.original_price && (
+                                  <span className="text-sm text-muted-foreground line-through">{c.original_price}</span>
+                                )}
+                              </div>
+                              {c.duration && (
+                                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                  <Clock size={12} /> {c.duration}
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
+                              View Details <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                            </div>
+                          </div>
+                        </button>
+                      ))}
                     </div>
-                    {c.duration && (
-                      <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                        <Clock size={12} /> {c.duration}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
-                    View Details <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </button>
-            ))}
-          </div>
+                  )}
+                </>
+              );
+            })()}
+          </>
         )}
+
       </div>
 
       <Suspense fallback={null}>
