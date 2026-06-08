@@ -1,4 +1,4 @@
-import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube } from "lucide-react";
+import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot } from "lucide-react";
 
 const tools = [
   {
@@ -27,7 +27,21 @@ const tools = [
     demo_link: "https://t.me/whopcampaign/486",
     features: ["Retention Graph Editor", "Viral Metric Editor", "Profile Reach Control", "Multi-Platform Sync"],
   },
+  {
+    id: "organicsmm",
+    title: "OrganicSMM Botting",
+    subtitle: "World's First AI-Organic Panel",
+    icon: Bot,
+    description: "Organic-way botting with natural delivery patterns that look, feel and behave like real people. 100% safe for your accounts — zero bans, ever.",
+    price: "VISIT PANEL",
+    cta_text: "Open OrganicSMM",
+    link: "https://organicsmm.online/",
+    demo_text: "Learn More",
+    demo_link: "https://organicsmm.online/",
+    features: ["S-Curve Pattern", "±50% Variance", "Peak Hour Boost", "Anti-Detection Timing"],
+  },
 ];
+
 
 const upcomingTools = [
   {
