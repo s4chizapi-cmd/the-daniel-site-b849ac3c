@@ -207,7 +207,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                   </span>
                 </button>
               ) : (
-                <RazorpayButton buttonId="pl_Sz6pg3g4LAzrli" className="razorpay-embed" />
+                <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" className="razorpay-embed" />
               )}
               <button
                 onClick={() => onOpen(course)}
