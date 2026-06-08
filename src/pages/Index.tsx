@@ -65,20 +65,20 @@ const Index = () => {
     return () => window.removeEventListener("homepage:reveal-section", onReveal);
   }, []);
 
-  const { data: enrollmentCount } = useQuery({
-    queryKey: ["home_enrollment_count", userId],
+  const { data: enrolledCourseIds = [] } = useQuery({
+    queryKey: ["home_enrolled_course_ids", userId],
     enabled: !!userId,
     staleTime: 60_000,
     queryFn: async () => {
-      const { count } = await supabase
+      const { data } = await supabase
         .from("enrollments")
-        .select("course_id", { count: "exact", head: true })
+        .select("course_id")
         .eq("user_id", userId!);
-      return count || 0;
+      return (data || []).map((row) => row.course_id);
     },
   });
 
-  const hasPurchased = (enrollmentCount ?? 0) > 0;
+  const hasPurchased = enrolledCourseIds.length > 0;
   // Logged-out: show full Courses section on home. Logged-in: only show when nav-revealed.
   const renderCourses = !isLoggedIn || showCourses;
 
@@ -90,7 +90,7 @@ const Index = () => {
       {authChecked && isLoggedIn && hasPurchased && (
         <MyEnrolledCourses userId={userId!} />
       )}
-      {renderCourses && <Courses />}
+      {renderCourses && <Courses userId={userId} enrolledCourseIds={enrolledCourseIds} />}
 
 
       <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
