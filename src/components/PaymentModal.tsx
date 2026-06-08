@@ -125,7 +125,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-xl border border-border bg-card p-12 overflow-hidden shadow-2xl"
+          className="relative w-full max-w-xl max-h-[92vh] overflow-y-auto border border-border bg-card p-6 sm:p-10 shadow-2xl"
         >
           <div className="absolute top-0 left-0 w-full h-[1px] luxury-line opacity-40" />
           
