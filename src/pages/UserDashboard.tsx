@@ -185,7 +185,7 @@ const UserDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <div className="border-b border-border bg-card sticky top-0 z-30 backdrop-blur">
+      <div className="border-b border-white/10 bg-[#0a0a0a]/80 sticky top-0 z-30 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -236,7 +236,7 @@ const UserDashboard = () => {
                     className={`shrink-0 px-5 py-3 rounded-xl border text-sm font-bold transition ${
                       activeCourse === e.course_id
                         ? "bg-primary text-primary-foreground border-primary shadow-lg"
-                        : "bg-card text-foreground border-border hover:border-primary/40"
+                        : "bg-white/[0.04] text-foreground border-white/10 hover:border-primary/50"
                     }`}
                   >
                     {e.courses?.title}
@@ -450,7 +450,7 @@ const UserDashboard = () => {
             )}
           </>
         ) : (
-          <div className="rounded-2xl border border-border bg-card py-16 text-center shadow-card mb-12">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-16 text-center backdrop-blur-xl mb-12">
             <BookOpen size={48} className="mx-auto text-muted-foreground mb-4" />
             <h3 className="font-display text-lg font-bold text-foreground mb-2">No courses yet</h3>
             <p className="text-sm text-muted-foreground mb-4">Browse our catalog and enroll in your first course.</p>
@@ -467,7 +467,7 @@ const UserDashboard = () => {
         {requests && requests.length > 0 ? (
           <div className="space-y-3">
             {requests.map((req: any) => (
-              <div key={req.id} className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div key={req.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-xl flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex-1 min-w-0">
                   <h4 className="font-display font-bold text-foreground">{req.courses?.title}</h4>
                   <p className="text-sm text-muted-foreground mt-0.5">Amount: {req.amount || req.courses?.price}</p>
@@ -484,7 +484,7 @@ const UserDashboard = () => {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-border bg-card py-12 text-center shadow-card">
+          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-12 text-center backdrop-blur-xl">
             <p className="text-muted-foreground">No payment requests yet.</p>
           </div>
         )}
