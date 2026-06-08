@@ -65,39 +65,6 @@ const Hero = () => {
           </div>
         </div>
 
-        {/* Visual Composition - Avatar Reinstalled Premium Way */}
-        <div className="mt-24 lg:mt-0 flex-shrink-0 relative">
-          <div className="relative group">
-            {/* Multi-layered border effects */}
-            <div className="absolute -inset-6 rounded-[3rem] border-2 border-primary/10" />
-            <div className="absolute -inset-2 rounded-[2.5rem] bg-gradient-to-tr from-primary/20 via-transparent to-primary/10 opacity-30" />
-            
-            <div className="relative overflow-hidden rounded-[2.2rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] border-4 border-white bg-black">
-              <div className="relative w-[380px] h-[520px]">
-                <iframe
-                  src="https://www.youtube.com/embed/o4ltIYhVfx8?autoplay=1&mute=1&loop=1&playlist=o4ltIYhVfx8&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"
-                  title="The Daniel — Hero Video"
-                  allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope"
-                  allowFullScreen
-                  loading="eager"
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-full pointer-events-none border-0"
-                />
-              </div>
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
-            </div>
-
-            {/* Premium Floater */}
-            <div className="absolute -bottom-8 -left-8 bg-card rounded-3xl p-6 shadow-[0_30px_60px_-10px_rgba(0,0,0,0.15)] border border-border flex items-center gap-4">
-              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
-                <ShieldCheck size={24} className="text-primary" />
-              </div>
-              <div>
-                <h4 className="text-[15px] font-bold text-foreground tracking-tight leading-tight">Whop Strategies</h4>
-                <p className="text-[10px] text-muted-foreground font-bold uppercase tracking-[0.1em]">Methods V2.0 Active</p>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
     </section>
   );
