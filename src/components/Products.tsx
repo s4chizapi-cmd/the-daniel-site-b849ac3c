@@ -1,6 +1,8 @@
-import { useEffect } from "react";
-import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp, Lock } from "lucide-react";
 import RazorpayButton from "./RazorpayButton";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "@/lib/router-compat";
 
 const HENRY_TG_URL = "https://t.me/HenryMiller08";
 const IE_MONTHLY_BTN = "pl_Sz8RbyN6FYQH5b";
@@ -113,6 +115,17 @@ const upcomingTools = [
 ];
 
 const Products = () => {
+  const navigate = useNavigate();
+  const [isAuthed, setIsAuthed] = useState<boolean>(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setIsAuthed(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsAuthed(!!session);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   // Auto-redirect to Henry's Telegram on successful Razorpay payment (Insight Editor flow)
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
@@ -209,7 +222,17 @@ const Products = () => {
                             {plan.label} · {plan.price}
                           </span>
                           {plan.buttonId ? (
-                            <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                            isAuthed ? (
+                              <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => navigate("/auth")}
+                                className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.15em] uppercase opacity-95 hover:opacity-100"
+                              >
+                                <Lock size={11} /> Login to Buy
+                              </button>
+                            )
                           ) : (
                             <a
                               href={plan.link}
