@@ -30,7 +30,7 @@ const Hero = () => {
       <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] rounded-full bg-primary/[0.03] blur-[120px] pointer-events-none z-0" />
       
       
-      <div className="relative mx-auto flex max-w-7xl flex-col items-center px-6 sm:px-10 lg:flex-row lg:gap-20 lg:pt-12">
+      <div className="relative z-10 mx-auto flex max-w-7xl flex-col items-center px-6 sm:px-10 lg:flex-row lg:gap-20 lg:pt-12">
         {/* Text Area */}
         <div className="flex-1 text-center lg:text-left">
           <p className="mb-6 text-[13px] font-bold tracking-[0.3em] uppercase text-primary">
