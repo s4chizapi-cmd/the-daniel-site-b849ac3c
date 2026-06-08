@@ -72,18 +72,18 @@ const Hero = () => {
             <div className="absolute -inset-6 rounded-[3rem] border-2 border-primary/10" />
             <div className="absolute -inset-2 rounded-[2.5rem] bg-gradient-to-tr from-primary/20 via-transparent to-primary/10 opacity-30" />
             
-            <div className="relative overflow-hidden rounded-[2.2rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] border-4 border-white">
-              <img
-                src={avatar.url}
-                alt="The Daniel"
-                width={380}
-                height={520}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-                className="relative h-[520px] w-[380px] object-cover brightness-105 contrast-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+            <div className="relative overflow-hidden rounded-[2.2rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] border-4 border-white bg-black">
+              <div className="relative w-[380px] h-[520px]">
+                <iframe
+                  src="https://www.youtube.com/embed/o4ltIYhVfx8?autoplay=1&mute=1&loop=1&playlist=o4ltIYhVfx8&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"
+                  title="The Daniel — Hero Video"
+                  allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope"
+                  allowFullScreen
+                  loading="eager"
+                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200%] h-full pointer-events-none border-0"
+                />
+              </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
             </div>
 
             {/* Premium Floater */}
