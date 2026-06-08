@@ -4,7 +4,9 @@ import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ExternalLink, CheckCircle, CreditCard, Upload, ShieldCheck, ChevronRight } from "lucide-react";
+import { X, CheckCircle, Upload, ShieldCheck, ChevronRight, Copy, QrCode } from "lucide-react";
+import paymentQr from "@/assets/payment-qr.jpg.asset.json";
+
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 255;
