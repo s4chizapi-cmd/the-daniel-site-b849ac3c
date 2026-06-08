@@ -23,10 +23,11 @@ const Hero = () => {
           playsInline
           className="absolute inset-0 w-full h-full object-cover"
         />
-        {/* Dark overlay for readability */}
-        <div className="absolute inset-0 bg-background/70" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
+        {/* Subtle overlay for text readability */}
+        <div className="absolute inset-0 bg-background/30" />
+        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-b from-transparent to-background" />
       </div>
+
 
 
       {/* Background Decor */}
