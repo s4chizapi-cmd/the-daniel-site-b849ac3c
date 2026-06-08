@@ -1,4 +1,10 @@
+import { useEffect } from "react";
 import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
+import RazorpayButton from "./RazorpayButton";
+
+const HENRY_TG_URL = "https://t.me/HenryMiller08";
+const IE_MONTHLY_BTN = "pl_Sz8RbyN6FYQH5b";
+const IE_LIFETIME_BTN = "pl_Sz8TRyjdjQHfbn";
 
 const tools = [
   {
@@ -7,12 +13,16 @@ const tools = [
     subtitle: "Pro Dashboard Editor",
     icon: Instagram,
     description: "The best tool for creating high-quality Instagram analytics screenshots. Edit video views, likes, shares, and profile insights easily.",
-    price: "PRO ACCESS",
+    price: "FROM $15",
     cta_text: "Get Access",
     link: "https://t.me/HenryMiller08",
     demo_text: "Watch IG Demo",
     demo_link: "https://t.me/whopcampaign/484",
     features: ["Edit Reel Analytics", "Profile View Editor", "Reach & Shares Control", "High-Quality Exports"],
+    plans: [
+      { id: "ig_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
+      { id: "ig_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+    ],
   },
   {
     id: "tt-editor",
@@ -20,12 +30,16 @@ const tools = [
     subtitle: "Advanced Analytics Editor",
     icon: Send,
     description: "Control your TikTok growth story. Edit video performance metrics, audience data, and followers growth charts for your presentations.",
-    price: "PRO ACCESS",
+    price: "FROM $15",
     cta_text: "Get Access",
     link: "https://t.me/HenryMiller08",
     demo_text: "Watch TikTok Demo",
     demo_link: "https://t.me/whopcampaign/486",
     features: ["Retention Graph Editor", "Viral Metric Editor", "Profile Reach Control", "Multi-Platform Sync"],
+    plans: [
+      { id: "tt_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
+      { id: "tt_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+    ],
   },
   {
     id: "organicsmm",
@@ -99,9 +113,31 @@ const upcomingTools = [
 ];
 
 const Products = () => {
+  // Auto-redirect to Henry's Telegram on successful Razorpay payment (Insight Editor flow)
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      try {
+        if (typeof e.origin !== "string" || !e.origin.includes("razorpay.com")) return;
+        const raw = typeof e.data === "string" ? e.data : JSON.stringify(e.data ?? "");
+        const lower = raw.toLowerCase();
+        if (
+          lower.includes("payment.success") ||
+          lower.includes("payment_success") ||
+          lower.includes("razorpay_payment_id") ||
+          (lower.includes("success") && lower.includes("payment"))
+        ) {
+          window.location.href = HENRY_TG_URL;
+        }
+      } catch {}
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+
   return (
     <section id="products" className="py-16 px-6 sm:px-10 bg-secondary/30 relative">
       <div className="absolute inset-0 bg-primary/[0.02] pointer-events-none" />
+
       
       <div className="mx-auto max-w-7xl relative">
         <div className="text-center mb-16">
@@ -159,14 +195,10 @@ const Products = () => {
                   {"plans" in tool && Array.isArray((tool as any).plans) ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {(tool as any).plans.map((plan: any) => (
-                        <a
+                        <div
                           key={plan.id}
-                          href={plan.link}
-                          target="_blank"
-                          rel="noreferrer"
                           data-plan-id={plan.id}
-                          onClick={() => { try { console.log("[checkout] plan selected:", plan.id); } catch {} }}
-                          className="relative flex flex-col items-center justify-center gap-1 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-90 transition"
+                          className="relative flex flex-col items-center justify-center gap-2 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-95 transition"
                         >
                           {plan.badge ? (
                             <span className="absolute -top-2 right-3 bg-accent text-accent-foreground text-[8px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
@@ -174,12 +206,21 @@ const Products = () => {
                             </span>
                           ) : null}
                           <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
-                            Checkout · {plan.label}
+                            {plan.label} · {plan.price}
                           </span>
-                          <span className="text-[11px] font-semibold opacity-90 flex items-center gap-1">
-                            {plan.price} <ExternalLink size={11} />
-                          </span>
-                        </a>
+                          {plan.buttonId ? (
+                            <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                          ) : (
+                            <a
+                              href={plan.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex items-center gap-1 text-[11px] font-semibold opacity-90"
+                            >
+                              Checkout <ExternalLink size={11} />
+                            </a>
+                          )}
+                        </div>
                       ))}
                     </div>
                   ) : (
