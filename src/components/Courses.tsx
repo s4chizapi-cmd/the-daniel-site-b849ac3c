@@ -31,7 +31,7 @@ interface CoursesProps {
   enrolledCourseIds?: string[];
 }
 
-const Courses = ({ enrolledCourseIds = [] }: CoursesProps) => {
+const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
   const [selected, setSelected] = useState<Course | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
@@ -136,6 +136,7 @@ const Courses = ({ enrolledCourseIds = [] }: CoursesProps) => {
                       onOpen={openDetail}
                       onEnroll={handleEnroll}
                       isUnlocked={isUnlocked(featured.id)}
+                      isLoggedIn={!!userId}
                     />
                   )}
                   {rest.length > 0 && (
