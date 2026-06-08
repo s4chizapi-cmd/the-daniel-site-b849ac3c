@@ -31,6 +31,7 @@ interface Props {
   course: Course;
   onOpen: (c: Course) => void;
   onEnroll: (c: Course) => void;
+  isUnlocked?: boolean;
 }
 
 const LAUNCH_DATE = new Date("2026-06-20T12:00:00+05:30").getTime();
@@ -51,7 +52,7 @@ function useCountdown(target: number) {
   };
 }
 
-const FeaturedCourseCard = ({ course, onOpen, onEnroll }: Props) => {
+const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Props) => {
   const { days, hours, minutes, seconds, live } = useCountdown(LAUNCH_DATE);
 
   const features = [
@@ -97,7 +98,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll }: Props) => {
                 <span className="absolute inline-flex h-full w-full rounded-full bg-white opacity-75 animate-ping" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
               </span>
-              {live ? "Live Now" : "20 June Launch"}
+              {isUnlocked ? "Unlocked" : live ? "Live Now" : "20 June Launch"}
             </span>
           </div>
 
@@ -207,10 +208,10 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll }: Props) => {
 
             <div className="flex flex-1 gap-3">
               <button
-                onClick={() => onEnroll(course)}
+                onClick={() => (isUnlocked ? onOpen(course) : onEnroll(course))}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-3.5 rounded-xl bg-gradient-to-r from-primary via-fuchsia-500 to-primary bg-[length:200%_100%] hover:bg-[position:100%_0] text-white text-xs font-bold tracking-[0.25em] uppercase shadow-[0_10px_40px_-10px_rgba(168,85,247,0.6)] hover:scale-[1.02] active:scale-95 transition-all duration-500"
               >
-                Reserve Seat <ArrowRight size={14} />
+                {isUnlocked ? "Purchased Course" : "Reserve Seat"} <ArrowRight size={14} />
               </button>
               <button
                 onClick={() => onOpen(course)}
