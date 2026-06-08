@@ -1,4 +1,4 @@
-import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot } from "lucide-react";
+import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
 
 const tools = [
   {
@@ -39,6 +39,19 @@ const tools = [
     demo_text: "Learn More",
     demo_link: "https://organicsmm.online/",
     features: ["S-Curve Pattern", "±50% Variance", "Peak Hour Boost", "Anti-Detection Timing"],
+  },
+  {
+    id: "boostly-pro",
+    title: "Boostly Pro",
+    subtitle: "Premium Engagement Engine",
+    icon: TrendingUp,
+    description: "Organic, undetectable growth across Instagram, YouTube, TikTok & more. Built for creators who demand quiet machinery and loud results. S-curve modelling, ±50% variance, peak-hour weighting & LRU provider rotation.",
+    price: "PAID — $20/mo or $100 lifetime",
+    cta_text: "Open Boostly Pro",
+    link: "https://boostbotting.site/",
+    demo_text: "View Pricing",
+    demo_link: "https://boostbotting.site/#pricing",
+    features: ["S-Curve Modelling", "Peak-Hour Weighting", "Multi-Panel Failover", "Bring Your Own Panel API"],
   },
 ];
 
