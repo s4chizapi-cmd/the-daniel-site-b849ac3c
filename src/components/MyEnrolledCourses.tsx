@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { ArrowRight, Crown, PlayCircle, Loader2 } from "lucide-react";
+import { ArrowRight, Crown, PlayCircle } from "lucide-react";
 
 interface Props {
   userId: string;
@@ -15,9 +15,9 @@ const MyEnrolledCourses = ({ userId }: Props) => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("enrollments")
-        .select("course_id, created_at, courses(id,title,description,image_url,duration,tag)")
+        .select("course_id, enrolled_at, courses(id,title,description,image_url,duration,tag)")
         .eq("user_id", userId)
-        .order("created_at", { ascending: false });
+        .order("enrolled_at", { ascending: false });
       if (error) throw error;
       return data || [];
     },
