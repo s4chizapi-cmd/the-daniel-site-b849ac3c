@@ -83,6 +83,24 @@ const Navbar = () => {
 
   const navigate = useNavigate();
 
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleLogout = async () => {
+    const { supabase } = await import("@/integrations/supabase/client");
+    await supabase.auth.signOut();
+    setDropdownOpen(false);
+    setIsOpen(false);
+    navigate("/");
+  };
+
   const scrollTo = (href: string) => {
     setIsOpen(false);
     if (href.startsWith("/")) {
