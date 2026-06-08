@@ -222,7 +222,17 @@ const Products = () => {
                             {plan.label} · {plan.price}
                           </span>
                           {plan.buttonId ? (
-                            <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                            isAuthed ? (
+                              <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => navigate("/auth")}
+                                className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.15em] uppercase opacity-95 hover:opacity-100"
+                              >
+                                <Lock size={11} /> Login to Buy
+                              </button>
+                            )
                           ) : (
                             <a
                               href={plan.link}
