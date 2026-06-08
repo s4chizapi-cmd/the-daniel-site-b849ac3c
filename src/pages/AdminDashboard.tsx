@@ -641,7 +641,7 @@ const AdminDashboard = () => {
             <div className="space-y-3">
               {(requests || []).map((req: any) => (
                 <div key={req.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex-1 min-w-0">
                       <h4 className="font-display font-bold text-foreground">{req.courses?.title || "Unknown Course"}</h4>
                       <div className="mt-2 grid gap-1 text-sm text-muted-foreground">
@@ -650,8 +650,34 @@ const AdminDashboard = () => {
                         {req.user_phone && <span><strong>Phone:</strong> {req.user_phone}</span>}
                         {req.telegram_username && <span><strong>Telegram:</strong> {req.telegram_username}</span>}
                         <span><strong>Amount:</strong> {req.amount}</span>
-                        <span><strong>Date:</strong> {new Date(req.created_at).toLocaleDateString("en-IN")}</span>
+                        {req.payment_id && (
+                          <span className="break-all">
+                            <strong>Txn ID:</strong>{" "}
+                            <span className="font-mono text-foreground">{req.payment_id}</span>
+                            <button
+                              type="button"
+                              onClick={() => { navigator.clipboard?.writeText(req.payment_id); }}
+                              className="ml-2 text-xs text-primary hover:underline"
+                            >copy</button>
+                          </span>
+                        )}
+                        <span><strong>Date:</strong> {new Date(req.created_at).toLocaleString("en-IN")}</span>
                       </div>
+                      {req.payment_screenshot_url && (
+                        <a
+                          href={req.payment_screenshot_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-block group"
+                        >
+                          <img
+                            src={req.payment_screenshot_url}
+                            alt="Payment screenshot"
+                            className="h-32 w-auto rounded-lg border border-border object-cover group-hover:opacity-90 transition"
+                          />
+                          <span className="block text-xs text-primary mt-1 group-hover:underline">View full screenshot →</span>
+                        </a>
+                      )}
                     </div>
                     <div className="flex flex-col items-end gap-2">
                       <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize flex items-center gap-1.5 ${
@@ -678,6 +704,7 @@ const AdminDashboard = () => {
                   </div>
                 </div>
               ))}
+
               {(!requests || requests.length === 0) && (
                 <div className="rounded-2xl border border-border bg-card py-20 text-center shadow-card">
                   <p className="text-muted-foreground">No payment requests yet. 📭</p>
