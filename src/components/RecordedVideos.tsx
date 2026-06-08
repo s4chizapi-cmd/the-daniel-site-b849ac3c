@@ -39,7 +39,7 @@ const RecordedVideos = () => {
           {videos.map((video) => (
             <div 
               key={video.id}
-              className="group relative rounded-none border border-border bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/40"
+              className="group relative rounded-none border border-border bg-card overflow-hidden transition-all duration-700 hover:border-primary/40"
             >
               <div className="relative aspect-video overflow-hidden">
                 {video.thumbnail_url ? (
