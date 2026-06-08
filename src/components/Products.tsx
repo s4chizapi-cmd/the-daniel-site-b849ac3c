@@ -115,6 +115,17 @@ const upcomingTools = [
 ];
 
 const Products = () => {
+  const navigate = useNavigate();
+  const [isAuthed, setIsAuthed] = useState<boolean>(false);
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setIsAuthed(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsAuthed(!!session);
+    });
+    return () => sub.subscription.unsubscribe();
+  }, []);
+
   // Auto-redirect to Henry's Telegram on successful Razorpay payment (Insight Editor flow)
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
