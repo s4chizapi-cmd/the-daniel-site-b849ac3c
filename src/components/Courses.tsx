@@ -26,7 +26,12 @@ interface Course {
   pdf_url: string | null;
 }
 
-const Courses = () => {
+interface CoursesProps {
+  userId?: string | null;
+  enrolledCourseIds?: string[];
+}
+
+const Courses = ({ enrolledCourseIds = [] }: CoursesProps) => {
   const [selected, setSelected] = useState<Course | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
@@ -72,10 +77,13 @@ const Courses = () => {
   };
 
   const handleEnroll = (c: Course) => {
+    if (enrolledCourseIds.includes(c.id)) return;
     setSelected(c);
     setDetailOpen(false);
     setTimeout(() => setPayOpen(true), 150);
   };
+
+  const isUnlocked = (courseId: string) => enrolledCourseIds.includes(courseId);
 
   return (
     <section id="courses" className="relative py-20 px-6 sm:px-10 overflow-hidden mesh-bg">
@@ -127,6 +135,7 @@ const Courses = () => {
                       course={featured}
                       onOpen={openDetail}
                       onEnroll={handleEnroll}
+                      isUnlocked={isUnlocked(featured.id)}
                     />
                   )}
                   {rest.length > 0 && (
@@ -154,6 +163,11 @@ const Courses = () => {
                                 <Sparkles size={10} /> {c.tag}
                               </span>
                             )}
+                            {isUnlocked(c.id) && (
+                              <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
+                                Unlocked
+                              </span>
+                            )}
                           </div>
                           <div className="p-6">
                             <h3 className="font-display text-xl font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
@@ -176,7 +190,7 @@ const Courses = () => {
                               )}
                             </div>
                             <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
-                              View Details <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                              {isUnlocked(c.id) ? "Purchased Course" : "View Details"} <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                           </div>
                         </button>
