@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import heroVideo from "@/assets/hero-bg.mp4.asset.json";
 
 
 const Hero = () => {
@@ -14,16 +15,19 @@ const Hero = () => {
     <section id="home" className="relative overflow-hidden pt-32 pb-16 sm:pb-24 bg-background">
       {/* Background Video */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
-        <iframe
-          src="https://www.youtube.com/embed/o4ltIYhVfx8?autoplay=1&mute=1&loop=1&playlist=o4ltIYhVfx8&controls=0&showinfo=0&modestbranding=1&rel=0&playsinline=1&iv_load_policy=3"
-          title="Hero Background Video"
-          allow="autoplay; encrypted-media; picture-in-picture; accelerometer; gyroscope"
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[177.78vh] min-w-full h-[56.25vw] min-h-full border-0"
+        <video
+          src={heroVideo.url}
+          autoPlay
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 w-full h-full object-cover"
         />
         {/* Dark overlay for readability */}
-        <div className="absolute inset-0 bg-background/75" />
+        <div className="absolute inset-0 bg-background/70" />
         <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/60 to-background" />
       </div>
+
 
       {/* Background Decor */}
       <div className="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-primary/[0.05] blur-[160px] pointer-events-none z-0" />
