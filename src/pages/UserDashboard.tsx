@@ -247,7 +247,7 @@ const UserDashboard = () => {
 
             {/* Active course content */}
             {currentCourse && (
-              <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card mb-12">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden backdrop-blur-xl mb-12">
                 {/* Course header */}
                 <div className="relative">
                   {currentCourse.image_url ? (
@@ -352,7 +352,7 @@ const UserDashboard = () => {
                                 const pct = p && p.duration_seconds ? Math.min(100, (Number(p.position_seconds) / Number(p.duration_seconds)) * 100) : 0;
                                 const watched = p?.completed;
                                 return (
-                                  <div key={video.id} className="group rounded-xl border border-border bg-background overflow-hidden hover:border-primary/30 transition">
+                                  <div key={video.id} className="group rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden hover:border-primary/40 transition">
                                     <button
                                       onClick={() => video.video_url && setPlayerVideo(video)}
                                       disabled={!video.video_url}
@@ -430,7 +430,7 @@ const UserDashboard = () => {
 
                   {activeTab === "syllabus" && (
                     currentCourse.pdf_url ? (
-                      <div className="rounded-xl border border-border bg-background p-6 flex flex-col sm:flex-row items-center gap-4">
+                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 flex flex-col sm:flex-row items-center gap-4">
                         <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                           <FileText size={28} className="text-primary" />
                         </div>
@@ -505,7 +505,7 @@ const UserDashboard = () => {
 };
 
 const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
-  <div className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card">
+  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5 backdrop-blur-xl">
     <div className="flex items-center gap-3">
       <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
         {icon}
