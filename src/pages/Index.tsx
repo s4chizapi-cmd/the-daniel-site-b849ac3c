@@ -1,7 +1,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Courses from "@/components/Courses";
+import MyEnrolledCourses from "@/components/MyEnrolledCourses";
 import { supabase } from "@/integrations/supabase/client";
 
 const loadProducts = () => import("@/components/Products");
@@ -18,7 +20,7 @@ const Footer = lazy(loadFooter);
 
 const Index = () => {
   const [authChecked, setAuthChecked] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
     void loadProducts();
@@ -32,12 +34,12 @@ const Index = () => {
     let mounted = true;
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
-      setIsLoggedIn(!!session?.user);
+      setUserId(session?.user?.id ?? null);
       setAuthChecked(true);
     });
     const { data } = supabase.auth.onAuthStateChange((_e, session) => {
       if (!mounted) return;
-      setIsLoggedIn(!!session?.user);
+      setUserId(session?.user?.id ?? null);
       setAuthChecked(true);
     });
     return () => {
@@ -46,12 +48,33 @@ const Index = () => {
     };
   }, []);
 
+  const isLoggedIn = !!userId;
+
+  const { data: enrollmentCount } = useQuery({
+    queryKey: ["home_enrollment_count", userId],
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("enrollments")
+        .select("course_id", { count: "exact", head: true })
+        .eq("user_id", userId!);
+      return count || 0;
+    },
+  });
+
+  const hasPurchased = (enrollmentCount ?? 0) > 0;
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       {authChecked && !isLoggedIn && <Hero />}
       {authChecked && isLoggedIn && <div className="pt-24" />}
-      <Courses />
+      {authChecked && isLoggedIn && hasPurchased ? (
+        <MyEnrolledCourses userId={userId!} />
+      ) : (
+        <Courses />
+      )}
       <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
         <div id="products"><Products /></div>
       </Suspense>
