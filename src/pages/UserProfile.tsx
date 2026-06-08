@@ -173,14 +173,34 @@ const UserProfile = () => {
         {/* Hero card */}
         <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 sm:p-10 backdrop-blur-xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
-            <div className="relative">
-              <div className="h-24 w-24 rounded-2xl border border-white/15 bg-gradient-to-br from-primary/30 to-primary/5 flex items-center justify-center overflow-hidden shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6)]">
+            <div className="relative group">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={uploadingAvatar}
+                className="h-24 w-24 rounded-2xl border border-white/15 bg-gradient-to-br from-primary/30 to-primary/5 flex items-center justify-center overflow-hidden shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6)] relative"
+                aria-label="Change profile photo"
+              >
                 {avatarUrl ? (
                   <img src={avatarUrl} alt="Avatar" className="h-full w-full object-cover" />
                 ) : (
                   <span className="text-3xl font-display font-bold text-primary">{initial}</span>
                 )}
-              </div>
+                <span className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                  {uploadingAvatar ? (
+                    <Loader2 size={20} className="text-white animate-spin" />
+                  ) : (
+                    <Camera size={20} className="text-white" />
+                  )}
+                </span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleAvatarUpload}
+              />
               <div className="absolute -bottom-1.5 -right-1.5 h-6 w-6 rounded-full bg-emerald-500 border-2 border-[#0a0a0a]" />
             </div>
             <div className="flex-1 min-w-0">
@@ -192,8 +212,30 @@ const UserProfile = () => {
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Verified Member
               </div>
+              <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploadingAvatar}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/90 transition-colors disabled:opacity-60"
+                >
+                  {uploadingAvatar ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
+                  {uploadingAvatar ? "Uploading" : avatarUrl ? "Change Photo" : "Upload Photo"}
+                </button>
+                {avatarUrl && (
+                  <button
+                    type="button"
+                    onClick={handleAvatarRemove}
+                    disabled={uploadingAvatar}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-transparent hover:bg-red-500/10 hover:border-red-500/30 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/70 hover:text-red-400 transition-colors disabled:opacity-60"
+                  >
+                    <Trash2 size={12} /> Remove
+                  </button>
+                )}
+              </div>
             </div>
           </div>
+
         </div>
 
         {/* Settings */}
