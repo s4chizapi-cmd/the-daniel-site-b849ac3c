@@ -110,26 +110,28 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
         {/* CONTENT */}
         <div className="relative p-5 sm:p-8 md:p-12">
           {/* Title */}
-          <h3 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-[1.05] tracking-tight mb-5 sm:mb-8">
+          <h3 className="font-display text-[28px] sm:text-5xl md:text-6xl font-light text-white leading-[1.02] tracking-[-0.02em] mb-6 sm:mb-10">
             {course.title.split(" ").slice(0, -1).join(" ")}{" "}
-            <span className="italic bg-gradient-to-r from-pink-400 via-purple-400 to-orange-300 bg-clip-text text-transparent">
+            <span className="italic font-normal bg-gradient-to-r from-[#f5e6c8] via-[#e8c789] to-[#c9a14a] bg-clip-text text-transparent">
               {course.title.split(" ").slice(-1)}
             </span>
           </h3>
 
           {/* What's Inside */}
-          <div className="mb-6 sm:mb-10">
-            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-white/40 font-semibold mb-3 sm:mb-4">
-              What's Inside
-            </p>
-            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+          <div className="mb-7 sm:mb-12">
+            <div className="flex items-center gap-3 mb-4 sm:mb-5">
+              <span className="h-px w-6 bg-gradient-to-r from-[#c9a14a]/60 to-transparent" />
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-[#c9a14a]/80 font-medium">
+                The Curriculum
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2.5">
               {features.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/5 border border-white/10 text-white/80 text-[11px] sm:text-xs font-medium flex items-center gap-1.5 sm:gap-2 hover:bg-white/10 transition-colors"
+                  className="px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/[0.08] text-white/85 text-[11px] sm:text-[13px] font-light tracking-wide flex items-center gap-2 hover:border-[#c9a14a]/40 hover:text-white transition-all duration-500"
                 >
-                  <Icon size={12} className="opacity-60 sm:hidden" />
-                  <Icon size={14} className="opacity-60 hidden sm:block" />
+                  <Icon size={13} className="text-[#c9a14a]/80" />
                   {label}
                 </span>
               ))}
@@ -138,31 +140,36 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
 
           {/* Countdown */}
           {!live && (
-            <div className="mb-6 sm:mb-10">
-              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-white/40 font-semibold mb-3 sm:mb-6">
-                Launches In
-              </p>
-              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-sm">
+            <div className="mb-7 sm:mb-12">
+              <div className="flex items-center gap-3 mb-4 sm:mb-6">
+                <span className="h-px w-6 bg-gradient-to-r from-[#c9a14a]/60 to-transparent" />
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-[#c9a14a]/80 font-medium">
+                  Doors Open In
+                </p>
+              </div>
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-md">
                 {[
                   { v: days, l: "Days" },
-                  { v: hours, l: "Hrs" },
-                  { v: minutes, l: "Min" },
-                  { v: seconds, l: "Sec" },
+                  { v: hours, l: "Hours" },
+                  { v: minutes, l: "Minutes" },
+                  { v: seconds, l: "Seconds" },
                 ].map((t) => (
                   <div
                     key={t.l}
-                    className="flex flex-col items-center p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.06]"
+                    className="relative flex flex-col items-center justify-center py-4 sm:py-6 rounded-xl sm:rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.07] backdrop-blur-sm overflow-hidden"
                   >
-                    <span className="font-mono text-lg sm:text-2xl font-light text-white mb-0.5 sm:mb-1 tabular-nums">
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a14a]/30 to-transparent" />
+                    <span className="font-display text-2xl sm:text-4xl font-light text-white tabular-nums tracking-tight">
                       {String(t.v).padStart(2, "0")}
                     </span>
-                    <span className="text-[7px] sm:text-[8px] uppercase tracking-widest text-white/30 font-bold">
+                    <span className="mt-1 sm:mt-2 text-[8px] sm:text-[9px] uppercase tracking-[0.25em] text-white/40 font-medium">
                       {t.l}
                     </span>
                   </div>
                 ))}
               </div>
             </div>
+
           )}
 
           {/* Perks */}
