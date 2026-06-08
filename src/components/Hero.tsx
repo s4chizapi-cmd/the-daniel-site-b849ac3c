@@ -1,4 +1,4 @@
-import { ArrowRight, Zap, ShieldCheck, Globe } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 
 const Hero = () => {
