@@ -11,6 +11,7 @@ import {
   Pencil,
   Smartphone,
 } from "lucide-react";
+import RazorpayButton from "./RazorpayButton";
 
 
 interface Course {
@@ -209,17 +210,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                   </span>
                 </button>
               ) : (
-                <button
-                  onClick={() => onEnroll(course)}
-                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-fuchsia-500 to-purple-600 rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(168,85,247,0.4)]"
-                >
-                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-10 transition-opacity" />
-                  <div className="absolute -inset-1 bg-gradient-to-r from-fuchsia-400/40 to-purple-400/40 blur opacity-0 group-hover/btn:opacity-50 transition-opacity" />
-                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-white whitespace-nowrap">
-                    Get Instant Access
-                    <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
-                  </span>
-                </button>
+                <div className="flex-1 sm:flex-none">
+                  <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" />
+                </div>
               )}
               <button
                 onClick={() => onOpen(course)}
