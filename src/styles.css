@@ -174,10 +174,10 @@
     font-weight: 600;
   }
 
-  /* When a card uses bg-card (white) we remap text tokens so descendant
-     utilities like text-foreground / text-muted-foreground render dark. */
-  .bg-card,
-  .bg-popover {
+  /* When an element uses bg-card / bg-popover (any opacity) we remap text tokens
+     so descendant utilities like text-foreground render against the light card. */
+  [class*="bg-card"],
+  [class*="bg-popover"] {
     --foreground: oklch(0.15 0 0);
     --muted-foreground: oklch(0.45 0 0);
     --border: oklch(0 0 0 / 10%);
