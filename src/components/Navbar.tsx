@@ -109,10 +109,10 @@ const Navbar = () => {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/80 backdrop-blur-lg border-b border-black/[0.04] shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "bg-transparent"} py-4`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/80 backdrop-blur-lg border-b border-border shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "bg-transparent"} py-4`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 sm:px-8">
         <button onClick={() => scrollTo("#home")} className="flex items-center gap-2.5 text-left group">
-          <img src={danielAvatar.url} alt="Daniel Brooks" className="h-9 w-9 rounded-full border border-black/10 object-cover transition-transform group-hover:scale-105" />
+          <img src={danielAvatar.url} alt="Daniel Brooks" className="h-9 w-9 rounded-full border border-border object-cover transition-transform group-hover:scale-105" />
           <span className="font-display text-xl font-bold tracking-tight text-foreground transition-all leading-none">
             The <span className="text-primary">Daniel</span>
             <span className="block text-[10px] font-medium tracking-[0.18em] uppercase text-muted-foreground mt-0.5">by Daniel Brooks</span>
@@ -129,13 +129,13 @@ const Navbar = () => {
               {link.label}
             </button>
           ))}
-          <div className="h-4 w-[1px] bg-black/10 mx-1" />
+          <div className="h-4 w-[1px] bg-border mx-1" />
           {user ? (
             <Link to={isAdmin ? "/admin/dashboard" : "/dashboard"} className="flex items-center gap-2 group text-[14px] font-semibold text-foreground transition-all hover:text-primary">
               <User size={16} className="text-primary group-hover:scale-110 transition-transform" /> {isAdmin ? "Admin Console" : "My Account"}
             </Link>
           ) : (
-            <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-white bg-foreground rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
+            <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-primary-foreground bg-primary rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
               Log in
             </Link>
           )}
@@ -147,7 +147,7 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 border-t border-black/5 bg-white/95 backdrop-blur-xl lg:hidden shadow-2xl">
+        <div className="absolute top-full left-0 right-0 border-t border-border bg-background/95 backdrop-blur-xl lg:hidden shadow-2xl">
           <div className="flex flex-col px-6 py-8 gap-6">
             {navLinks.map((link) => (
               <button
@@ -158,13 +158,13 @@ const Navbar = () => {
                 {link.label}
               </button>
             ))}
-            <div className="h-[1px] w-full bg-black/5 my-2" />
+            <div className="h-[1px] w-full bg-border my-2" />
             {user ? (
               <Link to={isAdmin ? "/admin/dashboard" : "/dashboard"} className="text-lg font-semibold text-primary">
                 {isAdmin ? "Admin Console" : "My Account"}
               </Link>
             ) : (
-              <Link to="/auth" className="w-full bg-foreground px-6 py-4 rounded-xl text-center text-base font-medium text-white shadow-md">
+              <Link to="/auth" className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
                 Log in
               </Link>
             )}

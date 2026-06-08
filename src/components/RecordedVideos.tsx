@@ -39,7 +39,7 @@ const RecordedVideos = () => {
           {videos.map((video) => (
             <div 
               key={video.id}
-              className="group relative rounded-none border border-black/5 bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/40"
+              className="group relative rounded-none border border-border bg-card/20 overflow-hidden transition-all duration-700 hover:border-primary/40"
             >
               <div className="relative aspect-video overflow-hidden">
                 {video.thumbnail_url ? (
@@ -55,7 +55,7 @@ const RecordedVideos = () => {
                   <span className="mt-4 text-[9px] font-bold tracking-[0.3em] uppercase text-foreground/60 group-hover:opacity-0 transition-opacity">Private Access</span>
                 </div>
                 {video.duration && (
-                  <span className="absolute bottom-4 right-4 glass border-black/5 px-3 py-1 text-[10px] font-bold text-foreground/80 tracking-widest">{video.duration}</span>
+                  <span className="absolute bottom-4 right-4 glass border-border px-3 py-1 text-[10px] font-bold text-foreground/80 tracking-widest">{video.duration}</span>
                 )}
               </div>
 
@@ -67,7 +67,7 @@ const RecordedVideos = () => {
                 {video.description && <p className="text-[14px] text-muted-foreground/60 font-light line-clamp-2 h-10 mb-8">{video.description}</p>}
                 
                 <Link to="/auth"
-                  className="shimmer flex items-center justify-center gap-3 bg-white/[0.03] border border-black/5 group-hover:border-primary/40 py-4 text-[11px] font-bold tracking-[0.3em] uppercase text-foreground transition-all hover:bg-primary hover:text-primary-foreground">
+                  className="shimmer flex items-center justify-center gap-3 bg-foreground/[0.03] border border-border group-hover:border-primary/40 py-4 text-[11px] font-bold tracking-[0.3em] uppercase text-foreground transition-all hover:bg-primary hover:text-primary-foreground">
                   Login to Watch
                 </Link>
               </div>

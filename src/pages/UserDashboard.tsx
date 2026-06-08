@@ -375,7 +375,7 @@ const UserDashboard = () => {
                                             </span>
                                           )}
                                           <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
-                                            <div className="h-14 w-14 rounded-full bg-white/95 flex items-center justify-center shadow-xl">
+                                            <div className="h-14 w-14 rounded-full bg-background/95 flex items-center justify-center shadow-xl">
                                               <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
                                             </div>
                                           </div>
