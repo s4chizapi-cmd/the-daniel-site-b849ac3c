@@ -107,9 +107,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
         </div>
 
         {/* CONTENT */}
-        <div className="relative p-8 md:p-12">
+        <div className="relative p-5 sm:p-8 md:p-12">
           {/* Title */}
-          <h3 className="font-display text-4xl md:text-5xl font-bold text-white leading-[1.05] tracking-tight mb-8">
+          <h3 className="font-display text-2xl sm:text-4xl md:text-5xl font-bold text-white leading-[1.05] tracking-tight mb-5 sm:mb-8">
             {course.title.split(" ").slice(0, -1).join(" ")}{" "}
             <span className="italic bg-gradient-to-r from-pink-400 via-purple-400 to-orange-300 bg-clip-text text-transparent">
               {course.title.split(" ").slice(-1)}
@@ -117,17 +117,18 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           </h3>
 
           {/* What's Inside */}
-          <div className="mb-10">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 font-semibold mb-4">
+          <div className="mb-6 sm:mb-10">
+            <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-white/40 font-semibold mb-3 sm:mb-4">
               What's Inside
             </p>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
               {features.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/80 text-xs font-medium flex items-center gap-2 hover:bg-white/10 transition-colors"
+                  className="px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/5 border border-white/10 text-white/80 text-[11px] sm:text-xs font-medium flex items-center gap-1.5 sm:gap-2 hover:bg-white/10 transition-colors"
                 >
-                  <Icon size={14} className="opacity-60" />
+                  <Icon size={12} className="opacity-60 sm:hidden" />
+                  <Icon size={14} className="opacity-60 hidden sm:block" />
                   {label}
                 </span>
               ))}
@@ -136,11 +137,11 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
 
           {/* Countdown */}
           {!live && (
-            <div className="mb-10">
-              <p className="text-[10px] uppercase tracking-[0.3em] text-white/40 font-semibold mb-6">
+            <div className="mb-6 sm:mb-10">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-white/40 font-semibold mb-3 sm:mb-6">
                 Launches In
               </p>
-              <div className="grid grid-cols-4 gap-4 max-w-sm">
+              <div className="grid grid-cols-4 gap-2 sm:gap-4 max-w-sm">
                 {[
                   { v: days, l: "Days" },
                   { v: hours, l: "Hrs" },
@@ -149,12 +150,12 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                 ].map((t) => (
                   <div
                     key={t.l}
-                    className="flex flex-col items-center p-3 rounded-2xl bg-white/[0.03] border border-white/[0.06]"
+                    className="flex flex-col items-center p-2 sm:p-3 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.06]"
                   >
-                    <span className="font-mono text-2xl font-light text-white mb-1 tabular-nums">
+                    <span className="font-mono text-lg sm:text-2xl font-light text-white mb-0.5 sm:mb-1 tabular-nums">
                       {String(t.v).padStart(2, "0")}
                     </span>
-                    <span className="text-[8px] uppercase tracking-widest text-white/30 font-bold">
+                    <span className="text-[7px] sm:text-[8px] uppercase tracking-widest text-white/30 font-bold">
                       {t.l}
                     </span>
                   </div>
@@ -164,11 +165,11 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           )}
 
           {/* Perks */}
-          <div className="flex flex-wrap gap-x-8 gap-y-3 mb-12">
+          <div className="flex flex-wrap gap-x-4 sm:gap-x-8 gap-y-2 sm:gap-y-3 mb-6 sm:mb-12">
             {["Lifetime access", "Private community", "Step-by-step method"].map((f) => (
-              <div key={f} className="flex items-center gap-2 text-xs text-white/60">
-                <div className="w-4 h-4 rounded-full border border-emerald-500/50 flex items-center justify-center">
-                  <CheckCircle2 size={10} className="text-emerald-400" />
+              <div key={f} className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-white/60">
+                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-emerald-500/50 flex items-center justify-center">
+                  <CheckCircle2 size={9} className="text-emerald-400" />
                 </div>
                 {f}
               </div>
@@ -176,36 +177,36 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           </div>
 
           {/* Footer: price + CTAs */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-8 border-t border-white/5">
-            <div className="flex items-baseline gap-4">
-              <span className="font-display text-4xl text-white">{course.price}</span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 pt-5 sm:pt-8 border-t border-white/5">
+            <div className="flex items-baseline gap-3 sm:gap-4">
+              <span className="font-display text-2xl sm:text-4xl text-white">{course.price}</span>
               {course.original_price && (
                 <div className="flex flex-col">
-                  <span className="text-sm text-white/30 line-through decoration-1">
+                  <span className="text-xs sm:text-sm text-white/30 line-through decoration-1">
                     {course.original_price}
                   </span>
-                  <span className="text-[10px] font-bold text-emerald-400 tracking-wider">
+                  <span className="text-[9px] sm:text-[10px] font-bold text-emerald-400 tracking-wider">
                     50% OFF
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="flex gap-3 w-full sm:w-auto">
+            <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
               <button
                 onClick={() => (isUnlocked ? onOpen(course) : onEnroll(course))}
-                className="flex-1 sm:flex-none group/btn relative px-10 py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
+                className="flex-1 sm:flex-none group/btn relative px-5 sm:px-10 py-3 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
               >
                 <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
                 <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur opacity-30 group-hover/btn:opacity-60 transition-opacity" />
-                <span className="relative flex items-center justify-center gap-2 text-[11px] font-black uppercase tracking-[0.2em] text-black">
-                  {isUnlocked ? "Purchased Course" : "Reserve Seat"}
-                  <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                <span className="relative flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-black whitespace-nowrap">
+                  {isUnlocked ? "Purchased" : "Reserve Seat"}
+                  <ArrowRight size={13} className="transition-transform group-hover/btn:translate-x-1" />
                 </span>
               </button>
               <button
                 onClick={() => onOpen(course)}
-                className="px-8 py-4 rounded-2xl bg-white/[0.03] border border-white/10 text-white/80 text-[11px] font-black uppercase tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all"
+                className="px-4 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 text-white/80 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all"
               >
                 Details
               </button>
@@ -214,6 +215,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
         </div>
       </div>
     </motion.div>
+
   );
 };
 
