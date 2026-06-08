@@ -1,4 +1,5 @@
 import heroVideo from "@/assets/hero-bg.mp4.asset.json";
+import { Link } from "@/lib/router-compat";
 
 const Hero = () => {
   return (
