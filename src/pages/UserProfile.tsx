@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
-import { ArrowLeft, User as UserIcon, Mail, Save, LogOut, Loader2, Check } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, User as UserIcon, Mail, Save, LogOut, Loader2, Check, Camera, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Link, useNavigate } from "@/lib/router-compat";
+
 
 const UserProfile = () => {
   const navigate = useNavigate();
