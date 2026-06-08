@@ -1,0 +1,1 @@
+UPDATE public.courses SET price='₹2,999', original_price='₹5,999' WHERE id='00000000-0000-0000-0000-000000000001';
