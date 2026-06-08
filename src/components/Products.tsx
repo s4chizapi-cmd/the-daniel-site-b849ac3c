@@ -1,4 +1,10 @@
+import { useEffect } from "react";
 import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
+import RazorpayButton from "./RazorpayButton";
+
+const HENRY_TG_URL = "https://t.me/HenryMiller08";
+const IE_MONTHLY_BTN = "pl_Sz8RbyN6FYQH5b";
+const IE_LIFETIME_BTN = "pl_Sz8TRyjdjQHfbn";
 
 const tools = [
   {
