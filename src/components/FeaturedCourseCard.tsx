@@ -211,7 +211,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                 </button>
               ) : (
                 <div className="flex-1 sm:flex-none">
-                  <RazorpayButton paymentButtonId="pl_Sz6DUe7Z9sQlCZ" />
+                  <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" />
                 </div>
               )}
               <button
