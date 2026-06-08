@@ -7,12 +7,11 @@ import {
   Globe2,
   Bot,
   Flame,
-  Lock,
   CheckCircle2,
-  Clock,
   Pencil,
   Smartphone,
 } from "lucide-react";
+
 
 interface Course {
   id: string;
