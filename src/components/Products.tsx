@@ -195,14 +195,10 @@ const Products = () => {
                   {"plans" in tool && Array.isArray((tool as any).plans) ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {(tool as any).plans.map((plan: any) => (
-                        <a
+                        <div
                           key={plan.id}
-                          href={plan.link}
-                          target="_blank"
-                          rel="noreferrer"
                           data-plan-id={plan.id}
-                          onClick={() => { try { console.log("[checkout] plan selected:", plan.id); } catch {} }}
-                          className="relative flex flex-col items-center justify-center gap-1 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-90 transition"
+                          className="relative flex flex-col items-center justify-center gap-2 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-95 transition"
                         >
                           {plan.badge ? (
                             <span className="absolute -top-2 right-3 bg-accent text-accent-foreground text-[8px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
@@ -210,12 +206,21 @@ const Products = () => {
                             </span>
                           ) : null}
                           <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
-                            Checkout · {plan.label}
+                            {plan.label} · {plan.price}
                           </span>
-                          <span className="text-[11px] font-semibold opacity-90 flex items-center gap-1">
-                            {plan.price} <ExternalLink size={11} />
-                          </span>
-                        </a>
+                          {plan.buttonId ? (
+                            <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
+                          ) : (
+                            <a
+                              href={plan.link}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="flex items-center gap-1 text-[11px] font-semibold opacity-90"
+                            >
+                              Checkout <ExternalLink size={11} />
+                            </a>
+                          )}
+                        </div>
                       ))}
                     </div>
                   ) : (
