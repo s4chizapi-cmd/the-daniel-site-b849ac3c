@@ -61,10 +61,14 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   };
 
   const validateProof = (): string | null => {
-    if (!paymentId.trim()) return "Payment ID is required.";
-    if (paymentId.trim().length > MAX_PAYMENT_ID) return `Payment ID too long (max ${MAX_PAYMENT_ID}).`;
+    if (!paymentId.trim()) return "UPI Transaction ID is required.";
+    if (paymentId.trim().length > MAX_PAYMENT_ID) return `Transaction ID too long (max ${MAX_PAYMENT_ID}).`;
+    if (!screenshotFile) return "Payment screenshot is required.";
+    if (screenshotFile.size > 8 * 1024 * 1024) return "Screenshot must be under 8 MB.";
+    if (!screenshotFile.type.startsWith("image/")) return "Screenshot must be an image file.";
     return null;
   };
+
 
   const handleGoToPayment = () => {
     const err = validate();
