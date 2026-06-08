@@ -47,7 +47,7 @@ const UserAuth = () => {
       if (error) { toast.error(error.message); setLoading(false); return; }
       toast.success("Welcome back!");
     }
-    navigate("/dashboard");
+    navigate("/");
     setLoading(false);
   };
 
