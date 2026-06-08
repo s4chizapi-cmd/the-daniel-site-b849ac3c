@@ -25,8 +25,18 @@ const MyEnrolledCourses = ({ userId }: Props) => {
 
   if (isLoading) {
     return (
-      <section className="py-20 flex items-center justify-center">
-        <Loader2 className="animate-spin text-primary" size={28} />
+      <section className="py-20 px-6 sm:px-10">
+        <div className="mx-auto max-w-7xl grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="bg-card border border-border rounded-2xl overflow-hidden animate-pulse">
+              <div className="aspect-[3/2] w-full bg-muted" />
+              <div className="p-6 space-y-3">
+                <div className="h-5 w-3/4 bg-muted rounded" />
+                <div className="h-3 w-full bg-muted rounded" />
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
     );
   }
