@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { Menu, X, User } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { Menu, X, User, LogOut, ChevronDown, Crown } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
