@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Courses from "@/components/Courses";
+import { supabase } from "@/integrations/supabase/client";
 
 const loadProducts = () => import("@/components/Products");
 const loadLiveClasses = () => import("@/components/LiveClasses");
@@ -16,6 +17,9 @@ const YouTubeSection = lazy(loadYouTubeSection);
 const Footer = lazy(loadFooter);
 
 const Index = () => {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
   useEffect(() => {
     void loadProducts();
     void loadLiveClasses();
@@ -24,10 +28,29 @@ const Index = () => {
     void loadFooter();
   }, []);
 
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!mounted) return;
+      setIsLoggedIn(!!session?.user);
+      setAuthChecked(true);
+    });
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      if (!mounted) return;
+      setIsLoggedIn(!!session?.user);
+      setAuthChecked(true);
+    });
+    return () => {
+      mounted = false;
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      <Hero />
+      {authChecked && !isLoggedIn && <Hero />}
+      {authChecked && isLoggedIn && <div className="pt-24" />}
       <Courses />
       <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
         <div id="products"><Products /></div>
