@@ -173,6 +173,23 @@
     font-family: var(--font-display);
     font-weight: 600;
   }
+
+  /* When a card uses bg-card (white) we remap text tokens so descendant
+     utilities like text-foreground / text-muted-foreground render dark. */
+  .bg-card,
+  .bg-popover {
+    --foreground: oklch(0.15 0 0);
+    --muted-foreground: oklch(0.45 0 0);
+    --border: oklch(0 0 0 / 10%);
+    --input: oklch(0 0 0 / 12%);
+    --primary: oklch(0.18 0 0);
+    --primary-foreground: oklch(0.98 0 0);
+    --accent: oklch(0.94 0 0);
+    --accent-foreground: oklch(0.18 0 0);
+    --secondary: oklch(0.96 0 0);
+    --secondary-foreground: oklch(0.18 0 0);
+    color: var(--card-foreground);
+  }
 }
 
 @utility shadow-card { box-shadow: var(--shadow-card); }
