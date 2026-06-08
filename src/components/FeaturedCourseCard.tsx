@@ -129,10 +129,6 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll }: Props) => {
             </span>
           </h3>
 
-          <p className="text-[14px] sm:text-[15px] leading-relaxed text-white/65 mb-6 max-w-2xl line-clamp-3">
-            Inside Editor with real IG &amp; TikTok UI, country-switch traffic source, and a heavy
-            botting suite. Viral hook framework + multi-platform distribution.
-          </p>
 
           {/* Features — compact chip row */}
           <div className="mb-7">
