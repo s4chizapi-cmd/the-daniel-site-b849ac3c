@@ -98,7 +98,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
                 <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
               </span>
-              {isUnlocked ? "Unlocked" : live ? "Live Now" : "20 June Launch"}
+              {isUnlocked ? "Unlocked" : live ? "Live Now" : "Coming Soon"}
             </span>
           </div>
 
