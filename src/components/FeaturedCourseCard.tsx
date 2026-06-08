@@ -165,11 +165,15 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           )}
 
           {/* Perks */}
-          <div className="flex flex-wrap gap-x-4 sm:gap-x-8 gap-y-2 sm:gap-y-3 mb-6 sm:mb-12">
-            {["Lifetime access", "Private community", "Step-by-step method"].map((f) => (
-              <div key={f} className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-white/60">
-                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full border border-emerald-500/50 flex items-center justify-center">
-                  <CheckCircle2 size={9} className="text-emerald-400" />
+          <div className="flex flex-wrap gap-x-6 sm:gap-x-10 gap-y-3 mb-8 sm:mb-14">
+            {[
+              "Lifetime Access — No recurring fees",
+              "Private Community — Network with creators",
+              "Step-by-Step Method — Zero guesswork",
+            ].map((f) => (
+              <div key={f} className="flex items-center gap-2 text-[11px] sm:text-[13px] text-white/50">
+                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-emerald-500/40 flex items-center justify-center bg-emerald-500/10">
+                  <CheckCircle2 size={10} className="text-emerald-400" />
                 </div>
                 {f}
               </div>
@@ -177,51 +181,58 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false }: Pr
           </div>
 
           {/* Footer: price + CTAs */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 pt-5 sm:pt-8 border-t border-white/5">
-            <div className="flex items-baseline gap-3 sm:gap-4">
-              <span className="font-display text-2xl sm:text-4xl text-white">{course.price}</span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-5 sm:gap-6 pt-6 sm:pt-10 border-t border-white/[0.06]">
+            <div className="flex items-baseline gap-3 sm:gap-5">
+              <span className="font-display text-3xl sm:text-5xl text-white tracking-tight">{course.price}</span>
               {course.original_price && (
-                <div className="flex flex-col">
-                  <span className="text-xs sm:text-sm text-white/30 line-through decoration-1">
+                <div className="flex flex-col items-start gap-0.5">
+                  <span className="text-sm sm:text-base text-white/25 line-through decoration-1">
                     {course.original_price}
                   </span>
-                  <span className="text-[9px] sm:text-[10px] font-bold text-emerald-400 tracking-wider">
-                    50% OFF
+                  <span className="text-[10px] sm:text-[11px] font-bold text-emerald-400 tracking-wider uppercase">
+                    Save 50%
                   </span>
                 </div>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
               {isUnlocked ? (
                 <button
                   onClick={() => onOpen(course)}
-                  className="flex-1 sm:flex-none group/btn relative px-5 sm:px-10 py-3 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-transform hover:scale-[1.02] active:scale-95"
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
                 >
                   <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
-                  <div className="absolute -inset-1 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur opacity-30 group-hover/btn:opacity-60 transition-opacity" />
-                  <span className="relative flex items-center justify-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] text-black whitespace-nowrap">
-                    Purchased
-                    <ArrowRight size={13} className="transition-transform group-hover/btn:translate-x-1" />
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-black whitespace-nowrap">
+                    Open Course
+                    <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
                   </span>
                 </button>
               ) : (
-                <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" className="razorpay-embed" />
+                <button
+                  onClick={() => onEnroll(course)}
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-fuchsia-500 to-purple-600 rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(168,85,247,0.4)]"
+                >
+                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-10 transition-opacity" />
+                  <div className="absolute -inset-1 bg-gradient-to-r from-fuchsia-400/40 to-purple-400/40 blur opacity-0 group-hover/btn:opacity-50 transition-opacity" />
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-white whitespace-nowrap">
+                    Get Instant Access
+                    <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                  </span>
+                </button>
               )}
               <button
                 onClick={() => onOpen(course)}
-                className="px-4 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/10 text-white/80 text-[10px] sm:text-[11px] font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all"
+                className="px-5 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] text-white/70 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] hover:bg-white/[0.07] hover:text-white hover:border-white/20 transition-all"
               >
-                Details
+                View Syllabus
               </button>
             </div>
           </div>
         </div>
       </div>
     </motion.div>
-
   );
 };
-
 
 export default FeaturedCourseCard;
