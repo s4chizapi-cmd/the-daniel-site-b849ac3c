@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff, UserPlus, Mail, GraduationCap, Loader2, Search, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { ShieldCheck, ShieldOff, UserPlus, Mail, GraduationCap, Loader2, Search, Trash2, ChevronDown, ChevronUp, Smartphone, Ban, Unlock } from "lucide-react";
 
 interface UserRow {
   user_id: string;
@@ -53,6 +53,24 @@ export default function UsersTab({ courses }: { courses: any[] }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const resetDevice = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("admin_reset_device", { target_user: id });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_device"] }); toast.success("Device reset"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const unban = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("admin_unban_user", { target_user: id, reset_device: true });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_ban"] }); qc.invalidateQueries({ queryKey: ["admin_device"] }); toast.success("User unbanned"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const filtered = (users || []).filter((u) => u.email.toLowerCase().includes(search.toLowerCase()));
 
   return (
@@ -90,7 +108,9 @@ export default function UsersTab({ courses }: { courses: any[] }) {
               onAdminToggle={(make) => setAdmin.mutate({ id: u.user_id, make })}
               onEnroll={(course_id) => enroll.mutate({ user_id: u.user_id, course_id })}
               onUnenroll={(course_id) => unenroll.mutate({ user_id: u.user_id, course_id })}
-              isUpdating={setAdmin.isPending || enroll.isPending || unenroll.isPending}
+              onResetDevice={() => resetDevice.mutate(u.user_id)}
+              onUnban={() => unban.mutate(u.user_id)}
+              isUpdating={setAdmin.isPending || enroll.isPending || unenroll.isPending || resetDevice.isPending || unban.isPending}
             />
           ))}
         </div>
@@ -100,7 +120,7 @@ export default function UsersTab({ courses }: { courses: any[] }) {
 }
 
 function UserCard({
-  user, courses, expanded, onToggle, onAdminToggle, onEnroll, onUnenroll, isUpdating,
+  user, courses, expanded, onToggle, onAdminToggle, onEnroll, onUnenroll, onResetDevice, onUnban, isUpdating,
 }: {
   user: UserRow;
   courses: any[];
@@ -109,6 +129,8 @@ function UserCard({
   onAdminToggle: (make: boolean) => void;
   onEnroll: (course_id: string) => void;
   onUnenroll: (course_id: string) => void;
+  onResetDevice: () => void;
+  onUnban: () => void;
   isUpdating: boolean;
 }) {
   const { data: enrollments } = useQuery({
@@ -120,6 +142,32 @@ function UserCard({
         .select("course_id, enrolled_at, courses(title)")
         .eq("user_id", user.user_id);
       return data || [];
+    },
+  });
+
+  const { data: device } = useQuery({
+    queryKey: ["admin_device", user.user_id],
+    enabled: expanded,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_devices")
+        .select("device_fingerprint, user_agent, locked_at, ip_address")
+        .eq("user_id", user.user_id)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const { data: ban } = useQuery({
+    queryKey: ["admin_ban", user.user_id],
+    enabled: expanded,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("banned_users")
+        .select("reason, banned_at")
+        .eq("user_id", user.user_id)
+        .maybeSingle();
+      return data;
     },
   });
   const enrolledIds = new Set((enrollments || []).map((e: any) => e.course_id));
