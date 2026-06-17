@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      banned_users: {
+        Row: {
+          banned_at: string
+          banned_by: string | null
+          id: string
+          reason: string
+          user_id: string
+        }
+        Insert: {
+          banned_at?: string
+          banned_by?: string | null
+          id?: string
+          reason?: string
+          user_id: string
+        }
+        Update: {
+          banned_at?: string
+          banned_by?: string | null
+          id?: string
+          reason?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       courses: {
         Row: {
           created_at: string
@@ -245,6 +269,39 @@ export type Database = {
           },
         ]
       }
+      login_attempts: {
+        Row: {
+          created_at: string
+          device_fingerprint: string
+          email: string | null
+          id: string
+          ip_address: string | null
+          status: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          device_fingerprint: string
+          email?: string | null
+          id?: string
+          ip_address?: string | null
+          status: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          device_fingerprint?: string
+          email?: string | null
+          id?: string
+          ip_address?: string | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       payment_requests: {
         Row: {
           admin_note: string | null
@@ -451,6 +508,36 @@ export type Database = {
         }
         Relationships: []
       }
+      user_devices: {
+        Row: {
+          device_fingerprint: string
+          id: string
+          ip_address: string | null
+          locked_at: string
+          updated_at: string
+          user_agent: string | null
+          user_id: string
+        }
+        Insert: {
+          device_fingerprint: string
+          id?: string
+          ip_address?: string | null
+          locked_at?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id: string
+        }
+        Update: {
+          device_fingerprint?: string
+          id?: string
+          ip_address?: string | null
+          locked_at?: string
+          updated_at?: string
+          user_agent?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -543,6 +630,16 @@ export type Database = {
         Args: { target_course: string; target_user: string }
         Returns: undefined
       }
+      admin_list_bans: {
+        Args: never
+        Returns: {
+          banned_at: string
+          email: string
+          has_device: boolean
+          reason: string
+          user_id: string
+        }[]
+      }
       admin_list_users: {
         Args: never
         Returns: {
@@ -553,13 +650,26 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_reset_device: { Args: { target_user: string }; Returns: undefined }
       admin_set_admin_role: {
         Args: { make_admin: boolean; target_user: string }
+        Returns: undefined
+      }
+      admin_unban_user: {
+        Args: { reset_device?: boolean; target_user: string }
         Returns: undefined
       }
       admin_unenroll_user: {
         Args: { target_course: string; target_user: string }
         Returns: undefined
+      }
+      check_and_lock_device: {
+        Args: {
+          _device_fingerprint: string
+          _ip_address?: string
+          _user_agent?: string
+        }
+        Returns: Json
       }
       claim_admin_role: { Args: never; Returns: boolean }
       has_role: {
