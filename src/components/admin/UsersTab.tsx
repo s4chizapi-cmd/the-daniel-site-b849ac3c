@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { ShieldCheck, ShieldOff, UserPlus, Mail, GraduationCap, Loader2, Search, Trash2, ChevronDown, ChevronUp } from "lucide-react";
+import { ShieldCheck, ShieldOff, UserPlus, Mail, GraduationCap, Loader2, Search, Trash2, ChevronDown, ChevronUp, Smartphone, Ban, Unlock } from "lucide-react";
 
 interface UserRow {
   user_id: string;
@@ -53,6 +53,24 @@ export default function UsersTab({ courses }: { courses: any[] }) {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const resetDevice = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("admin_reset_device", { target_user: id });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_device"] }); toast.success("Device reset"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const unban = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.rpc("admin_unban_user", { target_user: id, reset_device: true });
+      if (error) throw error;
+    },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin_ban"] }); qc.invalidateQueries({ queryKey: ["admin_device"] }); toast.success("User unbanned"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const filtered = (users || []).filter((u) => u.email.toLowerCase().includes(search.toLowerCase()));
 
   return (
@@ -90,7 +108,9 @@ export default function UsersTab({ courses }: { courses: any[] }) {
               onAdminToggle={(make) => setAdmin.mutate({ id: u.user_id, make })}
               onEnroll={(course_id) => enroll.mutate({ user_id: u.user_id, course_id })}
               onUnenroll={(course_id) => unenroll.mutate({ user_id: u.user_id, course_id })}
-              isUpdating={setAdmin.isPending || enroll.isPending || unenroll.isPending}
+              onResetDevice={() => resetDevice.mutate(u.user_id)}
+              onUnban={() => unban.mutate(u.user_id)}
+              isUpdating={setAdmin.isPending || enroll.isPending || unenroll.isPending || resetDevice.isPending || unban.isPending}
             />
           ))}
         </div>
@@ -100,7 +120,7 @@ export default function UsersTab({ courses }: { courses: any[] }) {
 }
 
 function UserCard({
-  user, courses, expanded, onToggle, onAdminToggle, onEnroll, onUnenroll, isUpdating,
+  user, courses, expanded, onToggle, onAdminToggle, onEnroll, onUnenroll, onResetDevice, onUnban, isUpdating,
 }: {
   user: UserRow;
   courses: any[];
@@ -109,6 +129,8 @@ function UserCard({
   onAdminToggle: (make: boolean) => void;
   onEnroll: (course_id: string) => void;
   onUnenroll: (course_id: string) => void;
+  onResetDevice: () => void;
+  onUnban: () => void;
   isUpdating: boolean;
 }) {
   const { data: enrollments } = useQuery({
@@ -120,6 +142,32 @@ function UserCard({
         .select("course_id, enrolled_at, courses(title)")
         .eq("user_id", user.user_id);
       return data || [];
+    },
+  });
+
+  const { data: device } = useQuery({
+    queryKey: ["admin_device", user.user_id],
+    enabled: expanded,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_devices")
+        .select("device_fingerprint, user_agent, locked_at, ip_address")
+        .eq("user_id", user.user_id)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const { data: ban } = useQuery({
+    queryKey: ["admin_ban", user.user_id],
+    enabled: expanded,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("banned_users")
+        .select("reason, banned_at")
+        .eq("user_id", user.user_id)
+        .maybeSingle();
+      return data;
     },
   });
   const enrolledIds = new Set((enrollments || []).map((e: any) => e.course_id));
@@ -138,6 +186,16 @@ function UserCard({
               {user.is_admin && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-2 py-0.5 text-[10px] font-bold">
                   <ShieldCheck size={10} /> ADMIN
+                </span>
+              )}
+              {ban && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 text-destructive px-2 py-0.5 text-[10px] font-bold">
+                  <Ban size={10} /> BANNED
+                </span>
+              )}
+              {device && !ban && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary text-muted-foreground px-2 py-0.5 text-[10px] font-bold">
+                  <Smartphone size={10} /> LOCKED
                 </span>
               )}
             </div>
@@ -226,6 +284,47 @@ function UserCard({
           <p className="mt-3 text-xs text-muted-foreground flex items-center gap-1.5">
             <Mail size={11} /> Contact via email: <a href={`mailto:${user.email}`} className="text-primary hover:underline">{user.email}</a>
           </p>
+
+          <div className="mt-5 border-t border-border pt-4">
+            <h4 className="text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground mb-3 flex items-center gap-1.5">
+              <Smartphone size={12} /> Device & Ban Status
+            </h4>
+            {ban ? (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 mb-3">
+                <p className="text-sm font-bold text-destructive flex items-center gap-1.5">
+                  <Ban size={14} /> Banned: {ban.reason}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">Since {new Date(ban.banned_at).toLocaleString("en-IN")}</p>
+              </div>
+            ) : device ? (
+              <div className="rounded-xl border border-border bg-card p-3 mb-3 space-y-1">
+                <p className="text-xs text-muted-foreground"><span className="font-bold text-foreground">Locked since:</span> {new Date(device.locked_at).toLocaleString("en-IN")}</p>
+                <p className="text-xs text-muted-foreground truncate"><span className="font-bold text-foreground">UA:</span> {device.user_agent || "—"}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground mb-3">No device locked yet (first login pending).</p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {ban && (
+                <button
+                  onClick={() => { if (confirm("Unban " + user.email + " and reset device lock?")) onUnban(); }}
+                  disabled={isUpdating}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1.5 text-xs font-bold hover:bg-primary/20 transition disabled:opacity-50"
+                >
+                  <Unlock size={12} /> Unban & Reset
+                </button>
+              )}
+              {device && !ban && (
+                <button
+                  onClick={() => { if (confirm("Reset device lock for " + user.email + "? Next login will lock a new device.")) onResetDevice(); }}
+                  disabled={isUpdating}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold hover:bg-secondary transition disabled:opacity-50"
+                >
+                  <Smartphone size={12} /> Reset Device
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>

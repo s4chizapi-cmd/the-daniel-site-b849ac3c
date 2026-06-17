@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
+import { verifyDeviceLock, deviceErrorMessage } from "@/lib/deviceLock";
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 255;
@@ -41,12 +42,20 @@ const UserAuth = () => {
       if (error) { toast.error(error.message); setLoading(false); return; }
       const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (loginError) { toast.error(loginError.message); setLoading(false); return; }
-      toast.success("Account created!");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) { toast.error(error.message); setLoading(false); return; }
-      toast.success("Welcome back!");
     }
+
+    const check = await verifyDeviceLock();
+    if (!check.ok) {
+      await supabase.auth.signOut();
+      toast.error(deviceErrorMessage(check.reason, check.attempts_left));
+      setLoading(false);
+      return;
+    }
+
+    toast.success(isSignup ? "Account created!" : "Welcome back!");
     navigate("/");
     setLoading(false);
   };
