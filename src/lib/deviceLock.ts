@@ -43,7 +43,6 @@ export async function verifyDeviceLock(): Promise<DeviceCheckResult> {
   const { data, error } = await supabase.rpc("check_and_lock_device", {
     _device_fingerprint: fp,
     _user_agent: navigator.userAgent.slice(0, 500),
-    _ip_address: null,
   });
 
   if (error) {
