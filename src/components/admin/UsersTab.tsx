@@ -188,6 +188,16 @@ function UserCard({
                   <ShieldCheck size={10} /> ADMIN
                 </span>
               )}
+              {ban && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 text-destructive px-2 py-0.5 text-[10px] font-bold">
+                  <Ban size={10} /> BANNED
+                </span>
+              )}
+              {device && !ban && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-secondary text-muted-foreground px-2 py-0.5 text-[10px] font-bold">
+                  <Smartphone size={10} /> LOCKED
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               <GraduationCap size={11} className="inline mr-1" />
@@ -274,6 +284,47 @@ function UserCard({
           <p className="mt-3 text-xs text-muted-foreground flex items-center gap-1.5">
             <Mail size={11} /> Contact via email: <a href={`mailto:${user.email}`} className="text-primary hover:underline">{user.email}</a>
           </p>
+
+          <div className="mt-5 border-t border-border pt-4">
+            <h4 className="text-xs font-bold tracking-[0.2em] uppercase text-muted-foreground mb-3 flex items-center gap-1.5">
+              <Smartphone size={12} /> Device & Ban Status
+            </h4>
+            {ban ? (
+              <div className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 mb-3">
+                <p className="text-sm font-bold text-destructive flex items-center gap-1.5">
+                  <Ban size={14} /> Banned: {ban.reason}
+                </p>
+                <p className="text-xs text-muted-foreground mt-1">Since {new Date(ban.banned_at).toLocaleString("en-IN")}</p>
+              </div>
+            ) : device ? (
+              <div className="rounded-xl border border-border bg-card p-3 mb-3 space-y-1">
+                <p className="text-xs text-muted-foreground"><span className="font-bold text-foreground">Locked since:</span> {new Date(device.locked_at).toLocaleString("en-IN")}</p>
+                <p className="text-xs text-muted-foreground truncate"><span className="font-bold text-foreground">UA:</span> {device.user_agent || "—"}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground mb-3">No device locked yet (first login pending).</p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              {ban && (
+                <button
+                  onClick={() => { if (confirm("Unban " + user.email + " and reset device lock?")) onUnban(); }}
+                  disabled={isUpdating}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 text-primary px-3 py-1.5 text-xs font-bold hover:bg-primary/20 transition disabled:opacity-50"
+                >
+                  <Unlock size={12} /> Unban & Reset
+                </button>
+              )}
+              {device && !ban && (
+                <button
+                  onClick={() => { if (confirm("Reset device lock for " + user.email + "? Next login will lock a new device.")) onResetDevice(); }}
+                  disabled={isUpdating}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-bold hover:bg-secondary transition disabled:opacity-50"
+                >
+                  <Smartphone size={12} /> Reset Device
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
