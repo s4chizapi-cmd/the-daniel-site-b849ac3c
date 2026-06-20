@@ -120,6 +120,16 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
         )}
       </div>
 
+      {/* Prominent countdown for scheduled classes */}
+      {state === "scheduled" && msLeft > 0 && (
+        <div className="mt-4 rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-primary/80">
+            <Clock size={12} /> Starts in
+          </div>
+          <CountdownDigits msLeft={msLeft} />
+        </div>
+      )}
+
       {/* Waiting room banner */}
       {inWaiting && (
         <div className="mt-3 rounded-lg border border-orange/30 bg-orange/5 p-3 text-xs text-orange flex items-start gap-2">
@@ -130,6 +140,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
           </div>
         </div>
       )}
+
 
       <div className="mt-4 flex flex-wrap gap-2">
         {canJoin ? (
