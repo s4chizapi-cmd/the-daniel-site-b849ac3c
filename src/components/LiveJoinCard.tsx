@@ -25,13 +25,15 @@ function deriveState(cls: Cls): { state: State; msLeft: number } {
     const start = new Date(cls.scheduled_at).getTime();
     const now = Date.now();
     const diff = start - now;
-    if (diff > 15 * 60 * 1000) return { state: "scheduled", msLeft: diff };
-    if (diff > -2 * 60 * 60 * 1000) return { state: "waiting", msLeft: diff };
-    return { state: "ended", msLeft: 0 };
+    // Auto-transition: once scheduled time arrives, go LIVE (2hr window)
+    if (diff <= 0 && diff > -2 * 60 * 60 * 1000) return { state: "live", msLeft: 0 };
+    if (diff <= 0) return { state: "ended", msLeft: 0 };
+    return { state: "scheduled", msLeft: diff };
   }
   if (cls.class_type === "Live") return { state: "live", msLeft: 0 };
   return { state: "open", msLeft: 0 };
 }
+
 
 function formatCountdown(ms: number): string {
   if (ms <= 0) return "Starting any moment";
