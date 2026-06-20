@@ -780,6 +780,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
                     )}
                     <button onClick={() => setShowPinForm((s) => !s)} className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-4 py-2 text-sm font-bold text-foreground hover:scale-105 transition"><Pin size={14} /> {classState.pinned_message ? "Update pin" : "Pin message"}</button>
                   </div>
+                  <ScreenShareChecklist />
                   <div className="mx-auto max-w-2xl rounded-full bg-background/95 px-2 py-1">
                     <ControlBar variation="minimal" controls={{ microphone: true, camera: true, screenShare: true, leave: false, chat: false }} />
                   </div>
