@@ -178,12 +178,19 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                               <p className="text-sm text-muted-foreground line-clamp-2 mb-4">{c.description}</p>
                             )}
                             <div className="flex items-center justify-between pt-4 border-t border-border">
-                              <div className="flex items-baseline gap-2">
-                                <span className="font-display text-2xl font-bold text-foreground">{c.price}</span>
-                                {c.original_price && (
-                                  <span className="text-sm text-muted-foreground line-through">{c.original_price}</span>
-                                )}
-                              </div>
+                              {!isUnlocked(c.id) && (
+                                <div className="flex items-baseline gap-2">
+                                  <span className="font-display text-2xl font-bold text-foreground">{c.price}</span>
+                                  {c.original_price && (
+                                    <span className="text-sm text-muted-foreground line-through">{c.original_price}</span>
+                                  )}
+                                </div>
+                              )}
+                              {isUnlocked(c.id) && (
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold tracking-[0.2em] uppercase">
+                                  Unlocked
+                                </span>
+                              )}
                               {c.duration && (
                                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
                                   <Clock size={12} /> {c.duration}
@@ -191,7 +198,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                               )}
                             </div>
                             <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
-                              {isUnlocked(c.id) ? "Purchased Course" : "View Details"} <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                              {isUnlocked(c.id) ? "Open Course" : "View Details"} <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                           </div>
                         </button>

@@ -196,21 +196,23 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
 
           {/* Footer: price + CTAs */}
           <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-5 sm:gap-6 pt-6 sm:pt-10 border-t border-white/[0.06]">
-            <div className="flex items-baseline gap-3 sm:gap-5">
-              <span className="font-display text-3xl sm:text-5xl text-white tracking-tight">{course.price}</span>
-              {course.original_price && (
-                <div className="flex flex-col items-start gap-0.5">
-                  <span className="text-sm sm:text-base text-white/25 line-through decoration-1">
-                    {course.original_price}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] font-bold text-emerald-400 tracking-wider uppercase">
-                    Save 50%
-                  </span>
-                </div>
-              )}
-            </div>
+            {!isUnlocked && (
+              <div className="flex items-baseline gap-3 sm:gap-5">
+                <span className="font-display text-3xl sm:text-5xl text-white tracking-tight">{course.price}</span>
+                {course.original_price && (
+                  <div className="flex flex-col items-start gap-0.5">
+                    <span className="text-sm sm:text-base text-white/25 line-through decoration-1">
+                      {course.original_price}
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-bold text-emerald-400 tracking-wider uppercase">
+                      Save 50%
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
 
-            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto ml-auto">
               {isUnlocked ? (
                 <button
                   onClick={() => onOpen(course)}
