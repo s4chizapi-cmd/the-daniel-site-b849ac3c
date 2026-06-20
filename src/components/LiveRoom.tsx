@@ -11,7 +11,7 @@ import {
   useLocalParticipant,
   useRoomContext,
 } from "@livekit/components-react";
-import { Track } from "livekit-client";
+import { Track, VideoPresets, ScreenSharePresets, type RoomOptions } from "livekit-client";
 import "@livekit/components-styles";
 import {
   X, Send, Loader2, Users, MessageCircle, Heart, Smile, ThumbsUp, PartyPopper,
@@ -649,6 +649,19 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
     await supabase.from("live_chat_messages").delete().eq("live_class_id", liveClassId).eq("msg_type", "hand_raise");
   };
 
+  const roomOptions: RoomOptions = useMemo(() => ({
+    adaptiveStream: true,
+    dynacast: true,
+    publishDefaults: {
+      simulcast: true,
+      videoSimulcastLayers: [VideoPresets.h360, VideoPresets.h720],
+      screenShareEncoding: ScreenSharePresets.h1080fps15.encoding,
+      videoCodec: "vp8",
+    },
+    videoCaptureDefaults: { resolution: VideoPresets.h720.resolution },
+  }), []);
+
+
   const closeRoom = () => {
     if (isAdmin && classState.is_live_now) {
       toast.error("End the class before closing the broadcaster room");
@@ -706,7 +719,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
       {isLoading && <div className="flex flex-1 items-center justify-center"><Loader2 className="animate-spin text-primary" size={32} /></div>}
       {error && <div className="flex flex-1 items-center justify-center p-6 text-center"><div><p className="font-bold text-destructive">Could not join live class</p><p className="mt-1 text-sm text-muted-foreground">{(error as Error).message}</p></div></div>}
       {data && (
-        <LiveKitRoom serverUrl={data.url} token={data.token} connect audio={isAdmin && !classState.is_paused} video={isAdmin && !classState.is_paused} className="flex flex-1 min-h-0" data-lk-theme="default">
+        <LiveKitRoom serverUrl={data.url} token={data.token} connect audio={isAdmin && !classState.is_paused} video={isAdmin && !classState.is_paused} options={roomOptions} className="flex flex-1 min-h-0" data-lk-theme="default">
           {isAdmin && (
             <AdminRecorder
               liveClassId={liveClassId}
