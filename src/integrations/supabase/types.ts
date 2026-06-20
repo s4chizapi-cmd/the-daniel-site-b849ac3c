@@ -202,6 +202,7 @@ export type Database = {
           scheduled_at: string | null
           spots: string | null
           started_at: string | null
+          thumbnail_url: string | null
           title: string
           updated_at: string
         }
@@ -229,6 +230,7 @@ export type Database = {
           scheduled_at?: string | null
           spots?: string | null
           started_at?: string | null
+          thumbnail_url?: string | null
           title: string
           updated_at?: string
         }
@@ -256,6 +258,7 @@ export type Database = {
           scheduled_at?: string | null
           spots?: string | null
           started_at?: string | null
+          thumbnail_url?: string | null
           title?: string
           updated_at?: string
         }
