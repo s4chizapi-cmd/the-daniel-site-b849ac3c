@@ -163,6 +163,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
           </a>
         )}
       </div>
+      </div>
     </div>
     {joined && (
       <Suspense fallback={<LiveRoomFallback title={cls.title} onClose={() => setJoined(false)} />}>
