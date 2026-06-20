@@ -25,13 +25,15 @@ function deriveState(cls: Cls): { state: State; msLeft: number } {
     const start = new Date(cls.scheduled_at).getTime();
     const now = Date.now();
     const diff = start - now;
-    if (diff > 15 * 60 * 1000) return { state: "scheduled", msLeft: diff };
-    if (diff > -2 * 60 * 60 * 1000) return { state: "waiting", msLeft: diff };
-    return { state: "ended", msLeft: 0 };
+    // Auto-transition: once scheduled time arrives, go LIVE (2hr window)
+    if (diff <= 0 && diff > -2 * 60 * 60 * 1000) return { state: "live", msLeft: 0 };
+    if (diff <= 0) return { state: "ended", msLeft: 0 };
+    return { state: "scheduled", msLeft: diff };
   }
   if (cls.class_type === "Live") return { state: "live", msLeft: 0 };
   return { state: "open", msLeft: 0 };
 }
+
 
 function formatCountdown(ms: number): string {
   if (ms <= 0) return "Starting any moment";
@@ -46,17 +48,44 @@ function formatCountdown(ms: number): string {
   return `${sec}s`;
 }
 
+function CountdownDigits({ msLeft }: { msLeft: number }) {
+  const s = Math.max(0, Math.floor(msLeft / 1000));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const Cell = ({ v, label }: { v: number; label: string }) => (
+    <div className="flex flex-col items-center">
+      <span className="font-display text-2xl sm:text-3xl font-black tabular-nums text-foreground tracking-tight">
+        {v.toString().padStart(2, "0")}
+      </span>
+      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">{label}</span>
+    </div>
+  );
+  const Sep = () => <span className="font-display text-2xl sm:text-3xl font-black text-primary/40 -mt-3">:</span>;
+  return (
+    <div className="mt-2 flex items-center justify-center gap-2 sm:gap-3">
+      {d > 0 && (<><Cell v={d} label="Days" /><Sep /></>)}
+      <Cell v={h} label="Hours" />
+      <Sep />
+      <Cell v={m} label="Mins" />
+      <Sep />
+      <Cell v={sec} label="Secs" />
+    </div>
+  );
+}
+
+
 export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [tick, setTick] = useState(0);
   const [joined, setJoined] = useState(false);
   const [isPending, startTransition] = useTransition();
   useEffect(() => {
     if (cls.is_live_now || !cls.scheduled_at) return;
-    const currentState = deriveState(cls).state;
-    if (currentState !== "scheduled" && currentState !== "waiting") return;
-    const i = setInterval(() => setTick((t) => t + 1), currentState === "waiting" ? 1000 : 15000);
+    const i = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(i);
   }, [cls.is_live_now, cls.scheduled_at]);
+
 
   const { state, msLeft } = deriveState(cls);
   void tick;
@@ -119,6 +148,16 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
         )}
       </div>
 
+      {/* Prominent countdown for scheduled classes */}
+      {state === "scheduled" && msLeft > 0 && (
+        <div className="mt-4 rounded-xl border border-primary/30 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-4">
+          <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-primary/80">
+            <Clock size={12} /> Starts in
+          </div>
+          <CountdownDigits msLeft={msLeft} />
+        </div>
+      )}
+
       {/* Waiting room banner */}
       {inWaiting && (
         <div className="mt-3 rounded-lg border border-orange/30 bg-orange/5 p-3 text-xs text-orange flex items-start gap-2">
@@ -129,6 +168,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
           </div>
         </div>
       )}
+
 
       <div className="mt-4 flex flex-wrap gap-2">
         {canJoin ? (
