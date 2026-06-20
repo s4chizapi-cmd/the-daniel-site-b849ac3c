@@ -15,8 +15,8 @@ import { Track } from "livekit-client";
 import "@livekit/components-styles";
 import {
   X, Send, Loader2, Users, MessageCircle, Heart, Smile, ThumbsUp, PartyPopper,
-  Hand, Pin, Pause, Play, StopCircle, Radio, Trash2, Clock, MonitorUp, UploadCloud,
-  CheckCircle2, FolderOpen, PanelRightClose, PanelRightOpen, Sparkles,
+  Hand, Pin, Pause, Play, StopCircle, Radio, Trash2, Clock, MonitorUp,
+  CheckCircle2, PanelRightClose, PanelRightOpen, Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getLiveKitToken } from "@/lib/livekit.functions";
@@ -395,90 +395,105 @@ function ChatPanel({
   );
 }
 
-function RecordingFolderModal({
+function AutoUploader({
   blob,
   liveClassId,
   title,
-  defaultCourseId,
-  courses,
+  courseId,
   onDone,
 }: {
   blob: Blob;
   liveClassId: string;
   title: string;
-  defaultCourseId: string | null;
-  courses: CourseOption[];
+  courseId: string | null;
   onDone: () => void;
 }) {
-  const [courseId, setCourseId] = useState(defaultCourseId || "");
-  const [category, setCategory] = useState("Live Recordings");
-  const [uploading, setUploading] = useState(false);
   const queryClient = useQueryClient();
+  const startedRef = useRef(false);
+  const [progress, setProgress] = useState<"uploading" | "saved" | "failed">("uploading");
+  const [errMsg, setErrMsg] = useState<string | null>(null);
 
-  const uploadRecording = async () => {
-    if (!courseId) {
-      toast.error("Select a course folder first");
-      return;
-    }
-    setUploading(true);
-    try {
-      const path = `recordings/${courseId}/${liveClassId}-${Date.now()}.webm`;
-      const { error: uploadError } = await supabase.storage.from("videos").upload(path, blob, { contentType: blob.type || "video/webm", upsert: false });
-      if (uploadError) throw uploadError;
-      const { data: video, error: insertError } = await supabase.from("recorded_videos").insert({
-        title: `${title} — Live Recording`,
-        description: "Automatically recorded from live class.",
-        category,
-        course_id: courseId,
-        video_url: `storage:videos/${path}`,
-        source_live_class_id: liveClassId,
-        recording_status: "ready",
-        is_active: true,
-        is_preview: false,
-        sort_order: 0,
-      } as never).select("id").single();
-      if (insertError) throw insertError;
-      await supabase.from("live_classes").update({
-        recording_status: "uploaded",
-        recording_video_id: (video as any)?.id,
-        recording_ended_at: new Date().toISOString(),
-        recording_blob_url: `storage:videos/${path}`,
-        recording_error: null,
-      } as never).eq("id", liveClassId);
-      queryClient.invalidateQueries({ queryKey: ["admin_videos"] });
-      queryClient.invalidateQueries({ queryKey: ["user_recorded_videos"] });
-      toast.success("Recording uploaded to course folder ✅");
-      onDone();
-    } catch (e: any) {
-      toast.error(e.message || "Recording upload failed");
-      await supabase.from("live_classes").update({ recording_status: "failed", recording_error: e.message } as never).eq("id", liveClassId);
-    } finally {
-      setUploading(false);
-    }
-  };
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    (async () => {
+      try {
+        if (!courseId) throw new Error("This live class has no linked course — cannot auto-save recording");
+
+        const seriesPrefix = `${title} — Day`;
+        const { count } = await supabase
+          .from("recorded_videos")
+          .select("id", { count: "exact", head: true })
+          .eq("course_id", courseId)
+          .ilike("title", `${seriesPrefix}%`);
+        const dayNumber = (count || 0) + 1;
+        const finalTitle = `${title} — Day ${dayNumber}`;
+
+        const path = `recordings/${courseId}/${liveClassId}/day-${dayNumber}-${Date.now()}.webm`;
+        const { error: uploadError } = await supabase.storage
+          .from("videos")
+          .upload(path, blob, { contentType: blob.type || "video/webm", upsert: false });
+        if (uploadError) throw uploadError;
+
+        const { data: video, error: insertError } = await supabase
+          .from("recorded_videos")
+          .insert({
+            title: finalTitle,
+            description: `Auto-recorded from live class on ${new Date().toLocaleDateString()}.`,
+            category: "Live Recordings",
+            course_id: courseId,
+            video_url: `storage:videos/${path}`,
+            source_live_class_id: liveClassId,
+            recording_status: "ready",
+            is_active: true,
+            is_preview: false,
+            sort_order: dayNumber,
+          } as never)
+          .select("id")
+          .single();
+        if (insertError) throw insertError;
+
+        await supabase
+          .from("live_classes")
+          .update({
+            recording_status: "uploaded",
+            recording_video_id: (video as { id: string } | null)?.id,
+            recording_ended_at: new Date().toISOString(),
+            recording_blob_url: `storage:videos/${path}`,
+            recording_error: null,
+          } as never)
+          .eq("id", liveClassId);
+
+        queryClient.invalidateQueries({ queryKey: ["admin_videos"] });
+        queryClient.invalidateQueries({ queryKey: ["user_recorded_videos"] });
+        toast.success(`Recording saved as "${finalTitle}" ✅`);
+        setProgress("saved");
+        setTimeout(onDone, 1500);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : "Recording upload failed";
+        toast.error(msg);
+        setErrMsg(msg);
+        setProgress("failed");
+        await supabase
+          .from("live_classes")
+          .update({ recording_status: "failed", recording_error: msg } as never)
+          .eq("id", liveClassId);
+      }
+    })();
+  }, [blob, liveClassId, title, courseId, onDone, queryClient]);
 
   return (
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-foreground/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary"><FolderOpen size={22} /></div>
-          <div>
-            <h3 className="font-display text-lg font-bold text-foreground">Save live recording</h3>
-            <p className="text-xs text-muted-foreground">Select where paid students will watch it.</p>
-          </div>
-        </div>
-        <label className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Course folder</label>
-        <select value={courseId} onChange={(e) => setCourseId(e.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary">
-          <option value="">Select course</option>
-          {courses.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
-        </select>
-        <label className="mt-4 block text-xs font-bold uppercase tracking-wide text-muted-foreground">Folder name / category</label>
-        <input value={category} onChange={(e) => setCategory(e.target.value)} className="mt-1.5 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary" />
-        <div className="mt-5 flex gap-2">
-          <button onClick={uploadRecording} disabled={uploading} className="flex flex-1 items-center justify-center gap-2 rounded-full gradient-cta px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">
-            {uploading ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />} {uploading ? "Uploading..." : "Upload"}
-          </button>
-        </div>
+    <div className="fixed inset-x-0 bottom-4 z-[130] flex justify-center px-4">
+      <div className="flex items-center gap-3 rounded-full border border-border bg-background px-5 py-3 shadow-2xl">
+        {progress === "uploading" && <><Loader2 size={16} className="animate-spin text-primary" /><span className="text-sm font-bold">Auto-uploading recording to course folder…</span></>}
+        {progress === "saved" && <><CheckCircle2 size={16} className="text-accent" /><span className="text-sm font-bold text-accent">Recording saved ✅</span></>}
+        {progress === "failed" && (
+          <>
+            <X size={16} className="text-destructive" />
+            <span className="text-sm font-bold text-destructive">{errMsg || "Upload failed"}</span>
+            <button onClick={onDone} className="ml-2 rounded-full bg-secondary px-3 py-1 text-xs font-bold">Dismiss</button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -734,7 +749,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
         </LiveKitRoom>
       )}
       {isAdmin && recordingBlob && (
-        <RecordingFolderModal blob={recordingBlob} liveClassId={liveClassId} title={title} defaultCourseId={liveClassDetails?.course_id || null} courses={courses} onDone={() => setRecordingBlob(null)} />
+        <AutoUploader blob={recordingBlob} liveClassId={liveClassId} title={title} courseId={liveClassDetails?.course_id || null} onDone={() => setRecordingBlob(null)} />
       )}
       {isAdmin && classState.recording_status === "uploaded" && !recordingBlob && (
         <div className="pointer-events-none fixed bottom-4 left-1/2 z-[130] -translate-x-1/2 rounded-full border border-accent/30 bg-background px-4 py-2 text-sm font-bold text-accent shadow-lg"><CheckCircle2 size={14} className="mr-1 inline" /> Recording saved for enrolled students</div>
