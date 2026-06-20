@@ -16,7 +16,7 @@ import "@livekit/components-styles";
 import {
   X, Send, Loader2, Users, MessageCircle, Heart, Smile, ThumbsUp, PartyPopper,
   Hand, Pin, Pause, Play, StopCircle, Radio, Trash2, Clock, MonitorUp,
-  CheckCircle2, PanelRightClose, PanelRightOpen, Sparkles,
+  CheckCircle2, PanelRightClose, PanelRightOpen, Sparkles, Monitor, Volume2, MousePointerClick, ChevronDown, ChevronUp, Check
 } from "lucide-react";
 import { toast } from "sonner";
 import { getLiveKitToken } from "@/lib/livekit.functions";
@@ -111,6 +111,38 @@ function VideoStage({ paused, isAdmin }: { paused: boolean; isAdmin: boolean }) 
             <p className="mt-1 text-sm text-background/70">The instructor will resume shortly</p>
           </div>
         </div>
+      )}
+    </div>
+  );
+}
+
+function ScreenShareChecklist() {
+  const [open, setOpen] = useState(true);
+  const steps = [
+    { icon: Monitor, label: "Click the Screen Share icon in the bar below" },
+    { icon: MousePointerClick, label: "Select 'Entire Screen' tab (not Window / Tab)" },
+    { icon: Volume2, label: "Tick 'Share audio' checkbox" },
+    { icon: CheckCircle2, label: "Click 'Share' — students will see your full laptop screen" },
+  ];
+  return (
+    <div className="mx-3 mb-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+      <button onClick={() => setOpen((s) => !s)} className="flex w-full items-center justify-between">
+        <div className="flex items-center gap-2">
+          <MonitorUp size={16} className="text-primary" />
+          <span className="text-sm font-bold text-primary">Screen-Share Preflight</span>
+        </div>
+        {open ? <ChevronUp size={16} className="text-primary" /> : <ChevronDown size={16} className="text-primary" />}
+      </button>
+      {open && (
+        <ol className="mt-2 space-y-1.5 pl-1">
+          {steps.map((s, i) => (
+            <li key={i} className="flex items-start gap-2 text-xs text-foreground">
+              <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{i + 1}</span>
+              <s.icon size={14} className="mt-0.5 shrink-0 text-muted-foreground" />
+              <span>{s.label}</span>
+            </li>
+          ))}
+        </ol>
       )}
     </div>
   );
@@ -748,6 +780,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
                     )}
                     <button onClick={() => setShowPinForm((s) => !s)} className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-4 py-2 text-sm font-bold text-foreground hover:scale-105 transition"><Pin size={14} /> {classState.pinned_message ? "Update pin" : "Pin message"}</button>
                   </div>
+                  <ScreenShareChecklist />
                   <div className="mx-auto max-w-2xl rounded-full bg-background/95 px-2 py-1">
                     <ControlBar variation="minimal" controls={{ microphone: true, camera: true, screenShare: true, leave: false, chat: false }} />
                   </div>
