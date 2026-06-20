@@ -48,6 +48,34 @@ function formatCountdown(ms: number): string {
   return `${sec}s`;
 }
 
+function CountdownDigits({ msLeft }: { msLeft: number }) {
+  const s = Math.max(0, Math.floor(msLeft / 1000));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  const Cell = ({ v, label }: { v: number; label: string }) => (
+    <div className="flex flex-col items-center">
+      <span className="font-display text-2xl sm:text-3xl font-black tabular-nums text-foreground tracking-tight">
+        {v.toString().padStart(2, "0")}
+      </span>
+      <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground mt-0.5">{label}</span>
+    </div>
+  );
+  const Sep = () => <span className="font-display text-2xl sm:text-3xl font-black text-primary/40 -mt-3">:</span>;
+  return (
+    <div className="mt-2 flex items-center justify-center gap-2 sm:gap-3">
+      {d > 0 && (<><Cell v={d} label="Days" /><Sep /></>)}
+      <Cell v={h} label="Hours" />
+      <Sep />
+      <Cell v={m} label="Mins" />
+      <Sep />
+      <Cell v={sec} label="Secs" />
+    </div>
+  );
+}
+
+
 export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [tick, setTick] = useState(0);
   const [joined, setJoined] = useState(false);
