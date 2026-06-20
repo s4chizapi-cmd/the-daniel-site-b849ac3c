@@ -213,6 +213,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
             isOpen={detailOpen}
             onClose={() => setDetailOpen(false)}
             onEnroll={handleEnroll}
+            isUnlocked={isUnlocked(selected.id)}
           />
         )}
         {payOpen && selected && (
