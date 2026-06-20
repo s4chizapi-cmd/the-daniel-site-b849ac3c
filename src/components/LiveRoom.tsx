@@ -11,7 +11,7 @@ import {
   useLocalParticipant,
   useRoomContext,
 } from "@livekit/components-react";
-import { Track } from "livekit-client";
+import { Track, VideoPresets, ScreenSharePresets, type RoomOptions } from "livekit-client";
 import "@livekit/components-styles";
 import {
   X, Send, Loader2, Users, MessageCircle, Heart, Smile, ThumbsUp, PartyPopper,
