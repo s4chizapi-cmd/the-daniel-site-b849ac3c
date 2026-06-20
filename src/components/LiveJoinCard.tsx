@@ -14,6 +14,7 @@ interface Cls {
   meeting_link?: string | null;
   pdf_url?: string | null;
   is_live_now?: boolean | null;
+  thumbnail_url?: string | null;
 }
 
 type State = "live" | "waiting" | "scheduled" | "ended" | "open";
@@ -73,9 +74,20 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
 
   return (
     <>
-    <div className={`rounded-xl border bg-background p-5 transition ${
+    <div className={`rounded-xl border bg-background overflow-hidden transition ${
       state === "live" ? "border-destructive/40 shadow-[0_0_0_3px_hsl(var(--destructive)/0.08)]" : "border-border hover:border-primary/30"
     }`}>
+      {cls.thumbnail_url && (
+        <div className="relative aspect-video w-full overflow-hidden bg-black">
+          <img src={cls.thumbnail_url} alt={cls.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
+          {state === "live" && (
+            <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-destructive px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-lg">
+              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> Live
+            </span>
+          )}
+        </div>
+      )}
+      <div className="p-5">
       <div className="flex items-center justify-between mb-3">
         <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.bg}`}>
           {badge.pulse && <span className="h-1.5 w-1.5 rounded-full bg-destructive animate-pulse" />}
@@ -150,6 +162,7 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
             <FileText size={14} /> Material
           </a>
         )}
+      </div>
       </div>
     </div>
     {joined && (

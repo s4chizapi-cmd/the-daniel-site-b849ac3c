@@ -91,7 +91,7 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("live_classes")
-        .select("id,title,description,class_type,schedule_date,schedule_time,scheduled_at,spots,meeting_link,pdf_url,is_live_now,course_id")
+        .select("id,title,description,class_type,schedule_date,schedule_time,scheduled_at,spots,meeting_link,pdf_url,is_live_now,course_id,thumbnail_url")
         .in("course_id", enrolledCourseIds)
         .eq("is_active", true)
         .order("created_at", { ascending: false });
