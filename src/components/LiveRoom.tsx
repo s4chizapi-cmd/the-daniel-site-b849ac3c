@@ -116,6 +116,38 @@ function VideoStage({ paused, isAdmin }: { paused: boolean; isAdmin: boolean }) 
   );
 }
 
+function ScreenShareChecklist() {
+  const [open, setOpen] = useState(true);
+  const steps = [
+    { icon: Monitor, label: "Click the Screen Share icon in the bar below" },
+    { icon: MousePointerClick, label: "Select 'Entire Screen' tab (not Window / Tab)" },
+    { icon: Volume2, label: "Tick 'Share audio' checkbox" },
+    { icon: CheckCircle2, label: "Click 'Share' — students will see your full laptop screen" },
+  ];
+  return (
+    <div className="mx-3 mb-2 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+      <button onClick={() => setOpen((s) => !s)} className="flex w-full items-center justify-between">
+        <div className="flex items-center gap-2">
+          <MonitorUp size={16} className="text-primary" />
+          <span className="text-sm font-bold text-primary">Screen-Share Preflight</span>
+        </div>
+        {open ? <ChevronUp size={16} className="text-primary" /> : <ChevronDown size={16} className="text-primary" />}
+      </button>
+      {open && (
+        <ol className="mt-2 space-y-1.5 pl-1">
+          {steps.map((s, i) => (
+            <li key={i} className="flex items-start gap-2 text-xs text-foreground">
+              <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">{i + 1}</span>
+              <s.icon size={14} className="mt-0.5 shrink-0 text-muted-foreground" />
+              <span>{s.label}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 function ParticipantCount() {
   const participants = useParticipants();
   return (
