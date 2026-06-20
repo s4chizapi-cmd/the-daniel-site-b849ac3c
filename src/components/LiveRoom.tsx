@@ -749,7 +749,7 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
         </LiveKitRoom>
       )}
       {isAdmin && recordingBlob && (
-        <RecordingFolderModal blob={recordingBlob} liveClassId={liveClassId} title={title} defaultCourseId={liveClassDetails?.course_id || null} courses={courses} onDone={() => setRecordingBlob(null)} />
+        <AutoUploader blob={recordingBlob} liveClassId={liveClassId} title={title} courseId={liveClassDetails?.course_id || null} onDone={() => setRecordingBlob(null)} />
       )}
       {isAdmin && classState.recording_status === "uploaded" && !recordingBlob && (
         <div className="pointer-events-none fixed bottom-4 left-1/2 z-[130] -translate-x-1/2 rounded-full border border-accent/30 bg-background px-4 py-2 text-sm font-bold text-accent shadow-lg"><CheckCircle2 size={14} className="mr-1 inline" /> Recording saved for enrolled students</div>
