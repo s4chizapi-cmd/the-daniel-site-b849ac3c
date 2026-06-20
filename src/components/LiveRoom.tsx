@@ -15,8 +15,8 @@ import { Track } from "livekit-client";
 import "@livekit/components-styles";
 import {
   X, Send, Loader2, Users, MessageCircle, Heart, Smile, ThumbsUp, PartyPopper,
-  Hand, Pin, Pause, Play, StopCircle, Radio, Trash2, Clock, MonitorUp, UploadCloud,
-  CheckCircle2, FolderOpen, PanelRightClose, PanelRightOpen, Sparkles,
+  Hand, Pin, Pause, Play, StopCircle, Radio, Trash2, Clock, MonitorUp,
+  CheckCircle2, PanelRightClose, PanelRightOpen, Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getLiveKitToken } from "@/lib/livekit.functions";
