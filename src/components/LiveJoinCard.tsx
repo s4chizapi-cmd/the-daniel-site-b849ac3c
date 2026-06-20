@@ -54,11 +54,10 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
   const [isPending, startTransition] = useTransition();
   useEffect(() => {
     if (cls.is_live_now || !cls.scheduled_at) return;
-    const currentState = deriveState(cls).state;
-    if (currentState !== "scheduled" && currentState !== "waiting") return;
-    const i = setInterval(() => setTick((t) => t + 1), currentState === "waiting" ? 1000 : 15000);
+    const i = setInterval(() => setTick((t) => t + 1), 1000);
     return () => clearInterval(i);
   }, [cls.is_live_now, cls.scheduled_at]);
+
 
   const { state, msLeft } = deriveState(cls);
   void tick;
