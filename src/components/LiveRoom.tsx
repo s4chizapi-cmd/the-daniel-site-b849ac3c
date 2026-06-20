@@ -649,6 +649,19 @@ export default function LiveRoom({ liveClassId, title, onClose }: LiveRoomProps)
     await supabase.from("live_chat_messages").delete().eq("live_class_id", liveClassId).eq("msg_type", "hand_raise");
   };
 
+  const roomOptions: RoomOptions = useMemo(() => ({
+    adaptiveStream: true,
+    dynacast: true,
+    publishDefaults: {
+      simulcast: true,
+      videoSimulcastLayers: [VideoPresets.h360, VideoPresets.h720],
+      screenShareEncoding: ScreenSharePresets.h1080fps15.encoding,
+      videoCodec: "vp8",
+    },
+    videoCaptureDefaults: { resolution: VideoPresets.h720.resolution },
+  }), []);
+
+
   const closeRoom = () => {
     if (isAdmin && classState.is_live_now) {
       toast.error("End the class before closing the broadcaster room");
