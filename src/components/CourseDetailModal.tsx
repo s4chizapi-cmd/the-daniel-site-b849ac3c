@@ -20,9 +20,10 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   onEnroll: (course: Course) => void;
+  isUnlocked?: boolean;
 }
 
-const CourseDetailModal = ({ course, isOpen, onClose, onEnroll }: Props) => {
+const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = false }: Props) => {
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -141,16 +142,30 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll }: Props) => {
             <div className="border-t border-border bg-card p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-baseline gap-3">
                 <span className="font-display text-3xl sm:text-4xl font-bold text-foreground">{course.price}</span>
-                {course.original_price && (
+                {course.original_price && !isUnlocked && (
                   <span className="text-lg text-muted-foreground line-through">{course.original_price}</span>
                 )}
+                {isUnlocked && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
+                    <CheckCircle2 size={12} /> Enrolled
+                  </span>
+                )}
               </div>
-              <button
-                onClick={() => onEnroll(course)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-primary text-primary-foreground text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
-              >
-                Enroll Now <ArrowRight size={16} />
-              </button>
+              {isUnlocked ? (
+                <button
+                  onClick={onClose}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-emerald-500 text-white text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
+                >
+                  Open Course <ArrowRight size={16} />
+                </button>
+              ) : (
+                <button
+                  onClick={() => onEnroll(course)}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-primary text-primary-foreground text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
+                >
+                  Enroll Now <ArrowRight size={16} />
+                </button>
+              )}
             </div>
           </motion.div>
         </motion.div>
