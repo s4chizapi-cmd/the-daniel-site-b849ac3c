@@ -788,6 +788,18 @@ export type Database = {
         Args: { target_course: string; target_user: string }
         Returns: undefined
       }
+      broadcast_class_reminder: {
+        Args: {
+          p_html: string
+          p_label?: string
+          p_subject: string
+          p_text: string
+        }
+        Returns: {
+          queued: number
+          skipped: number
+        }[]
+      }
       check_and_lock_device: {
         Args: {
           _device_fingerprint: string
