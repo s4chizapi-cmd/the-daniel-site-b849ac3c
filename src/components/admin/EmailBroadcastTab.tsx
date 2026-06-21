@@ -1,7 +1,16 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, Send, Users, Loader2 } from "lucide-react";
+import { Mail, Send, Users, Loader2, Activity, RefreshCw, CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react";
+
+type LogRow = {
+  message_id: string;
+  template_name: string;
+  recipient_email: string;
+  status: string;
+  error_message: string | null;
+  created_at: string;
+};
 
 const TEMPLATE = "class-reminder";
 
