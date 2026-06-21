@@ -764,6 +764,17 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_recent_email_log: {
+        Args: { limit_count?: number }
+        Returns: {
+          created_at: string
+          error_message: string
+          message_id: string
+          recipient_email: string
+          status: string
+          template_name: string
+        }[]
+      }
       admin_reset_device: { Args: { target_user: string }; Returns: undefined }
       admin_set_admin_role: {
         Args: { make_admin: boolean; target_user: string }
