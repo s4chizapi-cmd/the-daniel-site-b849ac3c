@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Mail, Send, Users, Loader2, Activity, RefreshCw, CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react";
+import { broadcastClassReminder } from "@/lib/admin-broadcast.functions";
 
 type LogRow = {
   message_id: string;
@@ -42,7 +44,8 @@ export default function EmailBroadcastTab() {
   const [testEmail, setTestEmail] = useState("xbhiblackbox@gmail.com");
   const [sendingTest, setSendingTest] = useState(false);
   const [sendingAll, setSendingAll] = useState(false);
-  const [progress, setProgress] = useState({ sent: 0, failed: 0, total: 0 });
+  const [lastBroadcast, setLastBroadcast] = useState<{ queued: number; skipped: number } | null>(null);
+  const broadcast = useServerFn(broadcastClassReminder);
 
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
@@ -83,25 +86,12 @@ export default function EmailBroadcastTab() {
   const handleSendAll = async () => {
     if (!confirm("Send Organic Growth Class #2 reminder to ALL registered users?")) return;
     setSendingAll(true);
-    setProgress({ sent: 0, failed: 0, total: 0 });
+    setLastBroadcast(null);
     try {
-      const { data, error } = await supabase.rpc("admin_list_users");
-      if (error) throw error;
-      const users = (data || []) as Array<{ user_id: string; email: string }>;
-      const valid = users.filter((u) => u.email && u.email.includes("@"));
-      setProgress({ sent: 0, failed: 0, total: valid.length });
-      let sent = 0, failed = 0;
-      for (const u of valid) {
-        try {
-          await sendOne(u.email);
-          sent++;
-        } catch {
-          failed++;
-        }
-        setProgress({ sent, failed, total: valid.length });
-        await new Promise((r) => setTimeout(r, 120));
-      }
-      toast.success(`Done — ${sent} queued, ${failed} failed`);
+      const res = await broadcast();
+      setLastBroadcast(res);
+      toast.success(`Broadcast queued — ${res.queued} users, ${res.skipped} skipped`);
+      setTimeout(refreshLogs, 1000);
     } catch (e: any) {
       toast.error(`Failed: ${e.message}`);
     } finally {
@@ -148,9 +138,9 @@ export default function EmailBroadcastTab() {
       <div className="bg-card border rounded-2xl p-6 space-y-3">
         <h3 className="font-semibold flex items-center gap-2"><Users className="w-4 h-4" /> Step 2 — Send to All Users</h3>
         <p className="text-sm text-muted-foreground">After confirming the test email arrives, send to every registered user.</p>
-        {progress.total > 0 && (
+        {lastBroadcast && (
           <div className="text-sm bg-muted/30 rounded-lg p-3">
-            Progress: <strong>{progress.sent}</strong> queued, <strong>{progress.failed}</strong> failed, of {progress.total}
+            ✅ Queued <strong>{lastBroadcast.queued}</strong> emails, skipped <strong>{lastBroadcast.skipped}</strong> (suppressed). Watch the status panel below.
           </div>
         )}
         <button
