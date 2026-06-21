@@ -44,12 +44,35 @@ export default function EmailBroadcastTab() {
   const [sendingAll, setSendingAll] = useState(false);
   const [progress, setProgress] = useState({ sent: 0, failed: 0, total: 0 });
 
+  const [logs, setLogs] = useState<LogRow[]>([]);
+  const [loadingLogs, setLoadingLogs] = useState(false);
+
+  const refreshLogs = useCallback(async () => {
+    setLoadingLogs(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_recent_email_log", { limit_count: 50 });
+      if (error) throw error;
+      setLogs((data || []) as LogRow[]);
+    } catch (e: any) {
+      toast.error(`Log load failed: ${e.message}`);
+    } finally {
+      setLoadingLogs(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshLogs();
+    const i = setInterval(refreshLogs, 5000);
+    return () => clearInterval(i);
+  }, [refreshLogs]);
+
   const handleTest = async () => {
     if (!testEmail.trim()) return toast.error("Enter an email");
     setSendingTest(true);
     try {
       await sendOne(testEmail.trim());
       toast.success(`Test email queued for ${testEmail}`);
+      setTimeout(refreshLogs, 800);
     } catch (e: any) {
       toast.error(`Failed: ${e.message}`);
     } finally {
