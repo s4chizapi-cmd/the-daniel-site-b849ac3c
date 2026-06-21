@@ -44,7 +44,8 @@ export default function EmailBroadcastTab() {
   const [testEmail, setTestEmail] = useState("xbhiblackbox@gmail.com");
   const [sendingTest, setSendingTest] = useState(false);
   const [sendingAll, setSendingAll] = useState(false);
-  const [progress, setProgress] = useState({ sent: 0, failed: 0, total: 0 });
+  const [lastBroadcast, setLastBroadcast] = useState<{ queued: number; skipped: number } | null>(null);
+  const broadcast = useServerFn(broadcastClassReminder);
 
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
