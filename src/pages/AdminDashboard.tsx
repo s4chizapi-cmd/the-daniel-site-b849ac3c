@@ -405,12 +405,17 @@ const AdminDashboard = () => {
                               <button onClick={() => setFormData(prev => ({ ...prev, [field.key]: "" }))} className="text-destructive hover:text-destructive/80"><X size={14} /></button>
                             </div>
                           )}
-                          <label className="flex items-center gap-2 cursor-pointer rounded-xl border border-dashed border-accent/30 bg-accent/5 px-4 py-3 text-sm text-accent font-medium hover:bg-accent/10 transition-colors">
+                          <label className={`flex items-center gap-2 cursor-pointer rounded-xl border border-dashed border-accent/30 bg-accent/5 px-4 py-3 text-sm text-accent font-medium hover:bg-accent/10 transition-colors ${uploadingVideo ? 'pointer-events-none opacity-80' : ''}`}>
                             {uploadingVideo ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
-                            {uploadingVideo ? "Uploading video..." : "Upload Video File"}
-                            <input type="file" accept="video/*" className="hidden"
+                            {uploadingVideo ? `Uploading… ${videoProgress}%${videoSpeed ? ` · ${videoSpeed}` : ''}` : "Upload Video File (large files OK — resumable)"}
+                            <input type="file" accept="video/*" className="hidden" disabled={uploadingVideo}
                               onChange={(e) => { const f = e.target.files?.[0]; if (f) handleVideoUpload(f, field.key); e.target.value = ""; }} />
                           </label>
+                          {uploadingVideo && (
+                            <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-accent/10">
+                              <div className="h-full bg-accent transition-all" style={{ width: `${videoProgress}%` }} />
+                            </div>
+                          )}
                           <p className="mt-1.5 text-xs text-muted-foreground">Or paste URL below:</p>
                           <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                             className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
