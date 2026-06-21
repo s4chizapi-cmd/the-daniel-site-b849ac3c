@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Mail, Send, Users, Loader2, Activity, RefreshCw, CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react";
+import { broadcastClassReminder } from "@/lib/admin-broadcast.functions";
 
 type LogRow = {
   message_id: string;
