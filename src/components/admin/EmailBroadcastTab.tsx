@@ -138,9 +138,9 @@ export default function EmailBroadcastTab() {
       <div className="bg-card border rounded-2xl p-6 space-y-3">
         <h3 className="font-semibold flex items-center gap-2"><Users className="w-4 h-4" /> Step 2 — Send to All Users</h3>
         <p className="text-sm text-muted-foreground">After confirming the test email arrives, send to every registered user.</p>
-        {progress.total > 0 && (
+        {lastBroadcast && (
           <div className="text-sm bg-muted/30 rounded-lg p-3">
-            Progress: <strong>{progress.sent}</strong> queued, <strong>{progress.failed}</strong> failed, of {progress.total}
+            ✅ Queued <strong>{lastBroadcast.queued}</strong> emails, skipped <strong>{lastBroadcast.skipped}</strong> (suppressed). Watch the status panel below.
           </div>
         )}
         <button
