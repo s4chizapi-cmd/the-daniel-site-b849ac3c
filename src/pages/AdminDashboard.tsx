@@ -186,6 +186,8 @@ const AdminDashboard = () => {
   };
 
   const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const [videoSpeed, setVideoSpeed] = useState<string>("");
 
   const handlePdfUpload = async (file: File, fieldKey: string) => {
     setUploadingPdf(true);
@@ -208,22 +210,59 @@ const AdminDashboard = () => {
 
   const handleVideoUpload = async (file: File, fieldKey: string) => {
     setUploadingVideo(true);
+    setVideoProgress(0);
+    setVideoSpeed("");
+    const ext = file.name.split('.').pop();
+    const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
+    const filePath = `recordings/${fileName}`;
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(1);
+    toast.info(`Uploading ${sizeMB} MB — large videos use resumable chunks.`);
     try {
-      const ext = file.name.split('.').pop();
-      const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${ext}`;
-      const filePath = `recordings/${fileName}`;
-      const { error } = await supabase.storage.from('videos').upload(filePath, file, {
-        cacheControl: '3600',
-        upsert: false,
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error("Not signed in");
+      const supabaseUrl = (import.meta as any).env.VITE_SUPABASE_URL as string;
+      const { Upload: TusUpload } = await import("tus-js-client");
+      const start = Date.now();
+      await new Promise<void>((resolve, reject) => {
+        const upload = new TusUpload(file, {
+          endpoint: `${supabaseUrl}/storage/v1/upload/resumable`,
+          retryDelays: [0, 1000, 3000, 5000, 10000],
+          headers: {
+            authorization: `Bearer ${session.access_token}`,
+            "x-upsert": "true",
+          },
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+          metadata: {
+            bucketName: "videos",
+            objectName: filePath,
+            contentType: file.type || "video/mp4",
+            cacheControl: "3600",
+          },
+          chunkSize: 6 * 1024 * 1024, // 6MB — Supabase TUS requires fixed chunk size
+          onError: (err) => reject(err),
+          onProgress: (sent, total) => {
+            const pct = Math.round((sent / total) * 100);
+            setVideoProgress(pct);
+            const elapsed = (Date.now() - start) / 1000;
+            const mbps = elapsed > 0 ? (sent / (1024 * 1024) / elapsed).toFixed(1) : "0";
+            setVideoSpeed(`${mbps} MB/s`);
+          },
+          onSuccess: () => resolve(),
+        });
+        upload.findPreviousUploads().then((prev) => {
+          if (prev.length) upload.resumeFromPreviousUpload(prev[0]);
+          upload.start();
+        });
       });
-      if (error) throw error;
-      const { data: { publicUrl } } = supabase.storage.from('videos').getPublicUrl(filePath);
-      setFormData(prev => ({ ...prev, [fieldKey]: publicUrl }));
-      toast.success("Video uploaded successfully! ✅");
+      setFormData(prev => ({ ...prev, [fieldKey]: `storage:videos/${filePath}` }));
+      toast.success(`Video uploaded! ${sizeMB} MB ✅`);
     } catch (e: any) {
-      toast.error("Upload failed: " + e.message);
+      toast.error("Upload failed: " + (e?.message || String(e)));
     } finally {
       setUploadingVideo(false);
+      setVideoProgress(0);
+      setVideoSpeed("");
     }
   };
 
