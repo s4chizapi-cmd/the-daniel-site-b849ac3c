@@ -161,6 +161,72 @@ export default function EmailBroadcastTab() {
           {sendingAll ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending to all…</> : "Send to ALL Users"}
         </button>
       </div>
+
+      <div className="bg-card border rounded-2xl p-6 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="font-semibold flex items-center gap-2"><Activity className="w-4 h-4" /> Email Status (latest 50)</h3>
+          <button
+            onClick={refreshLogs}
+            disabled={loadingLogs}
+            className="text-xs px-2 py-1 rounded border hover:bg-muted/50 flex items-center gap-1 disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3 h-3 ${loadingLogs ? "animate-spin" : ""}`} /> Refresh
+          </button>
+        </div>
+        {(() => {
+          const counts = logs.reduce(
+            (acc, l) => { acc[l.status] = (acc[l.status] || 0) + 1; return acc; },
+            {} as Record<string, number>,
+          );
+          const sent = counts["sent"] || 0;
+          const pending = counts["pending"] || 0;
+          const failed = (counts["dlq"] || 0) + (counts["failed"] || 0) + (counts["bounced"] || 0) + (counts["complained"] || 0);
+          const suppressed = counts["suppressed"] || 0;
+          return (
+            <div className="grid grid-cols-4 gap-2 text-center text-xs">
+              <div className="bg-green-500/10 text-green-700 dark:text-green-400 rounded-lg p-2"><div className="text-lg font-bold">{sent}</div>Sent</div>
+              <div className="bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 rounded-lg p-2"><div className="text-lg font-bold">{pending}</div>Pending</div>
+              <div className="bg-red-500/10 text-red-700 dark:text-red-400 rounded-lg p-2"><div className="text-lg font-bold">{failed}</div>Failed</div>
+              <div className="bg-muted rounded-lg p-2"><div className="text-lg font-bold">{suppressed}</div>Suppressed</div>
+            </div>
+          );
+        })()}
+        <div className="max-h-96 overflow-y-auto border rounded-lg divide-y">
+          {logs.length === 0 && !loadingLogs && (
+            <div className="p-4 text-sm text-muted-foreground text-center">No email activity yet. Send a test email to see it here.</div>
+          )}
+          {logs.map((l) => {
+            const Icon =
+              l.status === "sent" ? CheckCircle2 :
+              l.status === "pending" ? Clock :
+              l.status === "suppressed" ? AlertTriangle :
+              XCircle;
+            const color =
+              l.status === "sent" ? "text-green-600 dark:text-green-400" :
+              l.status === "pending" ? "text-yellow-600 dark:text-yellow-400" :
+              l.status === "suppressed" ? "text-muted-foreground" :
+              "text-red-600 dark:text-red-400";
+            return (
+              <div key={l.message_id} className="p-3 text-xs space-y-1">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Icon className={`w-4 h-4 shrink-0 ${color}`} />
+                    <span className={`font-semibold uppercase ${color}`}>{l.status}</span>
+                    <span className="truncate text-foreground">{l.recipient_email}</span>
+                  </div>
+                  <span className="text-muted-foreground shrink-0">{new Date(l.created_at).toLocaleString()}</span>
+                </div>
+                <div className="text-muted-foreground pl-6">
+                  <span className="font-mono">{l.template_name}</span>
+                  {l.error_message && (
+                    <div className="mt-1 text-red-600 dark:text-red-400 break-words">⚠️ {l.error_message}</div>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
