@@ -20,24 +20,23 @@ interface Props {
 const Email = ({ name }: Props) => (
   <Html lang="en" dir="ltr">
     <Head />
-    <Preview>Kal raat 8 baje — Organic Growth Class #2 LIVE 🚀</Preview>
+    <Preview>Tomorrow 8 PM — Organic Growth Class #2 goes LIVE 🚀</Preview>
     <Body style={main}>
       <Container style={container}>
         <Section style={heroBox}>
-          <Text style={kicker}>📢 IMPORTANT — Class Reminder</Text>
+          <Text style={kicker}>📢 Class Reminder</Text>
           <Heading style={h1}>Organic Growth — Class #2</Heading>
-          <Text style={subHeading}>Kal raat 8:00 PM par LIVE milte hain 🔥</Text>
+          <Text style={subHeading}>Tomorrow at 8:00 PM IST — Live 🔥</Text>
         </Section>
 
         <Section style={card}>
-          <Text style={greeting}>Hey{name ? ` ${name}` : ''} 👋</Text>
+          <Text style={greeting}>Hey{name ? ` ${name}` : ' there'} 👋</Text>
           <Text style={para}>
-            Bhai/Behen, ye reminder hai — <strong>22 June, raat 8:00 baje</strong> humari{' '}
-            <strong>Organic Growth ki 2nd class</strong> hone wali hai.
+            Quick heads-up — our <strong>Organic Growth Class #2</strong> is happening{' '}
+            <strong>tomorrow, 22 June at 8:00 PM IST</strong>. Block your calendar, this one is going to be packed.
           </Text>
           <Text style={para}>
-            Pichli class miss ki to koi baat nahi, par <strong>ye wali bilkul miss mat karna</strong>.
-            Real strategies, live examples aur direct doubts solve honge.
+            We'll dive into <strong>real strategies, live examples, and a full Q&amp;A</strong> — exactly the things you can apply the next day. If you missed Class #1, no stress — you can still walk in and keep up.
           </Text>
 
           <Section style={detailsBox}>
@@ -49,12 +48,12 @@ const Email = ({ name }: Props) => (
 
           <Section style={{ textAlign: 'center', margin: '32px 0 8px' }}>
             <Button href="https://thedaniel.site/dashboard" style={cta}>
-              Join Live Class →
+              Join the Live Class →
             </Button>
           </Section>
 
           <Text style={smallNote}>
-            Tip: 5 min pehle login kar lena, taaki ek bhi minute miss na ho.
+            Pro tip: log in 5 minutes early so you don't miss the opening.
           </Text>
         </Section>
 
@@ -70,7 +69,7 @@ const Email = ({ name }: Props) => (
 
 export const template = {
   component: Email,
-  subject: '⏰ Kal raat 8 baje — Organic Growth Class #2 LIVE',
+  subject: '⏰ Tomorrow 8 PM IST — Organic Growth Class #2 is LIVE',
   displayName: 'Organic Growth Class #2 Reminder',
   previewData: { name: 'Abhishek' },
 } satisfies TemplateEntry
