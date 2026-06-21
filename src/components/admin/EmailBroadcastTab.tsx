@@ -86,25 +86,12 @@ export default function EmailBroadcastTab() {
   const handleSendAll = async () => {
     if (!confirm("Send Organic Growth Class #2 reminder to ALL registered users?")) return;
     setSendingAll(true);
-    setProgress({ sent: 0, failed: 0, total: 0 });
+    setLastBroadcast(null);
     try {
-      const { data, error } = await supabase.rpc("admin_list_users");
-      if (error) throw error;
-      const users = (data || []) as Array<{ user_id: string; email: string }>;
-      const valid = users.filter((u) => u.email && u.email.includes("@"));
-      setProgress({ sent: 0, failed: 0, total: valid.length });
-      let sent = 0, failed = 0;
-      for (const u of valid) {
-        try {
-          await sendOne(u.email);
-          sent++;
-        } catch {
-          failed++;
-        }
-        setProgress({ sent, failed, total: valid.length });
-        await new Promise((r) => setTimeout(r, 120));
-      }
-      toast.success(`Done — ${sent} queued, ${failed} failed`);
+      const res = await broadcast();
+      setLastBroadcast(res);
+      toast.success(`Broadcast queued — ${res.queued} users, ${res.skipped} skipped`);
+      setTimeout(refreshLogs, 1000);
     } catch (e: any) {
       toast.error(`Failed: ${e.message}`);
     } finally {
