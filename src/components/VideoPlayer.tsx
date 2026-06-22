@@ -233,7 +233,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Resume overlay */}
-        {showResume && !loading && (
+        {showResume && !loading && !driveEmbed && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
             <div className="bg-card rounded-2xl p-6 max-w-sm mx-4 text-center border border-border">
               <RotateCcw size={32} className="mx-auto text-primary mb-3" />
