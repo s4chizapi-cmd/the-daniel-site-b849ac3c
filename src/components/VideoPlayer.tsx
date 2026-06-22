@@ -196,25 +196,35 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       </button>
 
       <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
-        <video
-          ref={videoRef}
-          src={resolvedUrl || undefined}
-          className="w-full aspect-video bg-black"
-          onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
-          onTimeUpdate={(e) => {
-            const now = performance.now();
-            if (now - lastUiUpdateRef.current > 500) {
-              lastUiUpdateRef.current = now;
-              setCurrent(e.currentTarget.currentTime);
-            }
-          }}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}
-          onClick={togglePlay}
-          onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
-          playsInline
-        />
+        {driveEmbed ? (
+          <iframe
+            src={driveEmbed}
+            className="w-full aspect-video bg-black"
+            allow="autoplay; encrypted-media; fullscreen"
+            allowFullScreen
+            title={video.title}
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            src={resolvedUrl || undefined}
+            className="w-full aspect-video bg-black"
+            onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
+            onTimeUpdate={(e) => {
+              const now = performance.now();
+              if (now - lastUiUpdateRef.current > 500) {
+                lastUiUpdateRef.current = now;
+                setCurrent(e.currentTarget.currentTime);
+              }
+            }}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}
+            onClick={togglePlay}
+            onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
+            playsInline
+          />
+        )}
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
