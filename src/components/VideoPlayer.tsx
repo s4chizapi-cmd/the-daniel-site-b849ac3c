@@ -319,6 +319,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {!fs && (
