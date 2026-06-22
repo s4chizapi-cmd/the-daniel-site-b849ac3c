@@ -15,6 +15,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
+  const [driveEmbed, setDriveEmbed] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -53,13 +54,27 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
     if (!open || !video?.video_url) return;
     let cancelled = false;
     setResolvedUrl(null);
-    if (video.video_url.startsWith("storage:videos/")) {
-      const path = video.video_url.replace("storage:videos/", "");
+    setDriveEmbed(null);
+    const url = video.video_url.trim();
+
+    // Detect Google Drive links and convert to embeddable preview URL
+    const driveMatch =
+      url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+      url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+      url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (url.includes("drive.google.com") && driveMatch) {
+      setDriveEmbed(`https://drive.google.com/file/d/${driveMatch[1]}/preview`);
+      setLoading(false);
+      return;
+    }
+
+    if (url.startsWith("storage:videos/")) {
+      const path = url.replace("storage:videos/", "");
       supabase.storage.from("videos").createSignedUrl(path, 60 * 60).then(({ data }) => {
         if (!cancelled) setResolvedUrl(data?.signedUrl || null);
       });
     } else {
-      setResolvedUrl(video.video_url);
+      setResolvedUrl(url);
     }
     return () => { cancelled = true; };
   }, [open, video]);
@@ -181,25 +196,35 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       </button>
 
       <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
-        <video
-          ref={videoRef}
-          src={resolvedUrl || undefined}
-          className="w-full aspect-video bg-black"
-          onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
-          onTimeUpdate={(e) => {
-            const now = performance.now();
-            if (now - lastUiUpdateRef.current > 500) {
-              lastUiUpdateRef.current = now;
-              setCurrent(e.currentTarget.currentTime);
-            }
-          }}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}
-          onClick={togglePlay}
-          onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
-          playsInline
-        />
+        {driveEmbed ? (
+          <iframe
+            src={driveEmbed}
+            className="w-full aspect-video bg-black"
+            allow="autoplay; encrypted-media; fullscreen"
+            allowFullScreen
+            title={video.title}
+          />
+        ) : (
+          <video
+            ref={videoRef}
+            src={resolvedUrl || undefined}
+            className="w-full aspect-video bg-black"
+            onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
+            onTimeUpdate={(e) => {
+              const now = performance.now();
+              if (now - lastUiUpdateRef.current > 500) {
+                lastUiUpdateRef.current = now;
+                setCurrent(e.currentTarget.currentTime);
+              }
+            }}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}
+            onClick={togglePlay}
+            onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
+            playsInline
+          />
+        )}
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -208,7 +233,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Resume overlay */}
-        {showResume && !loading && (
+        {showResume && !loading && !driveEmbed && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
             <div className="bg-card rounded-2xl p-6 max-w-sm mx-4 text-center border border-border">
               <RotateCcw size={32} className="mx-auto text-primary mb-3" />
@@ -226,7 +251,8 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
           </div>
         )}
 
-        {/* Controls */}
+        {/* Controls (hidden for Drive embeds — Drive has its own player) */}
+        {!driveEmbed && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200" style={{ opacity: playing ? undefined : 1 }}>
           {/* Progress */}
           <div className="flex items-center gap-2 mb-2">
@@ -293,6 +319,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
             </div>
           </div>
         </div>
+        )}
       </div>
 
       {!fs && (

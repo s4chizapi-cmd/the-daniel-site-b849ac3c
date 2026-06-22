@@ -416,10 +416,10 @@ const AdminDashboard = () => {
                               <div className="h-full bg-accent transition-all" style={{ width: `${videoProgress}%` }} />
                             </div>
                           )}
-                          <p className="mt-1.5 text-xs text-muted-foreground">Or paste URL below:</p>
+                          <p className="mt-1.5 text-xs text-muted-foreground">Or paste a Google Drive link / video URL (Drive link auto-embeds — no upload needed):</p>
                           <input value={formData[field.key] || ""} onChange={(e) => setFormData((prev) => ({ ...prev, [field.key]: e.target.value }))}
                             className="mt-1 w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-                            placeholder="https://... or upload above" />
+                            placeholder="https://drive.google.com/file/d/FILE_ID/view  (set sharing to 'Anyone with link')" />
                         </div>
                       ) : field.type === "datetime" ? (
                         <input type="datetime-local"
