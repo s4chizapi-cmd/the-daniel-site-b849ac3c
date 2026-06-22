@@ -54,13 +54,27 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
     if (!open || !video?.video_url) return;
     let cancelled = false;
     setResolvedUrl(null);
-    if (video.video_url.startsWith("storage:videos/")) {
-      const path = video.video_url.replace("storage:videos/", "");
+    setDriveEmbed(null);
+    const url = video.video_url.trim();
+
+    // Detect Google Drive links and convert to embeddable preview URL
+    const driveMatch =
+      url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+      url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/) ||
+      url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (url.includes("drive.google.com") && driveMatch) {
+      setDriveEmbed(`https://drive.google.com/file/d/${driveMatch[1]}/preview`);
+      setLoading(false);
+      return;
+    }
+
+    if (url.startsWith("storage:videos/")) {
+      const path = url.replace("storage:videos/", "");
       supabase.storage.from("videos").createSignedUrl(path, 60 * 60).then(({ data }) => {
         if (!cancelled) setResolvedUrl(data?.signedUrl || null);
       });
     } else {
-      setResolvedUrl(video.video_url);
+      setResolvedUrl(url);
     }
     return () => { cancelled = true; };
   }, [open, video]);
