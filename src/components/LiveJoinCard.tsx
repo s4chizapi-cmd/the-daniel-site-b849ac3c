@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useTransition } from "react";
 import { Radio, Clock, FileText, Calendar, CheckCircle2 } from "lucide-react";
-const LiveRoom = lazy(() => import("@/components/LiveRoom"));
+const LiveRoom = lazy(() => import("@/components/JitsiRoom"));
 
 interface Cls {
   id: string;
