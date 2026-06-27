@@ -16,8 +16,8 @@ const tools = [
     demo_link: "https://t.me/whopcampaign/484",
     features: ["Edit Reel Analytics", "Profile View Editor", "Reach & Shares Control", "High-Quality Exports"],
     plans: [
-      { id: "ig_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
-      { id: "ig_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+      { id: "ig_monthly", label: "Monthly", price: "$15 / mo", link: HENRY_TG_URL },
+      { id: "ig_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", link: HENRY_TG_URL },
     ],
   },
   {
@@ -33,8 +33,8 @@ const tools = [
     demo_link: "https://t.me/whopcampaign/486",
     features: ["Retention Graph Editor", "Viral Metric Editor", "Profile Reach Control", "Multi-Platform Sync"],
     plans: [
-      { id: "tt_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
-      { id: "tt_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+      { id: "tt_monthly", label: "Monthly", price: "$15 / mo", link: HENRY_TG_URL },
+      { id: "tt_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", link: HENRY_TG_URL },
     ],
   },
   {
