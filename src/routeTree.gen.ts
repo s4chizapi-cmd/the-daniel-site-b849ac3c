@@ -24,7 +24,6 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicZapupiWebhookRouteImport } from './routes/api/public/zapupi-webhook'
-import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay-webhook'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -104,12 +103,6 @@ const ApiPublicZapupiWebhookRoute = ApiPublicZapupiWebhookRouteImport.update({
   path: '/api/public/zapupi-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicRazorpayWebhookRoute =
-  ApiPublicRazorpayWebhookRouteImport.update({
-    id: '/api/public/razorpay-webhook',
-    path: '/api/public/razorpay-webhook',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const LovableEmailTransactionalSendRoute =
   LovableEmailTransactionalSendRouteImport.update({
     id: '/lovable/email/transactional/send',
@@ -143,7 +136,6 @@ export interface FileRoutesByFullPath {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -164,7 +156,6 @@ export interface FileRoutesByTo {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin': typeof AdminIndexRoute
-  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -186,7 +177,6 @@ export interface FileRoutesById {
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
-  '/api/public/razorpay-webhook': typeof ApiPublicRazorpayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -209,7 +199,6 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/payment/return'
     | '/admin/'
-    | '/api/public/razorpay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -230,7 +219,6 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/payment/return'
     | '/admin'
-    | '/api/public/razorpay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -251,7 +239,6 @@ export interface FileRouteTypes {
     | '/email/unsubscribe'
     | '/payment/return'
     | '/admin/'
-    | '/api/public/razorpay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -273,7 +260,6 @@ export interface RootRouteChildren {
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   AdminIndexRoute: typeof AdminIndexRoute
-  ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
   ApiPublicZapupiWebhookRoute: typeof ApiPublicZapupiWebhookRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -388,13 +374,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicZapupiWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/razorpay-webhook': {
-      id: '/api/public/razorpay-webhook'
-      path: '/api/public/razorpay-webhook'
-      fullPath: '/api/public/razorpay-webhook'
-      preLoaderRoute: typeof ApiPublicRazorpayWebhookRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lovable/email/transactional/send': {
       id: '/lovable/email/transactional/send'
       path: '/lovable/email/transactional/send'
@@ -433,7 +412,6 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   AdminIndexRoute: AdminIndexRoute,
-  ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
   ApiPublicZapupiWebhookRoute: ApiPublicZapupiWebhookRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
