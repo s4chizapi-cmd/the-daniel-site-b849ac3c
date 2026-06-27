@@ -12,7 +12,6 @@ import {
   Smartphone,
   Lock,
 } from "lucide-react";
-import RazorpayButton from "./RazorpayButton";
 import { useNavigate } from "@/lib/router-compat";
 
 
@@ -225,9 +224,17 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
                   </span>
                 </button>
               ) : isLoggedIn ? (
-                <div className="flex-1 sm:flex-none">
-                  <RazorpayButton buttonId="pl_Sz6DUe7Z9sQlCZ" />
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onEnroll(course)}
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
+                >
+                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-black whitespace-nowrap">
+                    Enroll Now
+                    <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
+                  </span>
+                </button>
               ) : (
                 <button
                   type="button"

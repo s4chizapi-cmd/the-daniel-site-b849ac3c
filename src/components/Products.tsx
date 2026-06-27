@@ -1,12 +1,6 @@
-import { useEffect, useState } from "react";
-import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp, Lock } from "lucide-react";
-import RazorpayButton from "./RazorpayButton";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "@/lib/router-compat";
+import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
 
 const HENRY_TG_URL = "https://t.me/HenryMiller08";
-const IE_MONTHLY_BTN = "pl_Sz8RbyN6FYQH5b";
-const IE_LIFETIME_BTN = "pl_Sz8TRyjdjQHfbn";
 
 const tools = [
   {
@@ -22,8 +16,8 @@ const tools = [
     demo_link: "https://t.me/whopcampaign/484",
     features: ["Edit Reel Analytics", "Profile View Editor", "Reach & Shares Control", "High-Quality Exports"],
     plans: [
-      { id: "ig_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
-      { id: "ig_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+      { id: "ig_monthly", label: "Monthly", price: "$15 / mo", link: HENRY_TG_URL },
+      { id: "ig_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", link: HENRY_TG_URL },
     ],
   },
   {
@@ -39,8 +33,8 @@ const tools = [
     demo_link: "https://t.me/whopcampaign/486",
     features: ["Retention Graph Editor", "Viral Metric Editor", "Profile Reach Control", "Multi-Platform Sync"],
     plans: [
-      { id: "tt_monthly", label: "Monthly", price: "$15 / mo", buttonId: IE_MONTHLY_BTN },
-      { id: "tt_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", buttonId: IE_LIFETIME_BTN },
+      { id: "tt_monthly", label: "Monthly", price: "$15 / mo", link: HENRY_TG_URL },
+      { id: "tt_lifetime", label: "Lifetime", price: "$50 once", badge: "BEST VALUE", link: HENRY_TG_URL },
     ],
   },
   {
@@ -115,37 +109,6 @@ const upcomingTools = [
 ];
 
 const Products = () => {
-  const navigate = useNavigate();
-  const [isAuthed, setIsAuthed] = useState<boolean>(false);
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => setIsAuthed(!!data.session));
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setIsAuthed(!!session);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  // Auto-redirect to Henry's Telegram on successful Razorpay payment (Insight Editor flow)
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      try {
-        if (typeof e.origin !== "string" || !e.origin.includes("razorpay.com")) return;
-        const raw = typeof e.data === "string" ? e.data : JSON.stringify(e.data ?? "");
-        const lower = raw.toLowerCase();
-        if (
-          lower.includes("payment.success") ||
-          lower.includes("payment_success") ||
-          lower.includes("razorpay_payment_id") ||
-          (lower.includes("success") && lower.includes("payment"))
-        ) {
-          window.location.href = HENRY_TG_URL;
-        }
-      } catch {}
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, []);
 
   return (
     <section id="products" className="py-16 px-6 sm:px-10 bg-secondary/30 relative">
@@ -221,28 +184,14 @@ const Products = () => {
                           <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
                             {plan.label} · {plan.price}
                           </span>
-                          {plan.buttonId ? (
-                            isAuthed ? (
-                              <RazorpayButton buttonId={plan.buttonId} className="flex justify-center" />
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={() => navigate("/auth")}
-                                className="flex items-center gap-1.5 text-[11px] font-bold tracking-[0.15em] uppercase opacity-95 hover:opacity-100"
-                              >
-                                <Lock size={11} /> Login to Buy
-                              </button>
-                            )
-                          ) : (
-                            <a
-                              href={plan.link}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="flex items-center gap-1 text-[11px] font-semibold opacity-90"
-                            >
-                              Checkout <ExternalLink size={11} />
-                            </a>
-                          )}
+                          <a
+                            href={plan.link}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="flex items-center gap-1 text-[11px] font-semibold opacity-90"
+                          >
+                            Checkout <ExternalLink size={11} />
+                          </a>
                         </div>
                       ))}
                     </div>
