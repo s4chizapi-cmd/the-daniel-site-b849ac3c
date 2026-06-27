@@ -17,7 +17,7 @@ const FAQ = () => (
           { q: "Do I get recordings of live classes?", a: "Yes, all live class recordings are available for enrolled students in your dashboard." },
           { q: "What is OrganicSMM Panel?", a: "OrganicSMM is an AI-powered organic growth panel for social media with natural delivery patterns." },
           { q: "What is Insight Editor?", a: "Insight Editor is a premium analytics and content tool that helps you track social media growth." },
-          { q: "What payment methods are accepted?", a: "We accept UPI, Net Banking, Credit/Debit Cards, and Wallet payments via Razorpay." },
+          { q: "What payment methods are accepted?", a: "We accept all UPI apps (Google Pay, PhonePe, Paytm, BHIM, etc.) through our secure UPI payment gateway." },
           { q: "How to contact support?", a: "You can reach us via Telegram or WhatsApp. Links are available in the footer." },
         ].map((item, i) => (
           <div key={i} className="border border-border bg-card p-6">
