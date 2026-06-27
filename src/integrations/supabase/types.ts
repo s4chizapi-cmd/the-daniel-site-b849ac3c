@@ -38,6 +38,65 @@ export type Database = {
         }
         Relationships: []
       }
+      course_payments: {
+        Row: {
+          amount_inr: number
+          course_id: string
+          created_at: string
+          customer_mobile: string | null
+          gateway_response: Json | null
+          id: string
+          order_id: string
+          payment_url: string | null
+          status: string
+          txn_id: string | null
+          unlocked: boolean
+          updated_at: string
+          user_id: string
+          utr: string | null
+        }
+        Insert: {
+          amount_inr: number
+          course_id: string
+          created_at?: string
+          customer_mobile?: string | null
+          gateway_response?: Json | null
+          id?: string
+          order_id: string
+          payment_url?: string | null
+          status?: string
+          txn_id?: string | null
+          unlocked?: boolean
+          updated_at?: string
+          user_id: string
+          utr?: string | null
+        }
+        Update: {
+          amount_inr?: number
+          course_id?: string
+          created_at?: string
+          customer_mobile?: string | null
+          gateway_response?: Json | null
+          id?: string
+          order_id?: string
+          payment_url?: string | null
+          status?: string
+          txn_id?: string | null
+          unlocked?: boolean
+          updated_at?: string
+          user_id?: string
+          utr?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "course_payments_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           created_at: string
@@ -842,6 +901,15 @@ export type Database = {
         }[]
       }
       sync_my_enrollments: { Args: never; Returns: number }
+      unlock_course_zapupi: {
+        Args: {
+          p_gateway_response: Json
+          p_order_id: string
+          p_txn_id: string
+          p_utr: string
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "moderator" | "user"
