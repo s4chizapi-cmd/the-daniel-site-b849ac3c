@@ -151,7 +151,7 @@ function ScreenShareChecklist() {
 function ParticipantCount() {
   const participants = useParticipants();
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 text-xs font-bold text-foreground backdrop-blur">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1 text-xs font-bold text-foreground">
       <Users size={12} /> {participants.length} watching
     </span>
   );
@@ -166,7 +166,7 @@ function LiveTimer({ startedAt }: { startedAt: string | null }) {
   if (!startedAt) return null;
   const elapsed = now - new Date(startedAt).getTime();
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1 font-mono text-xs font-bold text-foreground backdrop-blur">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-background/95 px-3 py-1 font-mono text-xs font-bold text-foreground">
       <Clock size={12} /> {fmtElapsed(elapsed)}
     </span>
   );

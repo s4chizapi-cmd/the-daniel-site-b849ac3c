@@ -23,7 +23,7 @@ const VideoDownloader = () => {
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative z-30 w-full flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/5 bg-black/60 backdrop-blur-xl"
+        className="relative z-30 w-full flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/5 bg-black/60"
       >
         <Link to="/" className="flex items-center gap-3 group text-zinc-400 hover:text-white transition-all">
           <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" />
