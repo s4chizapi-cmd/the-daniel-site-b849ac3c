@@ -171,7 +171,7 @@ const UserProfile = () => {
         </div>
 
         {/* Hero card */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 sm:p-10 backdrop-blur-xl shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]">
+        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 sm:p-10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
             <div className="relative group">
               <button
@@ -239,7 +239,7 @@ const UserProfile = () => {
         </div>
 
         {/* Settings */}
-        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 backdrop-blur-xl overflow-hidden">
+        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 overflow-hidden">
           <div className="px-7 py-5 border-b border-white/5">
             <h2 className="font-display text-lg font-semibold">Basic Settings</h2>
             <p className="mt-1 text-xs text-muted-foreground">Update your personal information</p>
@@ -290,7 +290,7 @@ const UserProfile = () => {
         </div>
 
         {/* Danger zone */}
-        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 backdrop-blur-xl overflow-hidden">
+        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 overflow-hidden">
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-between px-7 py-5 hover:bg-red-500/5 transition-colors group"

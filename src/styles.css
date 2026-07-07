@@ -213,14 +213,12 @@
   color: transparent;
 }
 @utility glass {
-  background: oklch(0.1 0 0 / 85%);
-  backdrop-filter: blur(20px);
+  background: oklch(0.1 0 0 / 92%);
   border: 1px solid oklch(1 0 0 / 8%);
   box-shadow: 0 4px 16px oklch(0 0 0 / 30%);
 }
 @utility glass-card {
-  background: oklch(0.12 0 0 / 60%);
-  backdrop-filter: blur(12px);
+  background: oklch(0.12 0 0 / 85%);
   border: 1px solid oklch(1 0 0 / 10%);
 }
 @utility mesh-bg {

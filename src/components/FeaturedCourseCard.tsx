@@ -97,7 +97,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
 
           {isUnlocked && (
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur text-white text-[10px] font-bold tracking-[0.25em] uppercase">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-white text-[10px] font-bold tracking-[0.25em] uppercase">
                 <span className="relative flex h-1.5 w-1.5">
                   <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
@@ -161,7 +161,7 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
                 ].map((t) => (
                   <div
                     key={t.l}
-                    className="relative flex flex-col items-center justify-center py-4 sm:py-6 rounded-xl sm:rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.07] backdrop-blur-sm overflow-hidden"
+                    className="relative flex flex-col items-center justify-center py-4 sm:py-6 rounded-xl sm:rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.07] overflow-hidden"
                   >
                     <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a14a]/30 to-transparent" />
                     <span className="font-display text-2xl sm:text-4xl font-light text-white tabular-nums tracking-tight">
