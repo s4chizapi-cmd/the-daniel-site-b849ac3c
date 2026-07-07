@@ -47,7 +47,7 @@ const RecordedVideos = () => {
                 ) : (
                   <div className="h-full w-full bg-secondary/50 group-hover:bg-primary/5 transition-colors duration-1000" />
                 )}
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/80 backdrop-blur-[2px] group-hover:backdrop-blur-0 group-hover:bg-transparent transition-all duration-700">
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-background/70 group-hover:bg-transparent transition-colors duration-500">
                   <div className="h-12 w-12 rounded-full border border-primary/40 flex items-center justify-center bg-primary/10 group-hover:scale-110 transition-transform duration-500">
                     <Lock size={18} className="text-primary group-hover:hidden" />
                     <PlayCircle size={18} className="text-primary hidden group-hover:block" />
