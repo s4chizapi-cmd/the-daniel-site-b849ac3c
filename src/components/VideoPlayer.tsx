@@ -271,7 +271,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Resume overlay */}
-        {showResume && !loading && !driveEmbed && (
+        {showResume && !loading && !driveEmbed && !ytEmbed && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
             <div className="bg-card rounded-2xl p-6 max-w-sm mx-4 text-center border border-border">
               <RotateCcw size={32} className="mx-auto text-primary mb-3" />
@@ -290,7 +290,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Controls (hidden for Drive embeds — Drive has its own player) */}
-        {!driveEmbed && (
+        {!driveEmbed && !ytEmbed && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200" style={{ opacity: playing ? undefined : 1 }}>
           {/* Progress */}
           <div className="flex items-center gap-2 mb-2">
