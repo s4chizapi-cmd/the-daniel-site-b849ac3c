@@ -56,8 +56,25 @@ const UserAuth = () => {
     }
 
     toast.success(isSignup ? "Account created!" : "Welcome back!");
-    navigate("/");
+
+    // If user has any enrolled courses, send them straight to dashboard.
+    try {
+      const { data: sess } = await supabase.auth.getUser();
+      const uid = sess.user?.id;
+      if (uid) {
+        const { count } = await supabase
+          .from("enrollments")
+          .select("course_id", { count: "exact", head: true })
+          .eq("user_id", uid);
+        navigate((count ?? 0) > 0 ? "/dashboard" : "/");
+      } else {
+        navigate("/");
+      }
+    } catch {
+      navigate("/");
+    }
     setLoading(false);
+
   };
 
   return (
