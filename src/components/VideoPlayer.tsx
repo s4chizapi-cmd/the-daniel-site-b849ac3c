@@ -67,15 +67,16 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       const params = new URLSearchParams({
         rel: "0",
         modestbranding: "1",
-        showinfo: "0",
         iv_load_policy: "3",
         controls: "1",
         fs: "1",
         playsinline: "1",
-        disablekb: "0",
-        color: "white",
       });
-      setYtEmbed(`https://www.youtube-nocookie.com/embed/${vid}?${params.toString()}`);
+      if (typeof window !== "undefined") {
+        params.set("origin", window.location.origin);
+      }
+      setYtEmbed(`https://www.youtube.com/embed/${vid}?${params.toString()}`);
+
       setLoading(false);
       return;
     }
@@ -227,7 +228,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowFullScreen
               title={video.title}
-              referrerPolicy="no-referrer"
+              referrerPolicy="strict-origin-when-cross-origin"
             />
             {/* Shield: hides top-right "watch later / share" chrome & bottom-right YouTube logo — click-through disabled here so link never opens */}
             <div className="pointer-events-auto absolute top-0 right-0 h-12 w-40 bg-black" aria-hidden />
