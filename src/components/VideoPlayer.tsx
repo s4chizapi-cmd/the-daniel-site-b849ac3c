@@ -219,7 +219,22 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       </button>
 
       <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
-        {driveEmbed ? (
+        {ytEmbed ? (
+          <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
+            <iframe
+              src={ytEmbed}
+              className="absolute inset-0 w-full h-full"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              title={video.title}
+              referrerPolicy="no-referrer"
+            />
+            {/* Shield: hides top-right "watch later / share" chrome & bottom-right YouTube logo — click-through disabled here so link never opens */}
+            <div className="pointer-events-auto absolute top-0 right-0 h-12 w-40 bg-black" aria-hidden />
+            <div className="pointer-events-auto absolute bottom-0 right-0 h-10 w-28 bg-transparent" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="pointer-events-auto absolute top-0 left-0 h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
+          </div>
+        ) : driveEmbed ? (
           <iframe
             src={driveEmbed}
             className="w-full aspect-video bg-black"
