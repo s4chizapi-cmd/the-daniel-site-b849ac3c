@@ -56,7 +56,29 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
     let cancelled = false;
     setResolvedUrl(null);
     setDriveEmbed(null);
+    setYtEmbed(null);
     const url = video.video_url.trim();
+
+    // Detect YouTube — embed via privacy-enhanced domain, hide branding
+    const ytMatch =
+      url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+      const vid = ytMatch[1];
+      const params = new URLSearchParams({
+        rel: "0",
+        modestbranding: "1",
+        showinfo: "0",
+        iv_load_policy: "3",
+        controls: "1",
+        fs: "1",
+        playsinline: "1",
+        disablekb: "0",
+        color: "white",
+      });
+      setYtEmbed(`https://www.youtube-nocookie.com/embed/${vid}?${params.toString()}`);
+      setLoading(false);
+      return;
+    }
 
     // Detect Google Drive links and convert to embeddable preview URL
     const driveMatch =
