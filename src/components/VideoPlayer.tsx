@@ -228,7 +228,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
               allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
               allowFullScreen
               title={video.title}
-              referrerPolicy="no-referrer"
+              referrerPolicy="strict-origin-when-cross-origin"
             />
             {/* Shield: hides top-right "watch later / share" chrome & bottom-right YouTube logo — click-through disabled here so link never opens */}
             <div className="pointer-events-auto absolute top-0 right-0 h-12 w-40 bg-black" aria-hidden />
