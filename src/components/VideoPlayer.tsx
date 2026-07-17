@@ -16,6 +16,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [driveEmbed, setDriveEmbed] = useState<string | null>(null);
+  const [ytEmbed, setYtEmbed] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
