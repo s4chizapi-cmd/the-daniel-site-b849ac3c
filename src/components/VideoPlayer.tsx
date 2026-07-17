@@ -67,15 +67,16 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       const params = new URLSearchParams({
         rel: "0",
         modestbranding: "1",
-        showinfo: "0",
         iv_load_policy: "3",
         controls: "1",
         fs: "1",
         playsinline: "1",
-        disablekb: "0",
-        color: "white",
       });
-      setYtEmbed(`https://www.youtube-nocookie.com/embed/${vid}?${params.toString()}`);
+      if (typeof window !== "undefined") {
+        params.set("origin", window.location.origin);
+      }
+      setYtEmbed(`https://www.youtube.com/embed/${vid}?${params.toString()}`);
+
       setLoading(false);
       return;
     }
