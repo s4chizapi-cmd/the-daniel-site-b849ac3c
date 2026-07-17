@@ -16,6 +16,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [driveEmbed, setDriveEmbed] = useState<string | null>(null);
+  const [ytEmbed, setYtEmbed] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -55,7 +56,29 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
     let cancelled = false;
     setResolvedUrl(null);
     setDriveEmbed(null);
+    setYtEmbed(null);
     const url = video.video_url.trim();
+
+    // Detect YouTube — embed via privacy-enhanced domain, hide branding
+    const ytMatch =
+      url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+    if (ytMatch) {
+      const vid = ytMatch[1];
+      const params = new URLSearchParams({
+        rel: "0",
+        modestbranding: "1",
+        showinfo: "0",
+        iv_load_policy: "3",
+        controls: "1",
+        fs: "1",
+        playsinline: "1",
+        disablekb: "0",
+        color: "white",
+      });
+      setYtEmbed(`https://www.youtube-nocookie.com/embed/${vid}?${params.toString()}`);
+      setLoading(false);
+      return;
+    }
 
     // Detect Google Drive links and convert to embeddable preview URL
     const driveMatch =
@@ -196,7 +219,22 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
       </button>
 
       <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
-        {driveEmbed ? (
+        {ytEmbed ? (
+          <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
+            <iframe
+              src={ytEmbed}
+              className="absolute inset-0 w-full h-full"
+              allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              title={video.title}
+              referrerPolicy="no-referrer"
+            />
+            {/* Shield: hides top-right "watch later / share" chrome & bottom-right YouTube logo — click-through disabled here so link never opens */}
+            <div className="pointer-events-auto absolute top-0 right-0 h-12 w-40 bg-black" aria-hidden />
+            <div className="pointer-events-auto absolute bottom-0 right-0 h-10 w-28 bg-transparent" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="pointer-events-auto absolute top-0 left-0 h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
+          </div>
+        ) : driveEmbed ? (
           <iframe
             src={driveEmbed}
             className="w-full aspect-video bg-black"
@@ -233,7 +271,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Resume overlay */}
-        {showResume && !loading && !driveEmbed && (
+        {showResume && !loading && !driveEmbed && !ytEmbed && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-10">
             <div className="bg-card rounded-2xl p-6 max-w-sm mx-4 text-center border border-border">
               <RotateCcw size={32} className="mx-auto text-primary mb-3" />
@@ -252,7 +290,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
         )}
 
         {/* Controls (hidden for Drive embeds — Drive has its own player) */}
-        {!driveEmbed && (
+        {!driveEmbed && !ytEmbed && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-3 sm:p-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200" style={{ opacity: playing ? undefined : 1 }}>
           {/* Progress */}
           <div className="flex items-center gap-2 mb-2">
