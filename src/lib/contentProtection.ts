@@ -41,17 +41,14 @@ export function useContentProtection() {
       }
     };
 
-    // 3. Blackout on blur — most screen recorders keep rolling, but this
-    //    blanks the page when the user Alt-Tabs to a recorder / screenshot app.
-    const onBlur = () => {
-      document.documentElement.classList.add("content-blackout");
-    };
+    // 3. Keep the old PrintScreen blackout temporary only. Permanent blur
+    //    blackout breaks embedded video players on phone/PC because clicking an
+    //    iframe can move focus away from the page and leave the site black.
     const onFocus = () => {
       document.documentElement.classList.remove("content-blackout");
     };
     const onVisibility = () => {
-      if (document.visibilityState === "hidden") onBlur();
-      else onFocus();
+      if (document.visibilityState === "visible") onFocus();
     };
     const blackout = () => {
       document.documentElement.classList.add("content-blackout");
@@ -85,8 +82,9 @@ export function useContentProtection() {
     document.addEventListener("keydown", onKey);
     document.addEventListener("dragstart", onDrag);
     document.addEventListener("copy", onCopy);
-    window.addEventListener("blur", onBlur);
     window.addEventListener("focus", onFocus);
+    window.addEventListener("pointerdown", onFocus, true);
+    window.addEventListener("touchstart", onFocus, true);
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
@@ -94,8 +92,9 @@ export function useContentProtection() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("dragstart", onDrag);
       document.removeEventListener("copy", onCopy);
-      window.removeEventListener("blur", onBlur);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pointerdown", onFocus, true);
+      window.removeEventListener("touchstart", onFocus, true);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);
