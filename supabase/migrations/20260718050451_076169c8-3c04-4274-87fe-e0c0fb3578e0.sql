@@ -1,0 +1,1 @@
+UPDATE public.recorded_videos SET category = 'New Website' WHERE category = 'App Earning';
