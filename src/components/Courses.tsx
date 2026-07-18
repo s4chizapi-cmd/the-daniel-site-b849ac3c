@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Clock, Sparkles } from "lucide-react";
+import { useNavigate } from "@/lib/router-compat";
 import FeaturedCourseCard from "./FeaturedCourseCard";
 
 const loadCourseDetailModal = () => import("./CourseDetailModal");
@@ -32,6 +33,7 @@ interface CoursesProps {
 }
 
 const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
+  const navigate = useNavigate();
   const [selected, setSelected] = useState<Course | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [payOpen, setPayOpen] = useState(false);
@@ -144,7 +146,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                       {rest.map((c) => (
                         <button
                           key={c.id}
-                          onClick={() => openDetail(c)}
+                          onClick={() => isUnlocked(c.id) ? navigate("/dashboard") : openDetail(c)}
                           className="group relative text-left bg-card border border-border rounded-2xl overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all duration-300"
                         >
                           <div className="relative aspect-[3/2] w-full overflow-hidden bg-muted">
@@ -198,7 +200,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                               )}
                             </div>
                             <div className="mt-4 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] uppercase text-primary">
-                              {isUnlocked(c.id) ? "Open Course" : "View Details"} <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
+                              {isUnlocked(c.id) ? "Open Dashboard" : "View Details"} <ArrowRight size={12} className="group-hover:translate-x-1 transition-transform" />
                             </div>
                           </div>
                         </button>

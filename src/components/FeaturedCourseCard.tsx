@@ -214,12 +214,13 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto ml-auto">
               {isUnlocked ? (
                 <button
-                  onClick={() => onOpen(course)}
+                  type="button"
+                  onClick={() => navigate("/dashboard")}
                   className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
                 >
                   <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
                   <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-black whitespace-nowrap">
-                    Open Course
+                    Open Dashboard
                     <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
                   </span>
                 </button>
@@ -246,12 +247,14 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
                   </span>
                 </button>
               )}
-              <button
-                onClick={() => onOpen(course)}
-                className="px-5 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] text-white/70 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] hover:bg-white/[0.07] hover:text-white hover:border-white/20 transition-all"
-              >
-                View Syllabus
-              </button>
+              {!isUnlocked && (
+                <button
+                  onClick={() => onOpen(course)}
+                  className="px-5 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] text-white/70 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] hover:bg-white/[0.07] hover:text-white hover:border-white/20 transition-all"
+                >
+                  View Syllabus
+                </button>
+              )}
             </div>
           </div>
         </div>
