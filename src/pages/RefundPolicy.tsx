@@ -18,7 +18,7 @@ const RefundPolicy = () => (
           { title: "Contact", content: "For refund queries, reach out via Telegram or WhatsApp." },
         ].map((item, i) => (
           <div key={i} className="border border-border bg-card p-6">
-            <h3 className="font-display text-lg text-foreground">{item.title}</h3>
+            <h2 className="font-display text-lg text-foreground">{item.title}</h2>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.content}</p>
           </div>
         ))}

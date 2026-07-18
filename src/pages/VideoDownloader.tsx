@@ -45,6 +45,7 @@ const VideoDownloader = () => {
             onClick={refreshIframe}
             className="flex h-10 w-10 items-center justify-center border border-white/5 text-zinc-400 hover:text-white hover:border-white/20 transition-all bg-white/[0.02]"
             title="Reload Tool"
+            aria-label="Reload downloader tool"
           >
             <RefreshCw size={16} />
           </button>
