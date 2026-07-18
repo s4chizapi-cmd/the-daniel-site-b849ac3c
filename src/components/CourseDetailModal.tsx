@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { X, CheckCircle2, Clock, Tag, ArrowRight, FileText, ShieldCheck, Sparkles } from "lucide-react";
 import { useEffect } from "react";
+import { useNavigate } from "@/lib/router-compat";
 
 interface Course {
   id: string;
@@ -24,6 +25,7 @@ interface Props {
 }
 
 const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = false }: Props) => {
+  const navigate = useNavigate();
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = "hidden";
@@ -141,9 +143,13 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = fal
             {/* Sticky footer with price + CTA */}
             <div className="border-t border-border bg-card p-4 sm:p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-baseline gap-3">
-                <span className="font-display text-3xl sm:text-4xl font-bold text-foreground">{course.price}</span>
-                {course.original_price && !isUnlocked && (
-                  <span className="text-lg text-muted-foreground line-through">{course.original_price}</span>
+                {!isUnlocked && (
+                  <>
+                    <span className="font-display text-3xl sm:text-4xl font-bold text-foreground">{course.price}</span>
+                    {course.original_price && (
+                      <span className="text-lg text-muted-foreground line-through">{course.original_price}</span>
+                    )}
+                  </>
                 )}
                 {isUnlocked && (
                   <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
@@ -153,10 +159,10 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = fal
               </div>
               {isUnlocked ? (
                 <button
-                  onClick={onClose}
+                  onClick={() => navigate("/dashboard")}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-emerald-500 text-white text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
                 >
-                  Open Course <ArrowRight size={16} />
+                  Open Dashboard <ArrowRight size={16} />
                 </button>
               ) : (
                 <button
