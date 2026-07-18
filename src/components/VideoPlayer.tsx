@@ -210,7 +210,11 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   if (!open || !video) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-2 sm:p-6 animate-in fade-in duration-200">
+    <div
+      data-protect
+      onContextMenu={(e) => e.preventDefault()}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-2 sm:p-6 animate-in fade-in duration-200"
+    >
       <button
         onClick={handleClose}
         className="absolute top-3 right-3 z-20 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition"
