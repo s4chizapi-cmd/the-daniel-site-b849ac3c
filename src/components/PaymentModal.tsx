@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
-import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShieldCheck, Sparkles, Loader2 } from "lucide-react";
-import { createCoursePaymentOrder } from "@/lib/zapupi.functions";
+import { X, ShieldCheck, Sparkles } from "lucide-react";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -15,11 +13,8 @@ interface PaymentModalProps {
 
 const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   const navigate = useNavigate();
-  const createOrder = useServerFn(createCoursePaymentOrder);
   const [user, setUser] = useState<any>(null);
   const [checking, setChecking] = useState(true);
-  const [mobile, setMobile] = useState("");
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
