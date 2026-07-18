@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /auth
+Disallow: /payment
+Disallow: /unsubscribe
+
+Sitemap: https://thedaniel.site/sitemap.xml

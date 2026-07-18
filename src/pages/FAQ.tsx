@@ -21,7 +21,7 @@ const FAQ = () => (
           { q: "How to contact support?", a: "You can reach us via Telegram or WhatsApp. Links are available in the footer." },
         ].map((item, i) => (
           <div key={i} className="border border-border bg-card p-6">
-            <h3 className="font-display text-lg text-foreground">{item.q}</h3>
+            <h2 className="font-display text-lg text-foreground">{item.q}</h2>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.a}</p>
           </div>
         ))}

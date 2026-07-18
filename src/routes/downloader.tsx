@@ -5,8 +5,12 @@ export const Route = createFileRoute("/downloader")({
   head: () => ({
     meta: [
       { title: "Video Downloader | The Daniel" },
-      { name: "description", content: "Use the The Daniel video downloader tool." },
+      { name: "description", content: "Use The Daniel video downloader tool to quickly save social media videos from Instagram, TikTok, YouTube and more for offline viewing." },
+      { property: "og:title", content: "Video Downloader | The Daniel" },
+      { property: "og:description", content: "Quickly save social media videos for offline viewing with The Daniel's free downloader tool." },
+      { property: "og:url", content: "https://thedaniel.site/downloader" },
     ],
+    links: [{ rel: "canonical", href: "https://thedaniel.site/downloader" }],
   }),
   component: VideoDownloader,
 });

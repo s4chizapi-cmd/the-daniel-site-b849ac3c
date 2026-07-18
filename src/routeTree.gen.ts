@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as FaqRouteImport } from './routes/faq'
@@ -36,6 +37,11 @@ const UnsubscribeRoute = UnsubscribeRouteImport.update({
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RefundPolicyRoute = RefundPolicyRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/faq': typeof FaqRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/faq': typeof FaqRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/faq': typeof FaqRoute
   '/profile': typeof ProfileRoute
   '/refund-policy': typeof RefundPolicyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/profile'
     | '/refund-policy'
+    | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
     | '/admin/dashboard'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/profile'
     | '/refund-policy'
+    | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
     | '/admin/dashboard'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/faq'
     | '/profile'
     | '/refund-policy'
+    | '/sitemap.xml'
     | '/terms'
     | '/unsubscribe'
     | '/admin/dashboard'
@@ -254,6 +266,7 @@ export interface RootRouteChildren {
   FaqRoute: typeof FaqRoute
   ProfileRoute: typeof ProfileRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
@@ -281,6 +294,13 @@ declare module '@tanstack/react-router' {
       path: '/terms'
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refund-policy': {
@@ -406,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqRoute: FaqRoute,
   ProfileRoute: ProfileRoute,
   RefundPolicyRoute: RefundPolicyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   AdminDashboardRoute: AdminDashboardRoute,

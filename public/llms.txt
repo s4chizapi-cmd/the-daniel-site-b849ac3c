@@ -1,0 +1,15 @@
+# The Daniel
+
+> Social media growth courses, tools, live classes, and tutorials by Daniel Brooks.
+
+The Daniel is a premium learning platform for creators focused on organic growth
+across social media platforms. It offers a flagship clipping course, growth
+tools, and live classes.
+
+## Pages
+
+- [Home](/): Overview of courses, tools, and live classes.
+- [FAQ](/faq): Common questions about courses, payments, refunds, and support.
+- [Downloader](/downloader): Free social media video downloader tool.
+- [Refund Policy](/refund-policy): Refund eligibility and process.
+- [Terms](/terms): Terms of service.
