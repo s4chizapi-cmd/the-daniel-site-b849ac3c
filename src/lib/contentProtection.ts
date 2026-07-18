@@ -82,6 +82,8 @@ export function useContentProtection() {
     document.addEventListener("keydown", onKey);
     document.addEventListener("dragstart", onDrag);
     document.addEventListener("copy", onCopy);
+    document.addEventListener("pointerdown", onFocus, true);
+    document.addEventListener("touchstart", onFocus, true);
     window.addEventListener("focus", onFocus);
     window.addEventListener("pointerdown", onFocus, true);
     window.addEventListener("touchstart", onFocus, true);
@@ -92,6 +94,8 @@ export function useContentProtection() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("dragstart", onDrag);
       document.removeEventListener("copy", onCopy);
+      document.removeEventListener("pointerdown", onFocus, true);
+      document.removeEventListener("touchstart", onFocus, true);
       window.removeEventListener("focus", onFocus);
       window.removeEventListener("pointerdown", onFocus, true);
       window.removeEventListener("touchstart", onFocus, true);
