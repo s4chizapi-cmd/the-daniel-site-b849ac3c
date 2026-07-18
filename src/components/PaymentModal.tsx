@@ -59,7 +59,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
 
           <button
             onClick={onClose}
-            disabled={loading}
+            disabled={false}
             className="absolute top-5 right-5 text-muted-foreground/60 hover:text-primary transition-colors disabled:opacity-30"
           >
             <X size={20} />
