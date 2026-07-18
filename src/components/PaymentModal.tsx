@@ -47,7 +47,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md"
       >
-        <div className="absolute inset-0" onClick={loading ? undefined : onClose} />
+        <div className="absolute inset-0" onClick={onClose} />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
