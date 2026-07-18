@@ -213,17 +213,17 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
     <div
       data-protect
       onContextMenu={(e) => e.preventDefault()}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-2 sm:p-6 animate-in fade-in duration-200"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-0 sm:p-6 animate-in fade-in duration-200"
     >
       <button
         onClick={handleClose}
-        className="absolute top-3 right-3 z-20 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition"
+        className="absolute top-3 right-3 z-30 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition"
         aria-label="Close"
       >
         <X size={20} />
       </button>
 
-      <div ref={containerRef} className="relative w-full max-w-6xl bg-black rounded-2xl overflow-hidden shadow-2xl group">
+      <div ref={containerRef} className="relative w-full sm:max-w-6xl bg-black sm:rounded-2xl overflow-hidden shadow-2xl group">
         {ytEmbed ? (
           <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
             <iframe
@@ -235,9 +235,9 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
               referrerPolicy="strict-origin-when-cross-origin"
             />
             {/* Shield: hides top-right "watch later / share" chrome & bottom-right YouTube logo — click-through disabled here so link never opens */}
-            <div className="pointer-events-auto absolute top-0 right-0 h-12 w-40 bg-black" aria-hidden />
-            <div className="pointer-events-auto absolute bottom-0 right-0 h-10 w-28 bg-transparent" aria-hidden onClick={(e) => e.preventDefault()} />
-            <div className="pointer-events-auto absolute top-0 left-0 h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="pointer-events-auto absolute top-0 right-0 h-10 sm:h-12 w-28 sm:w-40 bg-black" aria-hidden />
+            <div className="pointer-events-auto absolute bottom-0 right-0 h-8 sm:h-10 w-20 sm:w-28 bg-transparent" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="pointer-events-auto absolute top-0 left-0 h-8 sm:h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
           </div>
         ) : driveEmbed ? (
           <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
@@ -248,12 +248,11 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
               allowFullScreen
               title={video.title}
               referrerPolicy="no-referrer"
-              sandbox="allow-scripts allow-same-origin allow-presentation"
             />
             {/* Shield: covers Drive's "Open in new window / Pop-out" button in the top-right so users cannot extract the source URL */}
-            <div className="absolute top-0 right-0 h-14 w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="absolute top-0 right-0 h-10 sm:h-14 w-12 sm:w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
             {/* Extra shield for the top-left menu (three-dots) that reveals share/download */}
-            <div className="absolute top-0 left-0 h-14 w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
+            <div className="absolute top-0 left-0 h-10 sm:h-14 w-12 sm:w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
           </div>
         ) : (
           <video
