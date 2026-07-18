@@ -19,7 +19,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   useEffect(() => {
     if (!isOpen) return;
     setChecking(true);
-    setLoading(false);
+    
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
