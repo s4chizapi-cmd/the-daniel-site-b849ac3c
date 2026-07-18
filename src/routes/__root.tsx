@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import hackerLogo from "@/assets/hacker-logo.jpeg.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
+import { useContentProtection } from "@/lib/contentProtection";
 
 function NotFoundComponent() {
   useEffect(() => {
