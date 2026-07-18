@@ -38,22 +38,8 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
     })();
   }, [isOpen]);
 
-  const handlePay = async () => {
-    if (!course) return;
-    const clean = mobile.replace(/\D/g, "");
-    if (clean.length !== 10) {
-      toast.error("Enter a valid 10-digit mobile number");
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await createOrder({ data: { course_id: course.id, customer_mobile: clean } });
-      if (!res?.payment_url) throw new Error("No payment URL returned");
-      window.location.href = res.payment_url;
-    } catch (e: any) {
-      toast.error(e?.message || "Could not start payment");
-      setLoading(false);
-    }
+  const handlePay = () => {
+    window.location.href = "https://t.me/HenryMiller08";
   };
 
   if (!isOpen || !course) return null;
