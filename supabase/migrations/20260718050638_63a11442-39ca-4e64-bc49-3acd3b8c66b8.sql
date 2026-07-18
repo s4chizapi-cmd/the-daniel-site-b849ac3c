@@ -1,0 +1,1 @@
+UPDATE public.recorded_videos SET thumbnail_url = 'https://thedaniel.site/__l5e/assets-v1/7243e3ae-3449-46bb-97fb-6dfc4301743b/organic-growth-blueprint.jpg' WHERE id = 'addfda93-802c-4388-ab59-b25aeb054512';
