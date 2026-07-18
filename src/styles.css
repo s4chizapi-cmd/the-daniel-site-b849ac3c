@@ -262,7 +262,7 @@
   50% { transform: translateY(-8px); }
 }
 
-/* Content protection: hide screen when window loses focus or on PrintScreen. */
+/* Content protection: temporary PrintScreen blackout only. */
 html.content-blackout body { visibility: hidden !important; }
 html.content-blackout::after {
   content: "";
