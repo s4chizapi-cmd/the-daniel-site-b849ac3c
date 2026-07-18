@@ -2,10 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
-import { useServerFn } from "@tanstack/react-start";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ShieldCheck, Sparkles, Loader2 } from "lucide-react";
-import { createCoursePaymentOrder } from "@/lib/zapupi.functions";
+import { X, ShieldCheck, Sparkles } from "lucide-react";
 
 interface PaymentModalProps {
   isOpen: boolean;
@@ -15,16 +13,13 @@ interface PaymentModalProps {
 
 const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   const navigate = useNavigate();
-  const createOrder = useServerFn(createCoursePaymentOrder);
   const [user, setUser] = useState<any>(null);
   const [checking, setChecking] = useState(true);
-  const [mobile, setMobile] = useState("");
-  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (!isOpen) return;
     setChecking(true);
-    setLoading(false);
+    
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -38,22 +33,8 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
     })();
   }, [isOpen]);
 
-  const handlePay = async () => {
-    if (!course) return;
-    const clean = mobile.replace(/\D/g, "");
-    if (clean.length !== 10) {
-      toast.error("Enter a valid 10-digit mobile number");
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await createOrder({ data: { course_id: course.id, customer_mobile: clean } });
-      if (!res?.payment_url) throw new Error("No payment URL returned");
-      window.location.href = res.payment_url;
-    } catch (e: any) {
-      toast.error(e?.message || "Could not start payment");
-      setLoading(false);
-    }
+  const handlePay = () => {
+    window.location.href = "https://t.me/HenryMiller08";
   };
 
   if (!isOpen || !course) return null;
@@ -66,7 +47,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
         exit={{ opacity: 0 }}
         className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md"
       >
-        <div className="absolute inset-0" onClick={loading ? undefined : onClose} />
+        <div className="absolute inset-0" onClick={onClose} />
 
         <motion.div
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -78,7 +59,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
 
           <button
             onClick={onClose}
-            disabled={loading}
+            disabled={false}
             className="absolute top-5 right-5 text-muted-foreground/60 hover:text-primary transition-colors disabled:opacity-30"
           >
             <X size={20} />
@@ -110,35 +91,14 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
             </div>
           ) : user ? (
             <div className="space-y-4">
-              <div>
-                <label className="block text-[10px] font-bold tracking-[0.25em] uppercase text-muted-foreground mb-2">
-                  Mobile Number
-                </label>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="10-digit mobile"
-                  value={mobile}
-                  onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))}
-                  disabled={loading}
-                  className="w-full px-4 py-3 rounded-lg bg-background border border-border text-foreground text-sm tracking-wider focus:outline-none focus:border-primary"
-                />
-                <p className="mt-1.5 text-[10px] text-muted-foreground/70">
-                  Required by UPI gateway. We do not store it for marketing.
-                </p>
-              </div>
-
+              <p className="text-[12px] text-muted-foreground/80 text-center leading-relaxed">
+                Click below to connect on Telegram — payment details & instant course access will be shared there.
+              </p>
               <button
                 onClick={handlePay}
-                disabled={loading || mobile.replace(/\D/g, "").length !== 10}
-                className="w-full flex items-center justify-center gap-2 py-4 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-[0.25em] uppercase shadow-xl disabled:opacity-50"
+                className="w-full flex items-center justify-center gap-2 py-4 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-[0.25em] uppercase shadow-xl"
               >
-                {loading ? (
-                  <><Loader2 size={14} className="animate-spin" /> Redirecting…</>
-                ) : (
-                  <>Pay {course.price} via UPI</>
-                )}
+                Pay Now → Telegram
               </button>
             </div>
           ) : (
