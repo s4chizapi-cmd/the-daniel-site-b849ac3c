@@ -259,3 +259,24 @@
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
 }
+
+/* Content protection: hide screen when window loses focus or on PrintScreen. */
+html.content-blackout body { visibility: hidden !important; }
+html.content-blackout::after {
+  content: "";
+  position: fixed; inset: 0;
+  background: #000;
+  z-index: 2147483647;
+}
+
+/* Disable text/image selection & drag inside protected containers. */
+[data-protect] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+[data-protect] img, [data-protect] video, [data-protect] iframe {
+  -webkit-user-drag: none;
+  pointer-events: auto;
+}

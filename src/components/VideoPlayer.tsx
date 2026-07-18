@@ -210,7 +210,11 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   if (!open || !video) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-2 sm:p-6 animate-in fade-in duration-200">
+    <div
+      data-protect
+      onContextMenu={(e) => e.preventDefault()}
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 backdrop-blur-sm p-2 sm:p-6 animate-in fade-in duration-200"
+    >
       <button
         onClick={handleClose}
         className="absolute top-3 right-3 z-20 rounded-full bg-white/10 p-2 text-white hover:bg-white/20 transition"
@@ -236,18 +240,30 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
             <div className="pointer-events-auto absolute top-0 left-0 h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
           </div>
         ) : driveEmbed ? (
-          <iframe
-            src={driveEmbed}
-            className="w-full aspect-video bg-black"
-            allow="autoplay; encrypted-media; fullscreen"
-            allowFullScreen
-            title={video.title}
-          />
+          <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
+            <iframe
+              src={driveEmbed}
+              className="absolute inset-0 w-full h-full"
+              allow="autoplay; encrypted-media; fullscreen"
+              allowFullScreen
+              title={video.title}
+              referrerPolicy="no-referrer"
+              sandbox="allow-scripts allow-same-origin allow-presentation"
+            />
+            {/* Shield: covers Drive's "Open in new window / Pop-out" button in the top-right so users cannot extract the source URL */}
+            <div className="absolute top-0 right-0 h-14 w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
+            {/* Extra shield for the top-left menu (three-dots) that reveals share/download */}
+            <div className="absolute top-0 left-0 h-14 w-16 bg-black z-10" aria-hidden onClick={(e) => e.preventDefault()} />
+          </div>
         ) : (
           <video
             ref={videoRef}
             src={resolvedUrl || undefined}
             className="w-full aspect-video bg-black"
+            controlsList="nodownload noremoteplayback noplaybackrate"
+            disablePictureInPicture
+            disableRemotePlayback
+            onContextMenu={(e) => e.preventDefault()}
             onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration); setLoading(false); }}
             onTimeUpdate={(e) => {
               const now = performance.now();
