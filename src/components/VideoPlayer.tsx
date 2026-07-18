@@ -240,7 +240,11 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
             <div className="pointer-events-auto absolute top-0 left-0 h-8 sm:h-10 w-full" aria-hidden onClick={(e) => e.preventDefault()} />
           </div>
         ) : driveEmbed ? (
-          <div className="relative w-full aspect-video bg-black" onContextMenu={(e) => e.preventDefault()}>
+          <div
+            className="relative w-full bg-black mx-auto aspect-video max-h-[85vh]"
+            style={{ maxWidth: "min(100%, calc(85vh * 16 / 9))" }}
+            onContextMenu={(e) => e.preventDefault()}
+          >
             <iframe
               src={driveEmbed}
               className="absolute inset-0 w-full h-full"
