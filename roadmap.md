@@ -1,0 +1,8 @@
+# Performance optimization
+
+- [x] Measure homepage loading and inspect high-traffic query patterns.
+- [x] Reduce unnecessary downloads, repeated reads and playback writes without changing access rules.
+- [x] Run targeted request regression checks and verify authenticated homepage/dashboard flows; mobile overflow resolved.
+- [x] Document remaining capacity and live-class limits in PERFORMANCE.md; no untested traffic claim.
+- [ ] Restore unavailable Drive lesson playback — blocked on the owner's accessible replacement file/link or sharing repair.
+- [ ] Certify large concurrent traffic capacity — blocked on an agreed concurrency target, isolated load-test environment and provisioned service quotas.
