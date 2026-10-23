@@ -4,6 +4,8 @@ import Terms from "@/pages/Terms";
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Terms of Service | The Daniel" },
       { name: "description", content: "Review The Daniel terms of service and usage conditions covering our courses, tools, live classes, and community services." },
       { property: "og:title", content: "Terms of Service | The Daniel" },

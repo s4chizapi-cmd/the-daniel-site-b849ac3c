@@ -4,6 +4,8 @@ import RefundPolicy from "@/pages/RefundPolicy";
 export const Route = createFileRoute("/refund-policy")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { title: "Refund Policy | The Daniel" },
       { name: "description", content: "Read The Daniel refund policy for courses and services, including eligibility, process, and non-refundable items." },
       { property: "og:title", content: "Refund Policy | The Daniel" },

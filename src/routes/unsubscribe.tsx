@@ -2,6 +2,15 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 
 export const Route = createFileRoute('/unsubscribe')({
+  head: () => ({ meta: [
+    { title: "Email Preferences | The Daniel" },
+    { name: "description", content: "Manage your The Daniel email subscription preferences." },
+    { property: "og:title", content: "Email Preferences | The Daniel" },
+    { property: "og:description", content: "Manage your The Daniel email subscription preferences." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex" },
+  ] }),
   component: UnsubscribePage,
 })
 
