@@ -509,12 +509,12 @@ const UserDashboard = () => {
 
 const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
-    <div className="flex items-center gap-3">
+    <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
       <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
         {icon}
       </div>
-      <div>
-        <p className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground">{label}</p>
+      <div className="min-w-0 w-full">
+        <p className="text-[10px] font-bold tracking-normal uppercase text-muted-foreground break-words">{label}</p>
         <p className="font-display text-2xl font-extrabold text-foreground">{value}</p>
       </div>
     </div>
