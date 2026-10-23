@@ -57,7 +57,7 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("enrollments")
-        .select("*, courses(*)")
+        .select("id,course_id,enrolled_at,courses(id,title,description,image_url,pdf_url)")
         .eq("user_id", user.id);
       return data || [];
     },
@@ -76,7 +76,7 @@ const UserDashboard = () => {
     setIsAdmin(!!adminRoles?.some((r: any) => r.role === "admin"));
   }, [adminRoles]);
 
-  const enrolledCourseIds = useMemo(() => (enrollments || []).map((e: any) => e.course_id), [enrollments]);
+  const enrolledCourseIds = useMemo(() => (enrollments || []).map((e: any) => e.course_id).sort(), [enrollments]);
 
   // Auto-select first course
   useEffect(() => {
@@ -86,7 +86,7 @@ const UserDashboard = () => {
   }, [enrolledCourseIds, activeCourse]);
 
   const { data: liveClasses } = useQuery({
-    queryKey: ["user_live_classes", enrolledCourseIds],
+    queryKey: ["user_live_classes", user?.id, enrolledCourseIds],
     enabled: enrolledCourseIds.length > 0 && activeTab === "live",
     queryFn: async () => {
       const { data } = await supabase
@@ -100,7 +100,7 @@ const UserDashboard = () => {
   });
 
   const { data: recordedVideos } = useQuery({
-    queryKey: ["user_recorded_videos", enrolledCourseIds],
+    queryKey: ["user_recorded_videos", user?.id, enrolledCourseIds],
     enabled: enrolledCourseIds.length > 0 && activeTab === "recorded",
     queryFn: async () => {
       const { data } = await supabase
@@ -119,25 +119,37 @@ const UserDashboard = () => {
     queryFn: async () => {
       const { data } = await supabase
         .from("payment_requests")
-        .select("*, courses(title, price)")
+        .select("id,status,amount,admin_note,created_at,courses(title,price)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       return data || [];
     },
   });
 
+  const courseLive = useMemo(() => (liveClasses || []).filter((c: any) => c.course_id === activeCourse), [liveClasses, activeCourse]);
+  const courseRecorded = useMemo(() => (recordedVideos || [])
+    .filter((v: any) => v.course_id === activeCourse)
+    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0)), [recordedVideos, activeCourse]);
+  const visibleVideoIds = useMemo(() => courseRecorded.map((v) => v.id).sort(), [courseRecorded]);
+  const recordedByCategory = useMemo(() => courseRecorded.reduce((acc: Record<string, any[]>, v: any) => {
+    const cat = (v.category || "General").trim() || "General";
+    (acc[cat] ||= []).push(v);
+    return acc;
+  }, {}), [courseRecorded]);
+
   const { data: progress } = useQuery({
-    queryKey: ["video_progress", user?.id],
-    enabled: !!user && activeTab === "recorded",
+    queryKey: ["video_progress", user?.id, visibleVideoIds],
+    enabled: !!user && activeTab === "recorded" && visibleVideoIds.length > 0,
     queryFn: async () => {
       const { data } = await supabase
         .from("video_progress")
         .select("video_id, position_seconds, duration_seconds, completed")
-        .eq("user_id", user.id);
+        .eq("user_id", user.id)
+        .in("video_id", visibleVideoIds);
       return data || [];
     },
   });
-  const progressMap = new Map((progress || []).map((p: any) => [p.video_id, p]));
+  const progressMap = useMemo(() => new Map((progress || []).map((p: any) => [p.video_id, p])), [progress]);
 
 
   const handleLogout = async () => {
@@ -171,15 +183,6 @@ const UserDashboard = () => {
 
   const currentEnrollment = enrollments?.find((e: any) => e.course_id === activeCourse);
   const currentCourse = currentEnrollment?.courses;
-  const courseLive = (liveClasses || []).filter((c: any) => c.course_id === activeCourse);
-  const courseRecorded = (recordedVideos || [])
-    .filter((v: any) => v.course_id === activeCourse)
-    .sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-  const recordedByCategory = courseRecorded.reduce((acc: Record<string, any[]>, v: any) => {
-    const cat = (v.category || "General").trim() || "General";
-    (acc[cat] ||= []).push(v);
-    return acc;
-  }, {});
   const categoryNames = Object.keys(recordedByCategory);
 
   return (

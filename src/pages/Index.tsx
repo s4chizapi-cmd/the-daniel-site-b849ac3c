@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import Courses from "@/components/Courses";
 import MyEnrolledCourses from "@/components/MyEnrolledCourses";
+import DeferredSection from "@/components/DeferredSection";
 import { supabase } from "@/integrations/supabase/client";
 
 const loadProducts = () => import("@/components/Products");
@@ -23,14 +24,6 @@ const Index = () => {
   const [authChecked, setAuthChecked] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
   const [showCourses, setShowCourses] = useState(false);
-
-  useEffect(() => {
-    void loadProducts();
-    void loadLiveClasses();
-    void loadRecordedVideos();
-    void loadYouTubeSection();
-    void loadFooter();
-  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -73,10 +66,11 @@ const Index = () => {
     refetchOnWindowFocus: true,
     refetchOnReconnect: true,
     queryFn: async () => {
+      if (!userId) return [];
       const { data, error } = await supabase
         .from("enrollments")
         .select("course_id")
-        .eq("user_id", userId!);
+        .eq("user_id", userId);
       if (error) throw error;
       return (data || []).map((row) => row.course_id);
     },
@@ -85,18 +79,17 @@ const Index = () => {
 
   useEffect(() => {
     if (!userId) return;
-    const refreshEnrollments = () => {
+    const refreshEnrollments = (event: Event) => {
+      if (document.visibilityState !== "visible") return;
+      if (event.type === "pageshow" && !(event as PageTransitionEvent).persisted) return;
+      // React Query handles focus/reconnect, and coalesces events using staleTime.
       queryClient.invalidateQueries({ queryKey: ["home_enrolled_course_ids", userId] });
       queryClient.invalidateQueries({ queryKey: ["home_user_enrollments", userId] });
       queryClient.invalidateQueries({ queryKey: ["user_enrollments", userId] });
     };
-    window.addEventListener("focus", refreshEnrollments);
     window.addEventListener("pageshow", refreshEnrollments);
-    document.addEventListener("visibilitychange", refreshEnrollments);
     return () => {
-      window.removeEventListener("focus", refreshEnrollments);
       window.removeEventListener("pageshow", refreshEnrollments);
-      document.removeEventListener("visibilitychange", refreshEnrollments);
     };
   }, [queryClient, userId]);
 
@@ -107,8 +100,8 @@ const Index = () => {
       <Navbar />
       {authChecked && !isLoggedIn && <Hero />}
       {authChecked && isLoggedIn && <div className="pt-24" />}
-      {authChecked && isLoggedIn && hasPurchased && showCourses && (
-        <MyEnrolledCourses userId={userId!} />
+      {authChecked && userId && hasPurchased && showCourses && (
+        <MyEnrolledCourses userId={userId} />
       )}
       <Courses userId={userId} enrolledCourseIds={enrolledCourseIds} />
 
@@ -117,21 +110,21 @@ const Index = () => {
 
 
 
-      <Suspense fallback={<div id="products" style={{ minHeight: 1180 }} />}>
-        <div id="products"><Products /></div>
-      </Suspense>
-      <Suspense fallback={<div id="live-classes" style={{ minHeight: 780 }} />}>
-        <div id="live-classes"><LiveClasses /></div>
-      </Suspense>
-      <Suspense fallback={<div id="vault" style={{ minHeight: 760 }} />}>
-        <div id="vault"><RecordedVideos /></div>
-      </Suspense>
-      <Suspense fallback={<div id="videos" style={{ minHeight: 720 }} />}>
-        <div id="videos"><YouTubeSection /></div>
-      </Suspense>
-      <Suspense fallback={<div id="contact" style={{ minHeight: 360 }} />}>
-        <div id="contact"><Footer /></div>
-      </Suspense>
+      <DeferredSection id="products" placeholderClassName="min-h-[1180px]">
+        <Suspense fallback={<div className="min-h-[1180px]" />}><Products /></Suspense>
+      </DeferredSection>
+      <DeferredSection id="live-classes" placeholderClassName="min-h-[780px]">
+        <Suspense fallback={<div className="min-h-[780px]" />}><LiveClasses /></Suspense>
+      </DeferredSection>
+      <DeferredSection id="vault" placeholderClassName="min-h-[760px]">
+        <Suspense fallback={<div className="min-h-[760px]" />}><RecordedVideos /></Suspense>
+      </DeferredSection>
+      <DeferredSection id="videos" placeholderClassName="min-h-[720px]">
+        <Suspense fallback={<div className="min-h-[720px]" />}><YouTubeSection /></Suspense>
+      </DeferredSection>
+      <DeferredSection id="contact" placeholderClassName="min-h-[360px]">
+        <Suspense fallback={<div className="min-h-[360px]" />}><Footer /></Suspense>
+      </DeferredSection>
     </div>
   );
 };

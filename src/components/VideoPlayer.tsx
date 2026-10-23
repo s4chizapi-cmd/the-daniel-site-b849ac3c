@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { X, Play, Pause, Maximize, Minimize, Volume2, VolumeX, RotateCcw, Gauge, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
 
 interface Props {
   open: boolean;
@@ -12,6 +13,7 @@ interface Props {
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 
 export default function VideoPlayer({ open, onClose, video, userId }: Props) {
+  const queryClient = useQueryClient();
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
@@ -33,7 +35,7 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
 
   // Load resume position
   useEffect(() => {
-    if (!open || !video || !userId) return;
+    if (!open || !video || !userId || /(?:drive\.google\.com|youtube\.com|youtu\.be)/.test(video.video_url)) return;
     setLoading(true);
     setShowResume(false);
     setResumeAt(null);
@@ -106,20 +108,30 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
   // Save progress
   const saveProgress = useCallback(async (pos: number, dur: number, done = false) => {
     if (!userId || !video) return;
-    await supabase.from("video_progress").upsert(
+    if (!Number.isFinite(pos) || !Number.isFinite(dur) || dur <= 0) return;
+    const { error } = await supabase.from("video_progress").upsert(
       { user_id: userId, video_id: video.id, position_seconds: pos, duration_seconds: dur, completed: done, updated_at: new Date().toISOString() },
       { onConflict: "user_id,video_id" }
     );
-  }, [userId, video]);
+    if (!error) void queryClient.invalidateQueries({ queryKey: ["video_progress", userId], refetchType: "none" });
+  }, [userId, video, queryClient]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || driveEmbed || ytEmbed) return;
     saveTimer.current = setInterval(() => {
       const v = videoRef.current;
       if (v && !v.paused && v.currentTime > 0) saveProgress(v.currentTime, v.duration || 0);
-    }, 5000);
-    return () => { if (saveTimer.current) clearInterval(saveTimer.current); };
-  }, [open, saveProgress]);
+    }, 30_000);
+    const flush = () => {
+      const v = videoRef.current;
+      if (document.visibilityState === "hidden" && v && v.currentTime > 0) void saveProgress(v.currentTime, v.duration || 0);
+    };
+    document.addEventListener("visibilitychange", flush);
+    return () => {
+      if (saveTimer.current) clearInterval(saveTimer.current);
+      document.removeEventListener("visibilitychange", flush);
+    };
+  }, [open, saveProgress, driveEmbed, ytEmbed]);
 
   // Lock body scroll
   useEffect(() => {
@@ -276,7 +288,11 @@ export default function VideoPlayer({ open, onClose, video, userId }: Props) {
               }
             }}
             onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
+            onPause={(e) => {
+              setPlaying(false);
+              const v = e.currentTarget;
+              if (v.currentTime > 0) void saveProgress(v.currentTime, v.duration || 0, v.ended);
+            }}
             onEnded={() => { const v = videoRef.current; if (v) saveProgress(v.duration, v.duration, true); }}
             onClick={togglePlay}
             onVolumeChange={(e) => { setMuted(e.currentTarget.muted); setVolume(e.currentTarget.volume); }}
