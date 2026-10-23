@@ -1,0 +1,3 @@
+CREATE INDEX IF NOT EXISTS idx_live_classes_active_course_created ON public.live_classes (course_id, created_at DESC) WHERE is_active = true;
+CREATE INDEX IF NOT EXISTS idx_recorded_videos_active_course_created ON public.recorded_videos (course_id, created_at DESC) WHERE is_active = true;
+CREATE INDEX IF NOT EXISTS idx_payment_requests_user_created ON public.payment_requests (user_id, created_at DESC);
