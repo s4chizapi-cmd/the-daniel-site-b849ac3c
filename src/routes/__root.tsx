@@ -10,7 +10,6 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import hackerLogo from "@/assets/hacker-logo.jpeg.asset.json";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { useContentProtection } from "@/lib/contentProtection";
@@ -104,9 +103,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" },
-      { rel: "icon", type: "image/jpeg", href: hackerLogo.url },
-      { rel: "shortcut icon", type: "image/jpeg", href: hackerLogo.url },
-      { rel: "apple-touch-icon", href: hackerLogo.url },
+      { rel: "icon", type: "image/jpeg", href: "/logo.jpeg" },
+      { rel: "shortcut icon", type: "image/jpeg", href: "/logo.jpeg" },
+      { rel: "apple-touch-icon", href: "/logo.jpeg" },
       { rel: "preconnect", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co", crossOrigin: "anonymous" },
       { rel: "dns-prefetch", href: "https://cuyzmsfozhwrdjagpdoi.supabase.co" },
     ],

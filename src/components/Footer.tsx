@@ -1,7 +1,6 @@
 import { Youtube, Send, Instagram, Users, Lock, ChevronRight } from "lucide-react";
 import { Link, useNavigate, useLocation } from "@/lib/router-compat";
 import { motion } from "framer-motion";
-import danielAvatar from "@/assets/hacker-logo.jpeg.asset.json";
 
 const quickLinks = [
   { label: "Home", href: "/#home", type: "scroll" },
@@ -58,7 +57,7 @@ const Footer = () => {
         <div className="grid gap-16 lg:grid-cols-6 mb-16">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-8">
-              <img src={danielAvatar.url} alt="The Abhi" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
+              <img src="/logo.jpeg" alt="The Abhi" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
                   The <span className="text-gradient italic font-bold">Abhi</span>
