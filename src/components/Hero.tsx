@@ -39,7 +39,7 @@ const Hero = () => {
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
         <video
           ref={videoRef}
-          src={heroVideo.url}
+          src={`https://thedaniel.site${heroVideo.url}`}
           autoPlay
           muted
           loop
