@@ -47,6 +47,21 @@ const UserAuth = () => {
       if (error) { toast.error(error.message); setLoading(false); return; }
     }
 
+    // Admin accounts must sign in only via /admin.
+    {
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) {
+        const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
+        if (roles?.some((r) => r.role === "admin")) {
+          await supabase.auth.signOut();
+          toast.error("Admin account yahan login nahi hoga. /admin page se login karein.");
+          setLoading(false);
+          navigate("/admin");
+          return;
+        }
+      }
+    }
+
     const check = await verifyDeviceLock();
     if (!check.ok) {
       await supabase.auth.signOut();
