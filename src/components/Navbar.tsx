@@ -4,7 +4,7 @@ import { Link, useNavigate } from "@/lib/router-compat";
 
 const navLinks = [
   { label: "Home", href: "#home" },
-  { label: "Clipping Course", href: "#courses" },
+  { label: "Courses", href: "#courses" },
   { label: "Tools", href: "#products" },
   { label: "Downloader", href: "/downloader" },
   { label: "Support", href: "#contact" },
