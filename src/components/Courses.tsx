@@ -99,7 +99,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
             <div className="h-[1px] w-12 bg-primary/30" />
           </div>
           <h2 className="font-display text-5xl sm:text-7xl lg:text-8xl text-foreground leading-[1.1] tracking-tighter">
-            Clipping <span className="text-gradient italic font-bold">Course</span>
+            Premium <span className="text-gradient italic font-bold">Courses</span>
           </h2>
           <p className="mt-6 max-w-2xl mx-auto text-base text-muted-foreground">
             Tap any course to see the full breakdown, syllabus and what you'll learn.
