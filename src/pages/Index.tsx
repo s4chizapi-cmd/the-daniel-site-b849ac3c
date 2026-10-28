@@ -98,8 +98,7 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
-      {authChecked && !isLoggedIn && <Hero />}
-      {authChecked && isLoggedIn && <div className="pt-24" />}
+      <Hero />
       {authChecked && userId && hasPurchased && showCourses && (
         <MyEnrolledCourses userId={userId} />
       )}
