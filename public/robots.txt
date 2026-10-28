@@ -7,4 +7,4 @@ Disallow: /auth
 Disallow: /payment
 Disallow: /unsubscribe
 
-Sitemap: https://thedaniel.site/sitemap.xml
+Sitemap: https://theabhi.life/sitemap.xml

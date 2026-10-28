@@ -58,16 +58,15 @@ const Footer = () => {
         <div className="grid gap-16 lg:grid-cols-6 mb-16">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-8">
-              <img src={danielAvatar.url} alt="Daniel Brooks" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
+              <img src={danielAvatar.url} alt="The Abhi" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
-                  The <span className="text-gradient italic font-bold">Daniel</span>
+                  The <span className="text-gradient italic font-bold">Abhi</span>
                 </span>
-                <span className="text-[10px] uppercase tracking-[0.3em] text-primary font-bold mt-1">by Daniel Brooks</span>
               </div>
             </div>
             <p className="max-w-xs text-[15px] text-muted-foreground/80 leading-relaxed font-light mb-10">
-              Premium courses, live classes, and growth tools — curated by Daniel Brooks. Learn deep, grow fast.
+              Premium courses, live classes, and growth tools. Learn deep, grow fast.
             </p>
             <div className="flex gap-4">
               {socials.map((s) => (
@@ -114,7 +113,7 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
           <div className="flex items-center gap-8">
-            <span>© {new Date().getFullYear()} The Daniel</span>
+            <span>© {new Date().getFullYear()} The Abhi</span>
             <span className="hidden sm:inline opacity-20">|</span>
             <span className="text-primary/60">USA Based • High Quality</span>
           </div>

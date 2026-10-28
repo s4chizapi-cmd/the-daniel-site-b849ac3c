@@ -57,14 +57,14 @@ const AdminLogin = () => {
         <div className="mb-10">
           <p className="text-[11px] font-medium tracking-[0.3em] uppercase text-primary/70 mb-3">— Administration</p>
           <h1 className="font-display text-3xl text-foreground">{isSignup ? "Admin Signup" : "Admin Login"}</h1>
-          <p className="text-sm text-muted-foreground mt-2">The Daniel Dashboard</p>
+          <p className="text-sm text-muted-foreground mt-2">The Abhi Dashboard</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Email</label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
               className="mt-2 w-full border border-border bg-secondary px-4 py-3 text-sm text-foreground outline-none focus:border-primary transition-colors"
-              placeholder="admin@thedaniel.site" />
+              placeholder="admin@theabhi.life" />
           </div>
           <div>
             <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Password</label>

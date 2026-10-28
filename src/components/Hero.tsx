@@ -56,7 +56,7 @@ const Hero = () => {
 
       <div className="relative z-10 mx-auto flex max-w-5xl flex-col items-center px-6 text-center">
         <p className="mb-6 text-[11px] font-semibold tracking-[0.4em] uppercase text-white/70">
-          The Daniel — Private Circle
+          The Abhi — Private Circle
         </p>
 
         <h1 className="font-display text-5xl leading-[1.05] sm:text-7xl lg:text-8xl text-white font-bold">
