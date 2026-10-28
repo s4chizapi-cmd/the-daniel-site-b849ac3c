@@ -47,7 +47,7 @@ const Email = ({ name }: Props) => (
           </Section>
 
           <Section style={{ textAlign: 'center', margin: '32px 0 8px' }}>
-            <Button href="https://thedaniel.site/dashboard" style={cta}>
+            <Button href="https://theabhi.life/dashboard" style={cta}>
               Join the Live Class →
             </Button>
           </Section>
@@ -60,7 +60,7 @@ const Email = ({ name }: Props) => (
         <Hr style={hr} />
         <Text style={footer}>
           See you tonight 👀<br />
-          — Team Daniel
+          — Team Abhi
         </Text>
       </Container>
     </Body>
