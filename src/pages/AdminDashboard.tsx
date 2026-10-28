@@ -18,7 +18,6 @@ const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "youtube", label: "YouTube", icon: Youtube },
   { key: "products", label: "Products", icon: Package },
   { key: "users", label: "Users", icon: Users },
-  { key: "requests", label: "Requests", icon: CreditCard },
   { key: "email", label: "Email", icon: Mail },
   { key: "settings", label: "Settings", icon: Settings },
 ];
@@ -766,7 +765,7 @@ const AdminDashboard = () => {
           <>
             <h2 className="font-display text-2xl font-extrabold text-foreground mb-6">Site Settings</h2>
             <div className="space-y-4">
-              {(siteSettings || []).map((setting: any) => (
+              {(siteSettings || []).filter((s: any) => !/payment|upi/i.test(s.key)).map((setting: any) => (
                 <SettingRow key={setting.id} setting={setting} onSave={saveSettingMutation.mutate} isPending={saveSettingMutation.isPending} />
               ))}
               {(!siteSettings || siteSettings.length === 0) && (
