@@ -122,9 +122,9 @@ function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function Label({ children }: { children: React.ReactNode }) {
+function Label({ children, center }: { children: React.ReactNode; center?: boolean }) {
   return (
-    <p className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-signal">
+    <p className={`mb-4 flex items-center gap-3 ${center ? "justify-center" : ""} font-mono text-xs uppercase tracking-[0.3em] text-signal`}>
       <span className="h-px w-8 bg-signal" aria-hidden />
       {children}
     </p>
@@ -257,8 +257,8 @@ export default function PersonalSite() {
 
         <dl className="relative mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-px overflow-hidden border-y border-border bg-border px-0 sm:mt-24 md:grid-cols-4">
           {STATS.map((s) => (
-            <div key={s.label} className="bg-background px-5 py-6 sm:px-8">
-              <dt className="order-2 text-xs uppercase tracking-[0.2em] text-muted-foreground">{s.label}</dt>
+            <div key={s.label} className="flex flex-col-reverse gap-1 bg-background px-5 py-6 sm:px-8">
+              <dt className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{s.label}</dt>
               <dd className="font-grotesk text-4xl font-extrabold sm:text-5xl">{s.value}</dd>
             </div>
           ))}
@@ -437,9 +437,7 @@ export default function PersonalSite() {
       {/* Contact */}
       <section id="contact" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
         <div className="mx-auto max-w-6xl px-5 text-center sm:px-8">
-          <Label>
-            <span className="mx-auto">Contact</span>
-          </Label>
+          <Label center>Contact</Label>
           <h2 className="font-grotesk text-[clamp(2.6rem,9vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
             Let's build
             <br />
