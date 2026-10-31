@@ -70,15 +70,15 @@
   --color-signal: var(--signal);
   --color-signal-foreground: var(--signal-foreground);
   --font-grotesk: "Syne", "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-hack: "Chakra Petch", "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --font-hack: "Syne", "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-term: "JetBrains Mono", ui-monospace, monospace;
   --color-alert: var(--alert);
 }
 
 :root {
   --radius: 0.75rem;
-  --signal: oklch(0.87 0.23 148);
-  --signal-foreground: oklch(0.14 0.04 148);
+  --signal: oklch(0.91 0.2 122);
+  --signal-foreground: oklch(0.14 0.03 122);
   --alert: oklch(0.64 0.24 25);
   --background: oklch(0.04 0 0);
   --foreground: oklch(0.98 0 0);
@@ -359,3 +359,14 @@ html.content-blackout::after {
   .boot-screen { display: none; }
   .glitch::before, .glitch::after, .scan-sweep, .blink { animation: none; display: none; }
 }
+
+@utility orb { animation: orbFloat 14s ease-in-out infinite; }
+@keyframes orbFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(40px, -30px) scale(1.12); }
+}
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--foreground);
+}
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
