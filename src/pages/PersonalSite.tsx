@@ -3,9 +3,14 @@ import {
   ArrowUpRight,
   Award,
   Briefcase,
+  ChevronRight,
+  ChevronUp,
   GraduationCap,
   Linkedin,
+  Mail,
+  MapPin,
   Menu,
+  Phone,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -591,12 +596,85 @@ export default function PersonalSite() {
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-border">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
-          <p>© {new Date().getFullYear()} Abhishek Sharma · theabhi.life</p>
-          <a href={LINKEDIN} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-signal">
-            <Linkedin className="h-4 w-4" /> linkedin.com/in/coderrabhi
-          </a>
+      <footer className="relative z-10 border-t border-border bg-card/60">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-3">
+          <div>
+            <h3 className="font-display text-2xl font-bold">
+              The Abhi<span className="text-signal">.</span>
+            </h3>
+            <p className="mt-5 leading-relaxed text-muted-foreground">
+              Thank you for visiting my personal portfolio. Connect with me over socials.
+            </p>
+            <p className="mt-4 leading-relaxed text-muted-foreground">
+              Keep rising <Rocket className="inline h-4 w-4 text-signal" /> — let's build something big together.
+            </p>
+          </div>
+
+          <div>
+            <h3 className="font-display text-2xl font-bold">Quick Links</h3>
+            <ul className="mt-5 space-y-3">
+              {[{ id: "top", label: "Home" }, ...NAV].map((n) => (
+                <li key={n.id}>
+                  <button
+                    onClick={() => (n.id === "top" ? window.scrollTo({ top: 0, behavior: "smooth" }) : scrollTo(n.id))}
+                    className="group inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-signal"
+                  >
+                    <ChevronRight className="h-4 w-4 text-signal transition-transform group-hover:translate-x-1" />
+                    {n.label}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className="font-display text-2xl font-bold">Contact Info</h3>
+            <ul className="mt-5 space-y-4 text-muted-foreground">
+              <li>
+                <a href="tel:+918678809445" className="inline-flex items-center gap-3 hover:text-signal">
+                  <Phone className="h-4 w-4 text-signal" /> +91 8678809445
+                </a>
+              </li>
+              <li>
+                <a href="mailto:develpoerabhi@gmail.com" className="inline-flex items-center gap-3 break-all hover:text-signal">
+                  <Mail className="h-4 w-4 shrink-0 text-signal" /> develpoerabhi@gmail.com
+                </a>
+              </li>
+              <li className="inline-flex items-center gap-3">
+                <MapPin className="h-4 w-4 text-signal" /> Bihar, India-842002
+              </li>
+            </ul>
+            <div className="mt-6 flex gap-3">
+              {[
+                { href: LINKEDIN, label: "LinkedIn", Icon: Linkedin },
+                { href: "mailto:develpoerabhi@gmail.com", label: "Email", Icon: Mail },
+                { href: "tel:+918678809445", label: "Call", Icon: Phone },
+              ].map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  aria-label={label}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-border bg-background transition-all hover:-translate-y-1 hover:border-signal hover:bg-signal hover:text-signal-foreground"
+                >
+                  <Icon className="h-5 w-5" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="border-t border-border">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-6 text-sm text-muted-foreground sm:px-8">
+            <p>© {new Date().getFullYear()} Abhishek Sharma · theabhi.life</p>
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              aria-label="Back to top"
+              className="grid h-11 w-11 place-items-center rounded-full bg-signal text-signal-foreground transition-transform hover:-translate-y-1"
+            >
+              <ChevronUp className="h-5 w-5" />
+            </button>
+          </div>
         </div>
       </footer>
     </div>
