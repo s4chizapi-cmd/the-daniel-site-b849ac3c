@@ -124,7 +124,7 @@ function scrollTo(id: string) {
 
 function Label({ children, center }: { children: React.ReactNode; center?: boolean }) {
   return (
-    <p className={`mb-4 flex items-center gap-3 ${center ? "justify-center" : ""} font-mono text-xs uppercase tracking-[0.3em] text-signal`}>
+    <p className={`mb-4 flex self-start items-center gap-3 ${center ? "justify-center" : ""} font-mono text-xs uppercase tracking-[0.3em] text-signal`}>
       <span className="h-px w-8 bg-signal" aria-hidden />
       {children}
     </p>
@@ -207,7 +207,7 @@ export default function PersonalSite() {
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-signal" aria-hidden /> Founder · Builder · B.Tech CSE
             </p>
-            <h1 className="font-grotesk text-[clamp(3.2rem,11vw,8.5rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
+            <h1 className="font-grotesk text-[clamp(2.9rem,7.5vw,6.5rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
               Abhishek
               <br />
               Sharma<span className="text-signal">.</span>
@@ -312,7 +312,7 @@ export default function PersonalSite() {
                 key={v.name}
                 className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border p-7 transition-colors sm:p-8 ${
                   v.featured
-                    ? "border-signal bg-signal text-signal-foreground md:col-span-2 lg:row-span-2"
+                    ? "border-signal bg-signal text-signal-foreground md:col-span-2"
                     : "border-border bg-secondary/40 hover:border-signal"
                 }`}
               >
@@ -328,8 +328,8 @@ export default function PersonalSite() {
                     />
                   </div>
                   <h3
-                    className={`mt-6 font-grotesk font-extrabold tracking-tight ${
-                      v.featured ? "text-4xl sm:text-6xl" : "text-2xl sm:text-3xl"
+                    className={`mt-6 break-words font-grotesk font-extrabold tracking-tight ${
+                      v.featured ? "text-4xl sm:text-5xl" : "text-2xl"
                     }`}
                   >
                     {v.name}
@@ -438,7 +438,7 @@ export default function PersonalSite() {
       <section id="contact" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
         <div className="mx-auto max-w-6xl px-5 text-center sm:px-8">
           <Label center>Contact</Label>
-          <h2 className="font-grotesk text-[clamp(2.6rem,9vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
+          <h2 className="font-grotesk text-[clamp(2.3rem,7vw,6rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
             Let's build
             <br />
             something <span className="text-signal">big.</span>
