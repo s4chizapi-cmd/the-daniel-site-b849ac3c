@@ -421,8 +421,8 @@ export default function PersonalSite() {
               ["02", "The mission", "Use AI and automation to help creators and brands grow faster, smarter and more organically."],
               ["03", "The edge", "A B.Tech CSE mind with a founder's instinct — I design, build and ship, end to end."],
             ].map(([n, h, t]) => (
-              <div key={n} className="group relative overflow-hidden rounded-3xl border border-border bg-secondary/30 p-8 transition-colors hover:border-signal/60">
-                <span className="absolute -right-2 -top-6 font-grotesk text-[8rem] font-extrabold leading-none text-foreground/5 transition-colors group-hover:text-signal/15">
+              <div key={n} className="group relative overflow-hidden rounded-3xl border border-border border-signal/60 bg-secondary/30 p-8 transition-colors hover:border-signal">
+                <span className="absolute -right-2 -top-6 font-grotesk text-[8rem] font-extrabold leading-none text-signal/15 transition-colors group-hover:text-signal/25">
                   {n}
                 </span>
                 <h3 className="relative font-grotesk text-2xl font-bold">{h}</h3>
@@ -450,13 +450,13 @@ export default function PersonalSite() {
                 className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border p-7 sm:p-8 ${
                   v.featured
                     ? "border-signal bg-signal text-signal-foreground md:col-span-2"
-                    : "border-border bg-secondary/30 hover:border-signal"
+                    : "border-signal/60 bg-secondary/30 hover:border-signal"
                 }`}
               >
                 {!v.featured && (
                   <div
-                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
-                    style={{ background: "radial-gradient(320px circle at var(--mx) var(--my), color-mix(in oklab, var(--signal) 14%, transparent), transparent)" }}
+                    className="pointer-events-none absolute inset-0 opacity-100 transition-opacity"
+                    style={{ background: "radial-gradient(320px circle at var(--mx, 30%) var(--my, 20%), color-mix(in oklab, var(--signal) 14%, transparent), transparent)" }}
                     aria-hidden
                   />
                 )}
@@ -494,7 +494,7 @@ export default function PersonalSite() {
               href={LINKEDIN}
               target="_blank"
               rel="noreferrer"
-              className="group flex min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border p-8 text-center transition-colors hover:border-signal"
+              className="group flex min-h-56 flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-signal/60 p-8 text-center transition-colors hover:border-signal"
             >
               <span className="grid h-14 w-14 place-items-center rounded-full bg-signal text-signal-foreground transition-transform group-hover:scale-110">
                 <ArrowUpRight className="h-6 w-6" />
@@ -519,10 +519,10 @@ export default function PersonalSite() {
           <ol className="relative min-w-0 space-y-4 before:absolute before:bottom-6 before:left-[27px] before:top-6 before:w-px before:bg-border">
             {JOURNEY.map((j, i) => (
               <li key={i} className="group relative flex gap-5">
-                <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-border bg-background text-signal transition-colors group-hover:border-signal group-hover:bg-signal group-hover:text-signal-foreground">
+                <span className="relative z-10 grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-signal bg-signal text-signal-foreground transition-transform group-hover:scale-105">
                   {j.kind === "edu" ? <GraduationCap className="h-5 w-5" /> : <Briefcase className="h-5 w-5" />}
                 </span>
-                <div className="min-w-0 flex-1 rounded-2xl border border-border bg-secondary/20 p-5 transition-colors group-hover:border-signal/50">
+                <div className="min-w-0 flex-1 rounded-2xl border border-signal/50 bg-secondary/20 p-5 transition-colors group-hover:border-signal">
                   <p className="font-term text-xs text-signal">{j.year}</p>
                   <h3 className="mt-1 font-grotesk text-xl font-bold sm:text-2xl">{j.title}</h3>
                   <p className="mt-1 text-muted-foreground">{j.org}</p>
@@ -542,7 +542,7 @@ export default function PersonalSite() {
           </h2>
           <div className="mt-14 grid gap-4 lg:grid-cols-4">
             {CREDENTIALS.map((c) => (
-              <div key={c.title} className="rounded-3xl border border-border bg-secondary/20 p-7 transition-colors hover:border-signal/60">
+              <div key={c.title} className="rounded-3xl border border-signal/60 bg-secondary/20 p-7 transition-colors hover:border-signal">
                 <span className="grid h-12 w-12 place-items-center rounded-2xl bg-signal/10 text-signal">
                   <c.icon className="h-6 w-6" />
                 </span>
@@ -563,7 +563,7 @@ export default function PersonalSite() {
             {SKILLS.map((s) => (
               <span
                 key={s}
-                className="rounded-full border border-border px-5 py-2.5 font-grotesk text-sm font-semibold transition-colors hover:border-signal hover:bg-signal hover:text-signal-foreground sm:text-base"
+                className="rounded-full border border-signal/60 text-signal px-5 py-2.5 font-grotesk text-sm font-semibold transition-colors hover:border-signal hover:bg-signal hover:text-signal-foreground sm:text-base"
               >
                 {s}
               </span>
@@ -656,7 +656,7 @@ export default function PersonalSite() {
                   aria-label={label}
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-border transition-all hover:-translate-y-1 hover:border-signal hover:bg-signal hover:text-signal-foreground"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-signal text-signal transition-all hover:-translate-y-1 hover:bg-signal hover:text-signal-foreground"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
