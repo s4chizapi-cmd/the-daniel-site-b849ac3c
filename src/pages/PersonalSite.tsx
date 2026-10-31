@@ -596,10 +596,10 @@ export default function PersonalSite() {
         </div>
       </section>
 
-      <footer className="relative z-10 border-t border-border bg-card/60">
+      <footer className="relative z-10 overflow-hidden border-t border-border">
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-3">
           <div>
-            <h3 className="font-display text-2xl font-bold">
+            <h3 className="font-grotesk text-2xl font-extrabold tracking-tight">
               The Abhi<span className="text-signal">.</span>
             </h3>
             <p className="mt-5 leading-relaxed text-muted-foreground">
@@ -611,7 +611,7 @@ export default function PersonalSite() {
           </div>
 
           <div>
-            <h3 className="font-display text-2xl font-bold">Quick Links</h3>
+            <h3 className="font-grotesk text-2xl font-extrabold tracking-tight">Quick Links</h3>
             <ul className="mt-5 space-y-3">
               {[{ id: "top", label: "Home" }, ...NAV].map((n) => (
                 <li key={n.id}>
@@ -628,7 +628,7 @@ export default function PersonalSite() {
           </div>
 
           <div>
-            <h3 className="font-display text-2xl font-bold">Contact Info</h3>
+            <h3 className="font-grotesk text-2xl font-extrabold tracking-tight">Contact Info</h3>
             <ul className="mt-5 space-y-4 text-muted-foreground">
               <li>
                 <a href="tel:+918678809445" className="inline-flex items-center gap-3 hover:text-signal">
@@ -656,7 +656,7 @@ export default function PersonalSite() {
                   aria-label={label}
                   target={href.startsWith("http") ? "_blank" : undefined}
                   rel="noreferrer"
-                  className="grid h-11 w-11 place-items-center rounded-full border border-border bg-background transition-all hover:-translate-y-1 hover:border-signal hover:bg-signal hover:text-signal-foreground"
+                  className="grid h-11 w-11 place-items-center rounded-full border border-border transition-all hover:-translate-y-1 hover:border-signal hover:bg-signal hover:text-signal-foreground"
                 >
                   <Icon className="h-5 w-5" />
                 </a>
