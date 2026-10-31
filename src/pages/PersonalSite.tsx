@@ -207,7 +207,7 @@ export default function PersonalSite() {
             <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
               <span className="h-2 w-2 rounded-full bg-signal" aria-hidden /> Founder · Builder · B.Tech CSE
             </p>
-            <h1 className="font-grotesk text-[clamp(2.9rem,7.5vw,6.5rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
+            <h1 className="font-grotesk text-[clamp(2.9rem,6.4vw,6rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
               Abhishek
               <br />
               Sharma<span className="text-signal">.</span>
