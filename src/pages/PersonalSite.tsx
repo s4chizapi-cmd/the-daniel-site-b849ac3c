@@ -325,8 +325,7 @@ export default function PersonalSite() {
             <h1 className="font-grotesk text-[clamp(3rem,7vw,6.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
               Abhishek
               <br />
-              <span className="text-outline">Sharma</span>
-              <span className="text-signal">.</span>
+              <span className="text-signal">Sharma.</span>
             </h1>
             <p className="mt-7 h-9 font-grotesk text-2xl font-bold sm:text-3xl">
               <span className="text-muted-foreground">I'm a </span>
@@ -435,7 +434,7 @@ export default function PersonalSite() {
           <Label>Ventures</Label>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="font-grotesk text-4xl font-bold tracking-tight sm:text-6xl">
-              Things I'm <span className="text-outline">building</span>.
+              Things I'm <span className="text-signal">building</span>.
             </h2>
             <p className="max-w-xs text-muted-foreground">Five brands, one vision — growth that feels natural and scales globally.</p>
           </div>
@@ -534,7 +533,7 @@ export default function PersonalSite() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <Label>Credentials & skills</Label>
           <h2 className="font-grotesk text-4xl font-bold tracking-tight sm:text-6xl">
-            Always <span className="text-outline">learning</span>.
+            Always <span className="text-signal">learning</span>.
           </h2>
           <div className="mt-14 grid gap-4 lg:grid-cols-4">
             {CREDENTIALS.map((c) => (
