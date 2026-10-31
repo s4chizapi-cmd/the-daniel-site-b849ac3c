@@ -1,467 +1,609 @@
-import { useState } from "react";
-import {
-  ArrowUpRight,
-  Award,
-  Briefcase,
-  GraduationCap,
-  Linkedin,
-  Menu,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Linkedin, Lock, Menu, Terminal, X, Zap } from "lucide-react";
+
+const MatrixRain = lazy(() => import("@/components/personal/MatrixRain"));
 
 const LINKEDIN = "https://www.linkedin.com/in/coderrabhi/";
 
 const NAV = [
-  { id: "about", label: "About" },
-  { id: "ventures", label: "Ventures" },
-  { id: "journey", label: "Journey" },
-  { id: "credentials", label: "Credentials" },
-  { id: "contact", label: "Contact" },
+  { id: "about", label: "whoami" },
+  { id: "ventures", label: "ventures" },
+  { id: "journey", label: "git log" },
+  { id: "arsenal", label: "arsenal" },
+  { id: "contact", label: "connect" },
+];
+
+const ROLES = ["Founder", "Agency Owner", "AI Growth Hacker", "Automation Architect", "Cybersecurity Enthusiast"];
+
+const BOOT = [
+  "> booting abhi.sys v26.10 ...",
+  "> loading modules: buildwell · organicsmm · coreskils · zyrozo · autoclipper",
+  "> bypassing ordinary ...  [ OK ]",
+  "> identity verified: ABHISHEK SHARMA",
+  "> ACCESS GRANTED_",
 ];
 
 const STATS = [
-  { value: "5", label: "Ventures building" },
-  { value: "2.9+", label: "Years on Whop" },
-  { value: "500+", label: "LinkedIn network" },
-  { value: "5", label: "Certifications" },
+  { value: 5, suffix: "", label: "Ventures live" },
+  { value: 3, suffix: "+", label: "Years shipping" },
+  { value: 500, suffix: "+", label: "Network" },
+  { value: 5, suffix: "", label: "Certifications" },
 ];
 
-const MARQUEE = [
-  "Buildwell Studio",
-  "OrganicSMM",
-  "CoreSkils",
-  "Zyrozo",
-  "AutoClipper",
-  "AI Automation",
-  "Growth Hacking",
-  "Cybersecurity",
-];
+const MARQUEE = ["Buildwell Studio", "OrganicSMM", "CoreSkils", "Zyrozo", "AutoClipper", "AI Automation", "Growth Hacking", "Cybersecurity"];
 
 const VENTURES = [
   {
+    code: "OP-01",
     name: "Buildwell Studio",
     role: "Founder & Agency Owner",
     since: "Oct 2026 — Present",
-    place: "Gujarat, India · Remote",
-    text: "A growth and build agency helping brands launch, automate and scale — from product and websites to social growth systems.",
-    tags: ["Agency Services", "Business Ownership"],
+    place: "Gujarat, IN",
+    text: "My agency. We help brands launch, automate and scale — products, websites and social growth systems built end to end.",
+    tags: ["Agency", "Business Ownership", "Growth Systems"],
     featured: true,
   },
   {
+    code: "OP-02",
     name: "OrganicSMM",
-    role: "Founder · Official AI Growth Platform",
+    role: "Founder · AI Growth Platform",
     since: "Mar 2026 — Present",
-    place: "New York, USA · Remote",
-    text: "Next-generation platform for scaling brand authority, using proprietary AI to drive natural engagement and sustainable organic growth for global clients.",
-    tags: ["Growth Hacking", "Social Strategy"],
+    place: "New York, US",
+    text: "Proprietary AI that drives natural engagement and sustainable organic growth for global clients.",
+    tags: ["Growth Hacking", "AI"],
   },
   {
+    code: "OP-03",
     name: "CoreSkils",
     role: "Founder & Product Lead",
     since: "Sep 2026 — Present",
-    place: "Vadodara, India · Remote",
-    text: "A creator-first learning platform where educators and independent experts publish digital products, courses and live classes.",
+    place: "Vadodara, IN",
+    text: "A creator-first platform for experts to publish digital products, courses and live classes.",
     tags: ["EdTech", "Product"],
   },
   {
+    code: "OP-04",
     name: "Zyrozo",
     role: "Founder",
     since: "Present",
     place: "Remote",
-    text: "A product venture under the Abhi umbrella, focused on AI-driven tools for creators and brands.",
+    text: "AI-driven tools for creators and brands — built under the Abhi umbrella.",
     tags: ["AI Products"],
   },
   {
+    code: "OP-05",
     name: "AutoClipper",
     role: "Builder",
     since: "Present",
     place: "Remote",
-    text: "Automation for short-form content — turning long videos into ready-to-post clips at scale.",
+    text: "Short-form automation that turns long videos into ready-to-post clips at scale.",
     tags: ["Automation", "Content"],
   },
 ];
 
-const JOURNEY = [
-  { year: "2026", title: "Founder & Agency Owner", org: "Buildwell Studio", kind: "work" },
-  { year: "2026", title: "Founder & Product Lead", org: "CoreSkils", kind: "work" },
-  { year: "2026", title: "Founder — AI Growth Platform", org: "OrganicSMM", kind: "work" },
-  { year: "2025", title: "B.Tech, Computer Science", org: "Parul University · 2025 — 2029", kind: "edu" },
-  { year: "2023", title: "Self-employed creator", org: "Whop · Dec 2023 — Present", kind: "work" },
-  { year: "2023", title: "I.Sc, Science — Grade A", org: "L.S. College, Muzaffarpur · 2023 — 2025", kind: "edu" },
-] as const;
-
-const CREDENTIALS = [
-  {
-    title: "Agentic AI Workshop",
-    org: "Parul University — Projections Technical Festival",
-    date: "Mar 2026",
-  },
-  {
-    title: "Artificial Intelligence & Python Programming",
-    org: "SkillLevel · Credential ID Sllcr207",
-    date: "Feb 2026",
-  },
+const GITLOG = [
+  { hash: "b7e1d04", date: "Oct 2026", msg: "feat: launch Buildwell Studio — founder & agency owner", tag: "HEAD" },
+  { hash: "c0r35k1", date: "Sep 2026", msg: "feat: ship CoreSkils — founder & product lead" },
+  { hash: "0r9sm4a", date: "Mar 2026", msg: "feat: build OrganicSMM — official AI growth platform" },
+  { hash: "a9e7c1f", date: "Mar 2026", msg: "cert: Agentic AI Workshop — Parul University, Projections" },
+  { hash: "py7h0n2", date: "Feb 2026", msg: "cert: AI & Python Programming — SkillLevel" },
+  { hash: "j4m35p0", date: "Jan 2026", msg: "project: James Portal — AI revenue scaling hub" },
+  { hash: "pu2025b", date: "May 2025", msg: "edu: B.Tech CSE @ Parul University (2025 — 2029)" },
+  { hash: "wh0p23d", date: "Dec 2023", msg: "init: start selling digital products on Whop" },
+  { hash: "lsc2023", date: "Feb 2023", msg: "edu: I.Sc Science @ L.S. College, Muzaffarpur — Grade A" },
 ];
 
-const SKILLS = [
-  "AI Automation",
-  "Growth Hacking",
-  "Social Media Strategy",
-  "Vibe Coding",
-  "Artificial Intelligence",
-  "Managed Agency",
-  "Business Ownership",
-  "Product Building",
-  "Cybersecurity",
-  "Python",
+const ARSENAL = [
+  { group: "growth", items: ["Growth Hacking", "Social Media Strategy", "Organic Reach"] },
+  { group: "build", items: ["Vibe Coding", "AI Automation", "Python", "Product Building"] },
+  { group: "business", items: ["Managed Agency", "Business Ownership", "Digital Products"] },
+  { group: "security", items: ["Cybersecurity", "Safe-by-design Systems"] },
 ];
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-function Label({ children, center }: { children: React.ReactNode; center?: boolean }) {
+function Tag({ children }: { children: ReactNode }) {
   return (
-    <p className={`mb-4 flex self-start items-center gap-3 ${center ? "justify-center" : ""} font-mono text-xs uppercase tracking-[0.3em] text-signal`}>
-      <span className="h-px w-8 bg-signal" aria-hidden />
-      {children}
+    <p className="mb-5 font-term text-xs uppercase tracking-[0.25em] text-signal">
+      <span className="text-muted-foreground">~/abhi $</span> {children}
     </p>
+  );
+}
+
+function useTyping(words: string[]) {
+  const [text, setText] = useState(words[0]);
+  useEffect(() => {
+    let w = 0;
+    let i = words[0].length;
+    let del = true;
+    const id = setInterval(() => {
+      const word = words[w];
+      if (del) {
+        i--;
+        if (i <= 0) {
+          del = false;
+          w = (w + 1) % words.length;
+        }
+      } else {
+        i++;
+        if (i >= words[w].length + 12) del = true; // pause at full word
+      }
+      setText(words[w].slice(0, Math.max(0, Math.min(i, words[w].length))));
+    }, 70);
+    return () => clearInterval(id);
+  }, [words]);
+  return text;
+}
+
+function Counter({ value, suffix }: { value: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(value);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const start = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - start) / 1400);
+        setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      setN(0);
+      raf = requestAnimationFrame(tick);
+    });
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [value]);
+  return (
+    <span ref={ref}>
+      {n}
+      {suffix}
+    </span>
+  );
+}
+
+function Clock() {
+  const [t, setT] = useState("--:--:--");
+  useEffect(() => {
+    const f = () =>
+      setT(
+        new Date().toLocaleTimeString("en-GB", { timeZone: "Asia/Kolkata", hour12: false }),
+      );
+    f();
+    const id = setInterval(f, 1000);
+    return () => clearInterval(id);
+  }, []);
+  return <span>{t} IST</span>;
+}
+
+function TiltCard({ className, children }: { className: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  return (
+    <article
+      ref={ref}
+      onMouseMove={(e) => {
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        el.style.transform = `perspective(900px) rotateX(${-y * 5}deg) rotateY(${x * 6}deg)`;
+        el.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
+        el.style.setProperty("--my", `${(y + 0.5) * 100}%`);
+      }}
+      onMouseLeave={() => {
+        if (ref.current) ref.current.style.transform = "";
+      }}
+      className={`transition-transform duration-200 ease-out ${className}`}
+    >
+      {children}
+    </article>
   );
 }
 
 export default function PersonalSite() {
   const [open, setOpen] = useState(false);
+  const role = useTyping(ROLES);
+  const spot = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (spot.current) spot.current.style.transform = `translate(${e.clientX - 300}px, ${e.clientY - 300}px)`;
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background text-foreground">
+    <div className="relative min-h-screen overflow-x-hidden bg-background font-sans text-foreground">
+      {/* Boot screen — pure CSS, fades out on its own */}
+      <div className="boot-screen fixed inset-0 z-[100] flex items-center bg-background px-6 font-term text-sm text-signal sm:px-16 sm:text-base" aria-hidden>
+        <div className="space-y-2">
+          {BOOT.map((l, i) => (
+            <p key={l} className="boot-line" style={{ animationDelay: `${i * 0.38}s` }}>
+              {l}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      {/* Cursor spotlight */}
+      <div
+        ref={spot}
+        className="signal-glow pointer-events-none fixed left-0 top-0 z-0 hidden h-[600px] w-[600px] opacity-25 md:block"
+        aria-hidden
+      />
+      <div className="scanlines pointer-events-none fixed inset-0 z-[60] opacity-40" aria-hidden />
+
       {/* Nav */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/90">
-        <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8" aria-label="Main">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-background/85">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 sm:px-8" aria-label="Main">
           <button onClick={() => scrollTo("top")} className="flex min-w-0 items-center gap-3">
-            <img src="/logo.jpeg" alt="" className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-border" />
-            <span className="truncate font-grotesk text-lg font-bold tracking-tight">
-              The Abhi<span className="text-signal">.</span>
+            <img src="/logo.jpeg" alt="" className="h-9 w-9 shrink-0 rounded-md object-cover ring-1 ring-signal/50" />
+            <span className="truncate font-hack text-lg font-bold uppercase tracking-wider">
+              The<span className="text-signal">_</span>Abhi
             </span>
           </button>
-          <div className="hidden items-center gap-8 md:flex">
-            {NAV.map((n) => (
+          <div className="hidden items-center gap-7 lg:flex">
+            {NAV.map((n, i) => (
               <button
                 key={n.id}
                 onClick={() => scrollTo(n.id)}
-                className="text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="font-term text-xs text-muted-foreground transition-colors hover:text-signal"
               >
-                {n.label}
+                <span className="text-signal">0{i + 1}.</span> {n.label}
               </button>
             ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="hidden items-center gap-2 font-term text-xs text-muted-foreground xl:flex">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-signal" /> <Clock />
+            </span>
             <a
               href={LINKEDIN}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-signal px-5 py-2 text-sm font-semibold text-signal-foreground transition-transform hover:-translate-y-0.5"
+              className="hidden items-center gap-2 rounded-md border border-signal bg-signal/10 px-4 py-2 font-term text-xs font-bold uppercase text-signal transition-colors hover:bg-signal hover:text-signal-foreground sm:inline-flex"
             >
-              Let's talk <ArrowUpRight className="h-4 w-4" />
+              ./connect <ArrowUpRight className="h-4 w-4" />
             </a>
+            <button
+              className="grid h-10 w-10 place-items-center rounded-md border border-border lg:hidden"
+              onClick={() => setOpen((o) => !o)}
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
-          <button
-            className="grid h-10 w-10 place-items-center rounded-full border border-border md:hidden"
-            onClick={() => setOpen((o) => !o)}
-            aria-label={open ? "Close menu" : "Open menu"}
-            aria-expanded={open}
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
         </nav>
         {open && (
-          <div className="border-t border-border bg-background px-5 py-4 md:hidden">
-            {NAV.map((n) => (
+          <div className="border-t border-border bg-background px-5 py-4 lg:hidden">
+            {NAV.map((n, i) => (
               <button
                 key={n.id}
                 onClick={() => {
                   setOpen(false);
                   scrollTo(n.id);
                 }}
-                className="block w-full py-3 text-left font-grotesk text-2xl font-bold"
+                className="block w-full py-3 text-left font-hack text-2xl font-bold uppercase"
               >
-                {n.label}
+                <span className="font-term text-sm text-signal">0{i + 1}.</span> {n.label}
               </button>
             ))}
             <a
               href={LINKEDIN}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 flex items-center justify-center gap-2 rounded-full bg-signal py-3 font-semibold text-signal-foreground"
+              className="mt-3 flex items-center justify-center gap-2 rounded-md bg-signal py-3 font-term font-bold uppercase text-signal-foreground"
             >
-              Let's talk <ArrowUpRight className="h-4 w-4" />
+              ./connect <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>
         )}
       </header>
 
       {/* Hero */}
-      <section id="top" className="relative grid-lines pt-28 pb-16 sm:pt-36 sm:pb-24">
-        <div className="signal-glow pointer-events-none absolute -top-32 right-[-10%] h-[520px] w-[520px] opacity-60" aria-hidden />
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
-          <div className="fade-up min-w-0">
-            <p className="mb-6 inline-flex items-center gap-2 rounded-full border border-border px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-signal" aria-hidden /> Founder · Builder · B.Tech CSE
+      <section id="top" className="relative z-10 min-h-[100svh] overflow-hidden pt-28 pb-16 sm:pt-32">
+        <div className="absolute inset-0 opacity-[0.18]">
+          <Suspense fallback={null}>
+            <MatrixRain />
+          </Suspense>
+        </div>
+        <div className="grid-lines absolute inset-0 opacity-60" aria-hidden />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" aria-hidden />
+
+        <div className="relative mx-auto grid max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-center">
+          <div className="fade-up min-w-0 [animation-delay:2.4s]">
+            <p className="mb-6 inline-flex items-center gap-2 rounded-md border border-signal/40 bg-signal/5 px-3 py-1.5 font-term text-xs uppercase tracking-[0.2em] text-signal">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-signal" /> status: building empires
             </p>
-            <h1 className="font-grotesk text-[clamp(2.9rem,6.4vw,6rem)] font-extrabold leading-[0.88] tracking-[-0.04em]">
-              Abhishek
-              <br />
-              Sharma<span className="text-signal">.</span>
+            <p className="font-term text-sm text-muted-foreground sm:text-base">
+              <span className="text-signal">root@abhi</span>:~$ whoami
+            </p>
+            <h1
+              data-text="ABHISHEK SHARMA"
+              className="glitch mt-3 font-hack text-[clamp(3rem,8vw,7.5rem)] font-bold uppercase leading-[0.88] tracking-tight"
+            >
+              ABHISHEK SHARMA
             </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted-foreground sm:text-xl">
-              I build <span className="text-foreground">AI-driven social growth</span> and{" "}
-              <span className="text-foreground">automation</span> for global brands — running Buildwell Studio and
-              shipping OrganicSMM, CoreSkils, Zyrozo &amp; AutoClipper.
+            <p className="mt-6 h-9 font-term text-xl text-foreground sm:text-2xl">
+              <span className="text-signal">&gt;</span> {role}
+              <span className="blink ml-0.5 inline-block h-6 w-3 translate-y-1 bg-signal" />
+            </p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+              Founder of <span className="text-foreground">Buildwell Studio</span>. I engineer AI-driven social growth
+              and automation for global brands — and ship products like OrganicSMM, CoreSkils, Zyrozo &amp; AutoClipper.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <button
                 onClick={() => scrollTo("ventures")}
-                className="inline-flex items-center gap-2 rounded-full bg-foreground px-7 py-3.5 font-semibold text-background transition-transform hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 rounded-md bg-signal px-7 py-3.5 font-term text-sm font-bold uppercase text-signal-foreground shadow-[0_0_40px_-8px_var(--signal)] transition-transform hover:-translate-y-0.5"
               >
-                See my ventures <ArrowUpRight className="h-4 w-4" />
+                <Zap className="h-4 w-4" /> View operations
               </button>
               <a
                 href={LINKEDIN}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border border-border px-7 py-3.5 font-semibold transition-colors hover:border-signal hover:text-signal"
+                className="inline-flex items-center gap-2 rounded-md border border-border px-7 py-3.5 font-term text-sm font-bold uppercase transition-colors hover:border-signal hover:text-signal"
               >
                 <Linkedin className="h-4 w-4" /> LinkedIn
               </a>
             </div>
           </div>
 
-          <div className="fade-up relative mx-auto w-full max-w-sm [animation-delay:150ms]">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-border bg-secondary">
-              <img
-                src="/logo.jpeg"
-                alt="Abhishek Sharma — The Abhi"
-                className="h-full w-full object-cover grayscale"
-                width={480}
-                height={600}
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/70 to-transparent p-6">
-                <p className="font-grotesk text-2xl font-bold">The Abhi</p>
-                <p className="text-sm text-muted-foreground">Gujarat, India · Working globally</p>
+          {/* Identity card */}
+          <div className="fade-up relative mx-auto w-full max-w-md [animation-delay:2.6s]">
+            <div className="hud overflow-hidden rounded-lg border border-signal/40 bg-background">
+              <div className="flex items-center justify-between border-b border-signal/30 px-4 py-2 font-term text-[11px] uppercase text-muted-foreground">
+                <span className="flex gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-alert" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/50" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-signal" />
+                </span>
+                <span>identity.exe</span>
+                <Lock className="h-3.5 w-3.5 text-signal" />
               </div>
-            </div>
-            <div className="absolute -left-4 top-6 rotate-[-6deg] rounded-full bg-signal px-4 py-2 text-xs font-bold uppercase tracking-wider text-signal-foreground shadow-lg">
-              #OpenToWork
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <img src="/logo.jpeg" alt="Abhishek Sharma — The Abhi" className="h-full w-full object-cover grayscale contrast-125" width={480} height={360} />
+                <div className="absolute inset-0 bg-signal/10 mix-blend-color" aria-hidden />
+                <div className="scan-sweep absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-signal/25 to-transparent" aria-hidden />
+                <span className="absolute left-3 top-3 rounded bg-alert px-2 py-0.5 font-term text-[10px] font-bold uppercase text-foreground">
+                  ● rec
+                </span>
+                <span className="absolute bottom-3 right-3 rounded bg-signal px-2 py-0.5 font-term text-[10px] font-bold uppercase text-signal-foreground">
+                  #opentowork
+                </span>
+              </div>
+              <pre className="overflow-x-auto p-4 font-term text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+{`{
+  `}<span className="text-signal">"alias"</span>{`: "The Abhi",
+  `}<span className="text-signal">"role"</span>{`: "Founder & Agency Owner",
+  `}<span className="text-signal">"base"</span>{`: "Gujarat, India",
+  `}<span className="text-signal">"study"</span>{`: "B.Tech CSE · Parul Univ.",
+  `}<span className="text-signal">"mode"</span>{`: "always_shipping"
+}`}
+              </pre>
             </div>
           </div>
         </div>
 
-        <dl className="relative mx-auto mt-16 grid max-w-6xl grid-cols-2 gap-px overflow-hidden border-y border-border bg-border px-0 sm:mt-24 md:grid-cols-4">
+        <dl className="relative mx-auto mt-16 grid max-w-7xl grid-cols-2 gap-px overflow-hidden border border-border bg-border md:grid-cols-4">
           {STATS.map((s) => (
             <div key={s.label} className="flex flex-col-reverse gap-1 bg-background px-5 py-6 sm:px-8">
-              <dt className="text-xs uppercase tracking-[0.2em] text-muted-foreground">{s.label}</dt>
-              <dd className="font-grotesk text-4xl font-extrabold sm:text-5xl">{s.value}</dd>
+              <dt className="font-term text-[11px] uppercase tracking-[0.2em] text-muted-foreground">{s.label}</dt>
+              <dd className="font-hack text-4xl font-bold text-signal sm:text-5xl">
+                <Counter value={s.value} suffix={s.suffix} />
+              </dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* Marquee */}
-      <div className="overflow-hidden border-y border-border bg-signal py-4 text-signal-foreground" aria-hidden>
-        <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-grotesk text-2xl font-bold uppercase sm:text-3xl">
+      <div className="relative z-10 -rotate-1 overflow-hidden border-y-2 border-signal bg-signal py-3 text-signal-foreground" aria-hidden>
+        <div className="marquee-track flex w-max gap-10 whitespace-nowrap font-hack text-2xl font-bold uppercase sm:text-3xl">
           {[...MARQUEE, ...MARQUEE].map((m, i) => (
             <span key={i} className="flex items-center gap-10">
-              {m} <Sparkles className="h-5 w-5" />
+              {m} <span className="font-term">//</span>
             </span>
           ))}
         </div>
       </div>
 
       {/* About */}
-      <section id="about" className="scroll-mt-20 py-20 sm:py-32">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <Label>About me</Label>
-          <div className="min-w-0">
-            <h2 className="font-grotesk text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-              A student who builds companies — not just projects.
-            </h2>
-            <div className="mt-8 grid gap-6 text-lg leading-relaxed text-muted-foreground md:grid-cols-2">
-              <p>
-                I'm Abhishek, a B.Tech Computer Science student at Parul University and a founder at heart. I started
-                selling digital products on Whop in 2023, and since then I've turned that hustle into a family of
-                ventures.
-              </p>
-              <p>
-                My focus is simple: use AI and automation to help creators and brands grow faster and more organically.
-                Alongside that, I'm deeply into cybersecurity and building things that are safe by design.
-              </p>
-            </div>
+      <section id="about" className="relative z-10 scroll-mt-20 py-20 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <Tag>cat about.md</Tag>
+          <h2 className="max-w-4xl font-hack text-4xl font-bold uppercase leading-[1.02] sm:text-6xl">
+            A student who builds <span className="text-signal">companies</span> — not just projects.
+          </h2>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {[
+              ["01 / origin", "Started in 2023 selling digital products on Whop. Turned that hustle into a family of ventures."],
+              ["02 / mission", "Use AI and automation to help creators and brands grow faster — and more organically."],
+              ["03 / edge", "B.Tech CSE student and cybersecurity enthusiast. I build things that are fast and safe by design."],
+            ].map(([h, t]) => (
+              <div key={h} className="rounded-lg border border-border bg-secondary/30 p-6 transition-colors hover:border-signal/60">
+                <p className="font-term text-xs uppercase tracking-[0.2em] text-signal">{h}</p>
+                <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{t}</p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Ventures */}
-      <section id="ventures" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <Label>Ventures</Label>
-          <h2 className="max-w-3xl font-grotesk text-3xl font-bold tracking-tight sm:text-5xl">
-            Things I'm building right now.
-          </h2>
+      <section id="ventures" className="relative z-10 scroll-mt-20 border-t border-border py-20 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <Tag>ls ./ventures --classified</Tag>
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 className="font-hack text-4xl font-bold uppercase sm:text-6xl">Active operations</h2>
+            <p className="font-term text-xs uppercase text-muted-foreground">[ 05 files · clearance: founder ]</p>
+          </div>
           <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {VENTURES.map((v, i) => (
-              <article
+            {VENTURES.map((v) => (
+              <TiltCard
                 key={v.name}
-                className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border p-7 transition-colors sm:p-8 ${
+                className={`group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-lg border p-7 sm:p-8 ${
                   v.featured
                     ? "border-signal bg-signal text-signal-foreground md:col-span-2"
-                    : "border-border bg-secondary/40 hover:border-signal"
+                    : "border-border bg-secondary/30 hover:border-signal"
                 }`}
               >
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <span className={`font-mono text-xs ${v.featured ? "" : "text-muted-foreground"}`}>
-                      0{i + 1}
+                {!v.featured && (
+                  <div
+                    className="pointer-events-none absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100"
+                    style={{ background: "radial-gradient(300px circle at var(--mx) var(--my), color-mix(in oklab, var(--signal) 14%, transparent), transparent)" }}
+                    aria-hidden
+                  />
+                )}
+                <div className="relative">
+                  <div className="flex items-center justify-between gap-4 font-term text-xs uppercase">
+                    <span className={v.featured ? "" : "text-signal"}>[{v.code}]</span>
+                    <span className={`${v.featured ? "" : "text-muted-foreground"} transition-colors group-hover:text-current`}>
+                      <span className="group-hover:hidden">● running</span>
+                      <span className="hidden group-hover:inline">access granted</span>
                     </span>
-                    <ArrowUpRight
-                      className={`h-5 w-5 shrink-0 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 ${
-                        v.featured ? "" : "text-signal"
-                      }`}
-                    />
                   </div>
-                  <h3
-                    className={`mt-6 break-words font-grotesk font-extrabold tracking-tight ${
-                      v.featured ? "text-4xl sm:text-5xl" : "text-2xl"
-                    }`}
-                  >
+                  <h3 className={`mt-6 break-words font-hack font-bold uppercase leading-none ${v.featured ? "text-5xl sm:text-7xl" : "text-3xl"}`}>
                     {v.name}
                   </h3>
-                  <p className={`mt-2 text-sm font-semibold ${v.featured ? "" : "text-foreground"}`}>{v.role}</p>
-                  <p
-                    className={`mt-5 leading-relaxed ${
-                      v.featured ? "max-w-lg text-lg opacity-80" : "text-muted-foreground"
-                    }`}
-                  >
-                    {v.text}
-                  </p>
+                  <p className="mt-3 font-term text-xs font-bold uppercase tracking-wider">{v.role}</p>
+                  <p className={`mt-5 leading-relaxed ${v.featured ? "max-w-xl text-lg" : "text-muted-foreground"}`}>{v.text}</p>
                 </div>
-                <div className="mt-8">
+                <div className="relative mt-8">
                   <div className="flex flex-wrap gap-2">
                     {v.tags.map((t) => (
                       <span
                         key={t}
-                        className={`rounded-full border px-3 py-1 text-xs ${
-                          v.featured ? "border-signal-foreground/30" : "border-border text-muted-foreground"
+                        className={`rounded border px-2.5 py-1 font-term text-[11px] uppercase ${
+                          v.featured ? "border-signal-foreground/40" : "border-border text-muted-foreground"
                         }`}
                       >
-                        {t}
+                        #{t}
                       </span>
                     ))}
                   </div>
-                  <p className={`mt-5 text-xs uppercase tracking-[0.15em] ${v.featured ? "opacity-70" : "text-muted-foreground"}`}>
+                  <p className={`mt-5 font-term text-[11px] uppercase tracking-[0.15em] ${v.featured ? "" : "text-muted-foreground"}`}>
                     {v.since} · {v.place}
                   </p>
                 </div>
-              </article>
+              </TiltCard>
             ))}
+            <a
+              href={LINKEDIN}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex min-h-56 flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border p-8 text-center transition-colors hover:border-signal hover:text-signal"
+            >
+              <Terminal className="h-8 w-8" />
+              <p className="font-hack text-2xl font-bold uppercase">OP-06 · Your brand?</p>
+              <p className="font-term text-xs uppercase text-muted-foreground group-hover:text-signal">Let's build it together →</p>
+            </a>
           </div>
         </div>
       </section>
 
-      {/* Journey */}
-      <section id="journey" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-          <div>
-            <Label>Journey</Label>
-            <h2 className="font-grotesk text-3xl font-bold tracking-tight sm:text-5xl">From Muzaffarpur to global clients.</h2>
+      {/* Journey — git log */}
+      <section id="journey" className="relative z-10 scroll-mt-20 border-t border-border py-20 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <Tag>git log --oneline --life</Tag>
+          <h2 className="font-hack text-4xl font-bold uppercase sm:text-6xl">
+            Muzaffarpur → <span className="text-signal">the world</span>
+          </h2>
+          <div className="mt-12 overflow-hidden rounded-lg border border-border bg-secondary/20">
+            <div className="flex items-center gap-2 border-b border-border px-4 py-3 font-term text-xs text-muted-foreground">
+              <Terminal className="h-4 w-4 text-signal" /> abhi@journey: ~/life (main)
+            </div>
+            <ol className="divide-y divide-border font-term text-sm">
+              {GITLOG.map((g) => (
+                <li key={g.hash} className="grid gap-1 px-4 py-4 transition-colors hover:bg-signal/5 sm:grid-cols-[110px_100px_minmax(0,1fr)] sm:gap-4 sm:px-6">
+                  <span className="text-alert">{g.hash}</span>
+                  <span className="text-muted-foreground">{g.date}</span>
+                  <span className="min-w-0 text-foreground">
+                    {g.tag && (
+                      <span className="mr-2 rounded bg-signal px-1.5 py-0.5 text-[10px] font-bold text-signal-foreground">{g.tag}</span>
+                    )}
+                    {g.msg}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
-          <ol className="min-w-0 border-l border-border">
-            {JOURNEY.map((j, i) => (
-              <li key={i} className="relative pb-10 pl-8 last:pb-0">
-                <span className="absolute -left-[9px] top-1 grid h-[17px] w-[17px] place-items-center rounded-full border border-signal bg-background">
-                  <span className="h-1.5 w-1.5 rounded-full bg-signal" />
-                </span>
-                <div className="flex flex-wrap items-center gap-3 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                  <span className="font-mono text-signal">{j.year}</span>
-                  {j.kind === "edu" ? (
-                    <span className="inline-flex items-center gap-1"><GraduationCap className="h-3.5 w-3.5" /> Education</span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1"><Briefcase className="h-3.5 w-3.5" /> Work</span>
-                  )}
-                </div>
-                <h3 className="mt-2 font-grotesk text-xl font-bold sm:text-2xl">{j.title}</h3>
-                <p className="mt-1 text-muted-foreground">{j.org}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
-      {/* Credentials */}
-      <section id="credentials" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          <Label>Credentials &amp; projects</Label>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {CREDENTIALS.map((c) => (
-              <div key={c.title} className="rounded-3xl border border-border p-7">
-                <Award className="h-6 w-6 text-signal" />
-                <h3 className="mt-6 font-grotesk text-xl font-bold">{c.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{c.org}</p>
-                <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">Issued {c.date}</p>
+      {/* Arsenal */}
+      <section id="arsenal" className="relative z-10 scroll-mt-20 border-t border-border py-20 sm:py-32">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <Tag>./arsenal --list</Tag>
+          <h2 className="font-hack text-4xl font-bold uppercase sm:text-6xl">The arsenal</h2>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ARSENAL.map((a) => (
+              <div key={a.group} className="hud rounded-lg border border-border bg-secondary/20 p-6">
+                <p className="font-term text-xs uppercase tracking-[0.2em] text-signal">/{a.group}</p>
+                <ul className="mt-5 space-y-3">
+                  {a.items.map((i) => (
+                    <li key={i} className="flex items-center gap-3 font-hack text-lg font-semibold">
+                      <span className="font-term text-signal">▸</span> {i}
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
-            <div className="rounded-3xl border border-signal p-7">
-              <ShieldCheck className="h-6 w-6 text-signal" />
-              <p className="mt-6 font-mono text-xs uppercase tracking-[0.2em] text-signal">Project · Jan 2026 — Present</p>
-              <h3 className="mt-2 font-grotesk text-xl font-bold">James Portal: AI Revenue Scaling Hub</h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Architected and developed a complete ecosystem for social media income and revenue scaling.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-16">
-            <p className="mb-5 text-xs uppercase tracking-[0.2em] text-muted-foreground">Skills</p>
-            <div className="flex flex-wrap gap-3">
-              {SKILLS.map((s) => (
-                <span
-                  key={s}
-                  className="rounded-full border border-border px-5 py-2.5 font-grotesk text-sm font-semibold transition-colors hover:border-signal hover:text-signal sm:text-base"
-                >
-                  {s}
-                </span>
-              ))}
-            </div>
           </div>
         </div>
       </section>
 
       {/* Contact */}
-      <section id="contact" className="scroll-mt-20 border-t border-border py-20 sm:py-32">
-        <div className="mx-auto max-w-6xl px-5 text-center sm:px-8">
-          <Label center>Contact</Label>
-          <h2 className="font-grotesk text-[clamp(2.3rem,7vw,6rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
-            Let's build
-            <br />
-            something <span className="text-signal">big.</span>
+      <section id="contact" className="relative z-10 scroll-mt-20 overflow-hidden border-t border-border py-24 sm:py-36">
+        <div className="absolute inset-0 opacity-[0.12]">
+          <Suspense fallback={null}>
+            <MatrixRain />
+          </Suspense>
+        </div>
+        <div className="relative mx-auto max-w-5xl px-5 text-center sm:px-8">
+          <p className="font-term text-sm text-muted-foreground">
+            <span className="text-signal">root@abhi</span>:~$ ping abhishek --collab
+          </p>
+          <h2
+            data-text="LET'S BUILD SOMETHING DANGEROUS."
+            className="glitch mt-6 font-hack text-[clamp(2.4rem,7vw,6rem)] font-bold uppercase leading-[0.92]"
+          >
+            LET'S BUILD SOMETHING DANGEROUS.
           </h2>
           <p className="mx-auto mt-8 max-w-xl text-lg text-muted-foreground">
-            Collaborations, partnerships or just a hello — my inbox on LinkedIn is always open.
+            Brands, partnerships, agency work or just a hello — my LinkedIn inbox is always open.
           </p>
           <a
             href={LINKEDIN}
             target="_blank"
             rel="noreferrer"
-            className="mt-10 inline-flex items-center gap-3 rounded-full bg-signal px-9 py-4 text-lg font-bold text-signal-foreground transition-transform hover:-translate-y-1"
+            className="mt-10 inline-flex items-center gap-3 rounded-md bg-signal px-9 py-4 font-term text-base font-bold uppercase text-signal-foreground shadow-[0_0_60px_-10px_var(--signal)] transition-transform hover:-translate-y-1"
           >
-            <Linkedin className="h-5 w-5" /> Message me on LinkedIn
+            <Linkedin className="h-5 w-5" /> ./message --linkedin
           </a>
         </div>
       </section>
 
-      <footer className="border-t border-border">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row sm:px-8">
+      <footer className="relative z-10 border-t border-border">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 font-term text-xs uppercase text-muted-foreground sm:flex-row sm:px-8">
           <p>© {new Date().getFullYear()} Abhishek Sharma · theabhi.life</p>
+          <p className="flex items-center gap-2">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-signal" /> all systems operational
+          </p>
           <a href={LINKEDIN} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-signal">
-            <Linkedin className="h-4 w-4" /> linkedin.com/in/coderrabhi
+            <Linkedin className="h-4 w-4" /> /in/coderrabhi
           </a>
         </div>
       </footer>
