@@ -15,6 +15,13 @@
       "when": 1793985470117,
       "tag": "0001_learning_page_notes_assignments_qna",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793986177740,
+      "tag": "0002_course_modules_and_reading_lessons",
+      "breakpoints": true
     }
   ]
 }
