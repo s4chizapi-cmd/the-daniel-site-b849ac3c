@@ -22,6 +22,7 @@ import { Route as UnsubscribeRouteImport } from './routes/unsubscribe'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
+import { Route as LearnCourseIdRouteImport } from './routes/learn.$courseId'
 import { Route as PaymentReturnRouteImport } from './routes/payment.return'
 import { Route as ApiPublicZapupiWebhookRouteImport } from './routes/api/public/zapupi-webhook'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -94,6 +95,11 @@ const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
   path: '/email/unsubscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LearnCourseIdRoute = LearnCourseIdRouteImport.update({
+  id: '/learn/$courseId',
+  path: '/learn/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentReturnRoute = PaymentReturnRouteImport.update({
   id: '/payment/return',
   path: '/payment/return',
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/unsubscribe': typeof UnsubscribeRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
@@ -207,6 +216,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/dashboard'
     | '/email/unsubscribe'
+    | '/learn/$courseId'
     | '/payment/return'
     | '/admin/'
     | '/api/public/zapupi-webhook'
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/dashboard'
     | '/email/unsubscribe'
+    | '/learn/$courseId'
     | '/payment/return'
     | '/admin'
     | '/api/public/zapupi-webhook'
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/unsubscribe'
     | '/admin/dashboard'
     | '/email/unsubscribe'
+    | '/learn/$courseId'
     | '/payment/return'
     | '/admin/'
     | '/api/public/zapupi-webhook'
@@ -271,6 +283,7 @@ export interface RootRouteChildren {
   UnsubscribeRoute: typeof UnsubscribeRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  LearnCourseIdRoute: typeof LearnCourseIdRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   AdminIndexRoute: typeof AdminIndexRoute
   ApiPublicZapupiWebhookRoute: typeof ApiPublicZapupiWebhookRoute
@@ -373,6 +386,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmailUnsubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/learn/$courseId': {
+      id: '/learn/$courseId'
+      path: '/learn/$courseId'
+      fullPath: '/learn/$courseId'
+      preLoaderRoute: typeof LearnCourseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payment/return': {
       id: '/payment/return'
       path: '/payment/return'
@@ -431,6 +451,7 @@ const rootRouteChildren: RootRouteChildren = {
   UnsubscribeRoute: UnsubscribeRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  LearnCourseIdRoute: LearnCourseIdRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   AdminIndexRoute: AdminIndexRoute,
   ApiPublicZapupiWebhookRoute: ApiPublicZapupiWebhookRoute,
