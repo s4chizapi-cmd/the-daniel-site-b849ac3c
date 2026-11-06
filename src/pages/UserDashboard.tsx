@@ -1,13 +1,14 @@
 import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
+import { BookOpen, LayoutDashboard, ClipboardList, MessageCircleQuestion, Layers, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 const VideoPlayer = lazy(() => import("@/components/VideoPlayer"));
 const LiveJoinCard = lazy(() => import("@/components/LiveJoinCard"));
 
-type Tab = "live" | "recorded" | "syllabus";
+type Tab = "overview" | "content" | "assignment" | "qna";
+type SubTab = "live" | "recorded" | "syllabus";
 
 const UserDashboard = () => {
   const navigate = useNavigate();
@@ -15,7 +16,8 @@ const UserDashboard = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [activeCourse, setActiveCourse] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<Tab>("live");
+  const [activeTab, setActiveTab] = useState<Tab>("overview");
+  const [subTab, setSubTab] = useState<SubTab>("live");
   const [playerVideo, setPlayerVideo] = useState<any>(null);
   const [isSwitching, startTransition] = useTransition();
 
@@ -87,7 +89,7 @@ const UserDashboard = () => {
 
   const { data: liveClasses } = useQuery({
     queryKey: ["user_live_classes", user?.id, enrolledCourseIds],
-    enabled: enrolledCourseIds.length > 0 && activeTab === "live",
+    enabled: enrolledCourseIds.length > 0,
     queryFn: async () => {
       const { data } = await supabase
         .from("live_classes")
@@ -101,7 +103,7 @@ const UserDashboard = () => {
 
   const { data: recordedVideos } = useQuery({
     queryKey: ["user_recorded_videos", user?.id, enrolledCourseIds],
-    enabled: enrolledCourseIds.length > 0 && activeTab === "recorded",
+    enabled: enrolledCourseIds.length > 0 && (activeTab === "overview" || activeTab === "content"),
     queryFn: async () => {
       const { data } = await supabase
         .from("recorded_videos")
@@ -139,7 +141,7 @@ const UserDashboard = () => {
 
   const { data: progress } = useQuery({
     queryKey: ["video_progress", user?.id, visibleVideoIds],
-    enabled: !!user && activeTab === "recorded" && visibleVideoIds.length > 0,
+    enabled: !!user && (activeTab === "overview" || activeTab === "content") && visibleVideoIds.length > 0,
     queryFn: async () => {
       const { data } = await supabase
         .from("video_progress")
@@ -235,7 +237,7 @@ const UserDashboard = () => {
                 {enrollments.map((e: any) => (
                   <button
                     key={e.id}
-                    onClick={() => startTransition(() => { setActiveCourse(e.course_id); setActiveTab("live"); })}
+                    onClick={() => startTransition(() => { setActiveCourse(e.course_id); setActiveTab("overview"); })}
                     className={`shrink-0 px-5 py-3 rounded-xl border text-sm font-bold transition ${
                       activeCourse === e.course_id
                         ? "bg-primary text-primary-foreground border-primary shadow-lg"
@@ -279,22 +281,22 @@ const UserDashboard = () => {
                 {/* Tabs */}
                 <div className="border-t border-border flex">
                   {[
-                    { id: "live" as Tab, label: "Live Classes", icon: Radio, count: courseLive.length },
-                    { id: "recorded" as Tab, label: "Recorded", icon: Video, count: courseRecorded.length },
-                    { id: "syllabus" as Tab, label: "Syllabus", icon: FileText, count: currentCourse.pdf_url ? 1 : 0 },
+                    { id: "overview" as Tab, label: "Overview", icon: LayoutDashboard },
+                    { id: "content" as Tab, label: "Course Content", icon: Layers },
+                    { id: "assignment" as Tab, label: "Assignment", icon: ClipboardList },
+                    { id: "qna" as Tab, label: "Q&A", icon: MessageCircleQuestion },
                   ].map((t) => (
                     <button
                       key={t.id}
                       onClick={() => startTransition(() => setActiveTab(t.id))}
-                      className={`flex-1 flex items-center justify-center gap-2 py-4 text-sm font-bold border-b-2 transition ${
+                      className={`flex-1 flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 sm:py-4 px-1 text-sm font-bold border-b-2 transition ${
                         activeTab === t.id
                           ? "border-primary text-primary bg-primary/5"
                           : "border-transparent text-muted-foreground hover:text-foreground hover:bg-secondary/50"
                       }`}
                     >
                       <t.icon size={16} />
-                      <span className="hidden sm:inline">{t.label}</span>
-                      <span className="text-xs opacity-60">({t.count})</span>
+                      <span className="text-xs sm:text-sm">{t.label}</span>
                     </button>
                   ))}
                 </div>
@@ -306,7 +308,61 @@ const UserDashboard = () => {
                       Loading section...
                     </div>
                   )}
-                  {activeTab === "live" && (
+                  {activeTab === "overview" && (() => {
+                    const total = courseRecorded.length;
+                    const done = courseRecorded.filter((v: any) => progressMap.get(v.id)?.completed).length;
+                    const pct = total ? Math.round((done / total) * 100) : 0;
+                    return (
+                      <div className="space-y-6">
+                        <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
+                          <div className="flex items-end justify-between mb-3">
+                            <div>
+                              <p className="text-xs font-bold tracking-[0.3em] uppercase text-muted-foreground">Course Completed</p>
+                              <p className="text-sm text-muted-foreground mt-1">{done} of {total} lesson{total === 1 ? "" : "s"} completed</p>
+                            </div>
+                            <span className="font-display text-5xl font-black text-primary">{pct}%</span>
+                          </div>
+                          <div className="h-3 rounded-full bg-secondary overflow-hidden">
+                            <div className="h-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-3 gap-3">
+                          <StatCard icon={<Radio size={18} />} label="Live Classes" value={courseLive.length} />
+                          <StatCard icon={<Video size={18} />} label="Recorded" value={total} />
+                          <StatCard icon={<CheckCircle2 size={18} />} label="Completed" value={done} />
+                        </div>
+                        <button onClick={() => startTransition(() => setActiveTab("content"))}
+                          className="inline-flex items-center gap-2 rounded-full gradient-cta px-6 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
+                          <Play size={14} fill="currentColor" /> Continue Learning
+                        </button>
+                      </div>
+                    );
+                  })()}
+
+                  {activeTab === "assignment" && (
+                    <EmptyState icon={<ClipboardList size={36} />} text="No assignments yet. New assignments will show here." />
+                  )}
+
+                  {activeTab === "qna" && (
+                    <EmptyState icon={<MessageCircleQuestion size={36} />} text="No questions yet. Q&A for this course will show here." />
+                  )}
+
+                  {activeTab === "content" && (
+                    <div className="mb-6 flex gap-2 overflow-x-auto">
+                      {([
+                        { id: "live" as SubTab, label: "Live Classes", icon: Radio, count: courseLive.length },
+                        { id: "recorded" as SubTab, label: "Recorded", icon: Video, count: courseRecorded.length },
+                        { id: "syllabus" as SubTab, label: "Syllabus", icon: FileText, count: currentCourse.pdf_url ? 1 : 0 },
+                      ]).map((t) => (
+                        <button key={t.id} onClick={() => startTransition(() => setSubTab(t.id))}
+                          className={`shrink-0 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition ${subTab === t.id ? "bg-primary text-primary-foreground border-primary" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                          <t.icon size={14} /> {t.label} <span className="opacity-60">({t.count})</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  {activeTab === "content" && subTab === "live" && (
                     courseLive.length > 0 ? (
                       <div className="grid gap-4 sm:grid-cols-2">
                         {courseLive.map((cls: any) => (
@@ -318,7 +374,7 @@ const UserDashboard = () => {
                     ) : <EmptyState icon={<Radio size={36} />} text="No live classes scheduled yet." />
                   )}
 
-                  {activeTab === "recorded" && (
+                  {activeTab === "content" && subTab === "recorded" && (
                     courseRecorded.length > 0 ? (
                       <div className="space-y-8">
                         {(() => {
@@ -431,7 +487,7 @@ const UserDashboard = () => {
                   )}
 
 
-                  {activeTab === "syllabus" && (
+                  {activeTab === "content" && subTab === "syllabus" && (
                     currentCourse.pdf_url ? (
                       <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 flex flex-col sm:flex-row items-center gap-4">
                         <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
