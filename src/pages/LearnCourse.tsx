@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import {
   ArrowLeft, Play, CheckCircle2, Circle, ChevronDown, LayoutDashboard, StickyNote, ClipboardList,
-  FolderOpen, MessageCircleQuestion, ArrowRight, Trash2, Send, Loader2, Radio, Video, Award, LifeBuoy,
+  FolderOpen, MessageCircleQuestion, ArrowRight, Trash2, Send, Loader2, Radio, Video, Award, LifeBuoy, BookOpen,
 } from "lucide-react";
 
 const VideoPlayer = lazy(() => import("@/components/VideoPlayer"));
@@ -80,9 +80,17 @@ export default function LearnCourse() {
     },
   });
 
+  const { data: courseModules = [] } = useQuery({
+    queryKey: ["learn_modules", user?.id, courseId],
+    enabled: !!course?.allowed,
+    queryFn: async () => (await supabase.from("course_modules").select("id,title,sort_order").eq("course_id", courseId).order("sort_order")).data || [],
+  });
+
   const modules = useMemo(() => {
-    const m: { name: string; items: any[] }[] = [];
-    lessons.forEach((l: any) => {
+    const m: { name: string; items: any[] }[] = courseModules.map((cm: any) => ({
+      name: cm.title, items: lessons.filter((l: any) => l.module_id === cm.id),
+    })).filter((g) => g.items.length);
+    lessons.filter((l: any) => !l.module_id || !courseModules.some((cm: any) => cm.id === l.module_id)).forEach((l: any) => {
       const name = (l.category || "General").trim() || "General";
       let g = m.find((x) => x.name === name);
       if (!g) m.push((g = { name, items: [] }));
@@ -171,7 +179,7 @@ export default function LearnCourse() {
                         <li key={l.id}>
                           <button onClick={() => { setLessonId(l.id); setTab("overview"); }}
                             className={`flex w-full items-center gap-2 px-3 py-2 text-left text-xs transition ${l.id === lessonId ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground"}`}>
-                            {doneSet.has(l.id) ? <CheckCircle2 size={14} className="shrink-0 text-primary" /> : <Circle size={14} className="shrink-0" />}
+                            {doneSet.has(l.id) ? <CheckCircle2 size={14} className="shrink-0 text-primary" /> : l.lesson_type === "reading" ? <BookOpen size={14} className="shrink-0" /> : <Circle size={14} className="shrink-0" />}
                             <span className="flex-1 truncate">{li + 1}. {l.title}</span>
                             {l.duration && <span className="shrink-0">{l.duration}</span>}
                           </button>
@@ -188,6 +196,13 @@ export default function LearnCourse() {
         {/* Main */}
         <section className="order-1 min-w-0 space-y-5 lg:order-2">
           <div className={`${card} overflow-hidden`}>
+            {lesson?.lesson_type === "reading" ? (
+              <article className="max-h-[70vh] overflow-y-auto border-b border-white/10 p-5 sm:p-8">
+                <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary"><BookOpen size={14} /> Reading</p>
+                <h2 className="font-display text-2xl font-bold sm:text-3xl">{lesson.title}</h2>
+                <div className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{lesson.reading_content}</div>
+              </article>
+            ) : (
             <button onClick={() => lesson?.video_url && setPlaying(lesson)} disabled={!lesson?.video_url}
               className="group relative block aspect-video w-full bg-secondary" aria-label="Play lesson">
               {(lesson?.thumbnail_url || course.image_url) && (
@@ -199,6 +214,7 @@ export default function LearnCourse() {
               </span>
               <span className="absolute bottom-3 left-4 right-4 text-left font-display text-lg font-bold">{lesson?.title || "Select a lesson"}</span>
             </button>
+            )}
 
             <div className="flex overflow-x-auto border-b border-white/10">
               {([
