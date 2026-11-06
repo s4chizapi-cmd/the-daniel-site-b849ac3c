@@ -3,6 +3,7 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, LayoutDashboard, ClipboardList, MessageCircleQuestion, Layers, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { Link as RouterLink } from "@tanstack/react-router";
 import { completedCount, formatWatchTime, totalWatchSeconds } from "@/lib/learning-stats";
 
 const VideoPlayer = lazy(() => import("@/components/VideoPlayer"));
@@ -341,10 +342,10 @@ const UserDashboard = () => {
                             <div className="h-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${pct}%` }} />
                           </div>
                         </div>
-                        <button onClick={() => startTransition(() => setActiveTab("content"))}
+                        <RouterLink to="/learn/$courseId" params={{ courseId: activeCourse as string }}
                           className="inline-flex items-center gap-2 rounded-full gradient-cta px-6 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
                           <Play size={14} fill="currentColor" /> Continue Learning
-                        </button>
+                        </RouterLink>
                       </div>
                     );
                   })()}

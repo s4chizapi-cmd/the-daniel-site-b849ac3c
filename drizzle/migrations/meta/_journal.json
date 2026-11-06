@@ -8,6 +8,13 @@
       "when": 1792768592108,
       "tag": "0000_optimize_course_dashboard_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793985470117,
+      "tag": "0001_learning_page_notes_assignments_qna",
+      "breakpoints": true
     }
   ]
 }
