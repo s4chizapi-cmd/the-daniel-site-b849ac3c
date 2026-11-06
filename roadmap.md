@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [x] Restore this project's existing course homepage in place of the personal portfolio without changing the disconnected Vercel site or course data.
+
 - [x] Measure homepage loading and inspect high-traffic query patterns.
 - [x] Reduce unnecessary downloads, repeated reads and playback writes without changing access rules.
 - [x] Run targeted request regression checks and verify authenticated homepage/dashboard flows; mobile overflow resolved.
