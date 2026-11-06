@@ -44,7 +44,7 @@ export default function LearnCourse() {
     enabled: !!course?.allowed,
     queryFn: async () => {
       const { data } = await supabase.from("recorded_videos")
-        .select("id,title,description,category,sort_order,video_url,thumbnail_url,duration,notes,resource_label,resource_url")
+        .select("id,title,description,category,sort_order,video_url,thumbnail_url,duration,notes,resource_label,resource_url,module_id,lesson_type,reading_content")
         .eq("course_id", courseId).eq("is_active", true).order("sort_order");
       return data || [];
     },

@@ -20,7 +20,7 @@ const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "products", label: "Products", icon: Package },
   { key: "users", label: "Users", icon: Users },
   { key: "email", label: "Email", icon: Mail },
-  { key: "learning", label: "Assignments & Q&A", icon: ClipboardList },
+  { key: "learning", label: "Modules & Assignments", icon: ClipboardList },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 

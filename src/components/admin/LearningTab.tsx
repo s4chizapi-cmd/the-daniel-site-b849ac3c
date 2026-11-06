@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Trash2, Plus, Send } from "lucide-react";
+import ModulesManager from "./ModulesManager";
 
 const input = "w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary";
 
 export default function LearningTab() {
   const qc = useQueryClient();
-  const [view, setView] = useState<"assignments" | "submissions" | "qna">("assignments");
+  const [view, setView] = useState<"modules" | "assignments" | "submissions" | "qna">("modules");
   const [form, setForm] = useState({ course_id: "", title: "", instructions: "", due_date: "" });
   const [drafts, setDrafts] = useState<Record<string, string>>({});
 
@@ -45,10 +46,12 @@ export default function LearningTab() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap gap-2">
-        {([["assignments", "Assignments"], ["submissions", "Submissions"], ["qna", "Q&A"]] as const).map(([k, l]) => (
+        {([["modules", "Modules & Lessons"], ["assignments", "Assignments"], ["submissions", "Submissions"], ["qna", "Q&A"]] as const).map(([k, l]) => (
           <button key={k} onClick={() => setView(k)} className={`rounded-full px-4 py-2 text-sm font-semibold ${view === k ? "gradient-cta text-primary-foreground" : "border border-border text-muted-foreground"}`}>{l}</button>
         ))}
       </div>
+
+      {view === "modules" && <ModulesManager courses={courses} />}
 
       {view === "assignments" && (
         <>
