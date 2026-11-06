@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      assignment_submissions: {
+        Row: {
+          answer: string
+          assignment_id: string
+          created_at: string
+          feedback: string | null
+          id: string
+          link_url: string | null
+          status: string
+          user_email: string | null
+          user_id: string
+        }
+        Insert: {
+          answer: string
+          assignment_id: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          link_url?: string | null
+          status?: string
+          user_email?: string | null
+          user_id: string
+        }
+        Update: {
+          answer?: string
+          assignment_id?: string
+          created_at?: string
+          feedback?: string | null
+          id?: string
+          link_url?: string | null
+          status?: string
+          user_email?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assignment_submissions_assignment_id_fkey"
+            columns: ["assignment_id"]
+            isOneToOne: false
+            referencedRelation: "assignments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      assignments: {
+        Row: {
+          course_id: string
+          created_at: string
+          due_date: string | null
+          id: string
+          instructions: string | null
+          is_active: boolean
+          title: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string | null
+          is_active?: boolean
+          title: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          instructions?: string | null
+          is_active?: boolean
+          title?: string
+        }
+        Relationships: []
+      }
       banned_users: {
         Row: {
           banned_at: string
@@ -96,6 +170,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      course_questions: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          course_id: string
+          created_at: string
+          id: string
+          question: string
+          user_email: string | null
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          course_id: string
+          created_at?: string
+          id?: string
+          question: string
+          user_email?: string | null
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          course_id?: string
+          created_at?: string
+          id?: string
+          question?: string
+          user_email?: string | null
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: []
       }
       courses: {
         Row: {
@@ -281,6 +391,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      lesson_notes: {
+        Row: {
+          content: string
+          course_id: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          video_id: string | null
+        }
+        Insert: {
+          content: string
+          course_id: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          video_id?: string | null
+        }
+        Update: {
+          content?: string
+          course_id?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          video_id?: string | null
+        }
+        Relationships: []
       }
       live_chat_messages: {
         Row: {
