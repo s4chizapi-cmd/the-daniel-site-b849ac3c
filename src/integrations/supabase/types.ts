@@ -112,6 +112,30 @@ export type Database = {
         }
         Relationships: []
       }
+      course_modules: {
+        Row: {
+          course_id: string
+          created_at: string
+          id: string
+          sort_order: number
+          title: string
+        }
+        Insert: {
+          course_id: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title: string
+        }
+        Update: {
+          course_id?: string
+          created_at?: string
+          id?: string
+          sort_order?: number
+          title?: string
+        }
+        Relationships: []
+      }
       course_payments: {
         Row: {
           amount_inr: number
@@ -705,7 +729,10 @@ export type Database = {
           id: string
           is_active: boolean | null
           is_preview: boolean
+          lesson_type: string
+          module_id: string | null
           notes: string | null
+          reading_content: string | null
           recording_status: string
           resource_label: string | null
           resource_url: string | null
@@ -725,7 +752,10 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_preview?: boolean
+          lesson_type?: string
+          module_id?: string | null
           notes?: string | null
+          reading_content?: string | null
           recording_status?: string
           resource_label?: string | null
           resource_url?: string | null
@@ -745,7 +775,10 @@ export type Database = {
           id?: string
           is_active?: boolean | null
           is_preview?: boolean
+          lesson_type?: string
+          module_id?: string | null
           notes?: string | null
+          reading_content?: string | null
           recording_status?: string
           resource_label?: string | null
           resource_url?: string | null
@@ -762,6 +795,13 @@ export type Database = {
             columns: ["course_id"]
             isOneToOne: false
             referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recorded_videos_module_id_fkey"
+            columns: ["module_id"]
+            isOneToOne: false
+            referencedRelation: "course_modules"
             referencedColumns: ["id"]
           },
           {
