@@ -3,6 +3,7 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { BookOpen, LayoutDashboard, ClipboardList, MessageCircleQuestion, Layers, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { completedCount, formatWatchTime, totalWatchSeconds } from "@/lib/learning-stats";
 
 const VideoPlayer = lazy(() => import("@/components/VideoPlayer"));
 const LiveJoinCard = lazy(() => import("@/components/LiveJoinCard"));
@@ -153,6 +154,20 @@ const UserDashboard = () => {
   });
   const progressMap = useMemo(() => new Map((progress || []).map((p: any) => [p.video_id, p])), [progress]);
 
+  const { data: allProgress } = useQuery({
+    queryKey: ["user_progress_totals", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("video_progress")
+        .select("video_id, position_seconds, duration_seconds, completed")
+        .eq("user_id", user.id);
+      return data || [];
+    },
+  });
+
+  const timeSpentLabel = useMemo(() => formatWatchTime(totalWatchSeconds(allProgress)), [allProgress]);
+  const completedLessons = useMemo(() => completedCount(allProgress), [allProgress]);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -224,8 +239,8 @@ const UserDashboard = () => {
         {/* Stats */}
         <div className="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
           <StatCard icon={<GraduationCap size={20} />} label="Courses" value={enrollments?.length || 0} />
-          <StatCard icon={<Radio size={20} />} label="Live Classes" value={liveClasses?.length || 0} />
-          <StatCard icon={<Video size={20} />} label="Recorded" value={recordedVideos?.length || 0} />
+          <StatCard icon={<Clock size={20} />} label="Time Spent" value={timeSpentLabel} />
+          <StatCard icon={<CheckCircle2 size={20} />} label="Completed" value={completedLessons} />
         </div>
 
         {enrollments && enrollments.length > 0 ? (
@@ -325,11 +340,6 @@ const UserDashboard = () => {
                           <div className="h-3 rounded-full bg-secondary overflow-hidden">
                             <div className="h-full bg-gradient-to-r from-primary to-accent transition-all" style={{ width: `${pct}%` }} />
                           </div>
-                        </div>
-                        <div className="grid grid-cols-3 gap-3">
-                          <StatCard icon={<Radio size={18} />} label="Live Classes" value={courseLive.length} />
-                          <StatCard icon={<Video size={18} />} label="Recorded" value={total} />
-                          <StatCard icon={<CheckCircle2 size={18} />} label="Completed" value={done} />
                         </div>
                         <button onClick={() => startTransition(() => setActiveTab("content"))}
                           className="inline-flex items-center gap-2 rounded-full gradient-cta px-6 py-3 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
@@ -563,7 +573,7 @@ const UserDashboard = () => {
   );
 };
 
-const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number }) => (
+const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) => (
   <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
     <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
       <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
