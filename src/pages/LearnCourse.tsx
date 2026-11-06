@@ -97,7 +97,7 @@ export default function LearnCourse() {
       g.items.push(l);
     });
     return m;
-  }, [lessons]);
+  }, [lessons, courseModules]);
   const ordered = useMemo(() => modules.flatMap((m) => m.items), [modules]);
 
   useEffect(() => {
