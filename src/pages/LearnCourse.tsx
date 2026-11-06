@@ -263,7 +263,7 @@ export default function LearnCourse() {
           <div className={`${card} p-5`}>
             <p className="font-display font-bold">Course Overview</p>
             <div className="mt-4 flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0 rounded-full" style={{ background: `conic-gradient(hsl(var(--primary)) ${pct * 3.6}deg, hsl(var(--secondary)) 0)` }}>
+              <div className="relative h-20 w-20 shrink-0 rounded-full" style={{ background: `conic-gradient(var(--primary) ${pct * 3.6}deg, var(--secondary) 0)` }}>
                 <div className="absolute inset-1.5 flex items-center justify-center rounded-full bg-background font-display text-lg font-bold">{pct}%</div>
               </div>
               <p className="text-sm text-muted-foreground">{done} / {total} lessons complete</p>
