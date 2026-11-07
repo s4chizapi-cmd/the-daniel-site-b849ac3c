@@ -89,7 +89,7 @@ export default function LearnCourse() {
   const modules = useMemo(() => {
     const m: { name: string; items: any[] }[] = courseModules.map((cm: any) => ({
       name: cm.title, items: lessons.filter((l: any) => l.module_id === cm.id),
-    })).filter((g) => g.items.length);
+    }));
     lessons.filter((l: any) => !l.module_id || !courseModules.some((cm: any) => cm.id === l.module_id)).forEach((l: any) => {
       const name = (l.category || "General").trim() || "General";
       let g = m.find((x) => x.name === name);
@@ -175,6 +175,9 @@ export default function LearnCourse() {
                   </button>
                   {open && (
                     <ul className="pb-2">
+                      {m.items.length === 0 && (
+                        <li className="px-3 py-2 text-xs text-muted-foreground">No lessons in this module yet.</li>
+                      )}
                       {m.items.map((l, li) => (
                         <li key={l.id}>
                           <button onClick={() => { setLessonId(l.id); setTab("overview"); }}
