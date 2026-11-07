@@ -60,7 +60,7 @@ const Footer = () => {
               <img src="/logo.jpeg" alt="INFLUENIX" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
-                  The <span className="text-gradient italic font-bold">Abhi</span>
+                  INFLUENI<span className="text-gradient italic font-bold">X</span>
                 </span>
               </div>
             </div>

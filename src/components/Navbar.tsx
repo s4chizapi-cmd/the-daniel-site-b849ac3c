@@ -133,7 +133,7 @@ const Navbar = () => {
         <button onClick={() => scrollTo("#home")} className="flex items-center gap-2.5 text-left group">
           <img src="/logo.jpeg" alt="INFLUENIX" className="h-9 w-9 rounded-full border border-border object-cover transition-transform group-hover:scale-105" />
           <span className="font-display text-xl font-bold tracking-tight text-foreground transition-all leading-none">
-            The <span className="text-primary">Abhi</span>
+            INFLUENI<span className="text-primary">X</span>
           </span>
         </button>
 
