@@ -131,7 +131,7 @@ const Navbar = () => {
     <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95 border-b border-border shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "bg-transparent"} py-4`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 sm:px-8">
         <button onClick={() => scrollTo("#home")} className="flex items-center gap-2.5 text-left group">
-          <img src="/logo.jpeg" alt="The Abhi" className="h-9 w-9 rounded-full border border-border object-cover transition-transform group-hover:scale-105" />
+          <img src="/logo.jpeg" alt="INFLUENIX" className="h-9 w-9 rounded-full border border-border object-cover transition-transform group-hover:scale-105" />
           <span className="font-display text-xl font-bold tracking-tight text-foreground transition-all leading-none">
             The <span className="text-primary">Abhi</span>
           </span>

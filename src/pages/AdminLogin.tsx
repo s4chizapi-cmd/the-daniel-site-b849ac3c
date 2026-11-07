@@ -57,7 +57,7 @@ const AdminLogin = () => {
         <div className="mb-10">
           <p className="text-[11px] font-medium tracking-[0.3em] uppercase text-primary/70 mb-3">— Administration</p>
           <h1 className="font-display text-3xl text-foreground">{isSignup ? "Admin Signup" : "Admin Login"}</h1>
-          <p className="text-sm text-muted-foreground mt-2">The Abhi Dashboard</p>
+          <p className="text-sm text-muted-foreground mt-2">INFLUENIX Dashboard</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>

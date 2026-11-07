@@ -57,7 +57,7 @@ const Footer = () => {
         <div className="grid gap-16 lg:grid-cols-6 mb-16">
           <div className="lg:col-span-2">
             <div className="flex items-center gap-3 mb-8">
-              <img src="/logo.jpeg" alt="The Abhi" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
+              <img src="/logo.jpeg" alt="INFLUENIX" className="h-12 w-12 rounded-full border border-primary/30 object-cover gold-pulse" />
               <div className="flex flex-col">
                 <span className="font-display text-2xl text-foreground tracking-tight leading-none">
                   The <span className="text-gradient italic font-bold">Abhi</span>
@@ -112,7 +112,7 @@ const Footer = () => {
 
         <div className="flex flex-col md:flex-row items-center justify-between gap-8 text-[10px] font-medium tracking-[0.2em] uppercase text-muted-foreground/60">
           <div className="flex items-center gap-8">
-            <span>© {new Date().getFullYear()} The Abhi</span>
+            <span>© {new Date().getFullYear()} INFLUENIX</span>
             <span className="hidden sm:inline opacity-20">|</span>
             <span className="text-primary/60">USA Based • High Quality</span>
           </div>

@@ -71,7 +71,7 @@ const VENTURES = [
     role: "Founder",
     since: "Present",
     place: "Remote",
-    text: "AI-driven tools for creators and brands — built under the Abhi umbrella.",
+    text: "AI-driven tools for creators and brands — built under INFLUENIX umbrella.",
     tags: ["AI Products"],
   },
   {
@@ -247,7 +247,7 @@ export default function PersonalSite() {
           <button onClick={() => scrollTo("top")} className="flex min-w-0 items-center gap-3">
             <img src="/logo.jpeg" alt="" className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-signal/60" />
             <span className="truncate font-grotesk text-lg font-bold tracking-tight">
-              The Abhi<span className="text-signal">.</span>
+              INFLUENIX<span className="text-signal">.</span>
             </span>
           </button>
           <div className="hidden items-center gap-8 lg:flex">
@@ -325,7 +325,7 @@ export default function PersonalSite() {
         <div className="relative mx-auto grid w-full max-w-7xl gap-12 px-5 sm:px-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
           <div className="fade-up min-w-0">
             <p className="mb-7 inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-muted-foreground">
-              <Sparkles className="h-3.5 w-3.5 text-signal" /> Hi, I'm The Abhi
+              <Sparkles className="h-3.5 w-3.5 text-signal" /> Hi, I'm INFLUENIX
             </p>
             <h1 className="font-grotesk text-[clamp(3rem,7vw,6.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em]">
               Abhishek
@@ -364,10 +364,10 @@ export default function PersonalSite() {
             <div className="absolute -inset-3 rounded-[2.4rem] bg-gradient-to-br from-signal/40 via-transparent to-signal/10 blur-2xl" aria-hidden />
             <div className="relative overflow-hidden rounded-[2rem] border border-signal/30 bg-secondary">
               <div className="relative aspect-[4/5]">
-                <img src="/logo.jpeg" alt="Abhishek Sharma — The Abhi" className="h-full w-full object-cover grayscale contrast-110" width={480} height={600} />
+                <img src="/logo.jpeg" alt="Abhishek Sharma — INFLUENIX" className="h-full w-full object-cover grayscale contrast-110" width={480} height={600} />
                 <div className="scan-sweep absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-transparent via-signal/15 to-transparent" aria-hidden />
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background via-background/80 to-transparent p-6">
-                  <p className="font-grotesk text-2xl font-bold">The Abhi</p>
+                  <p className="font-grotesk text-2xl font-bold">INFLUENIX</p>
                   <p className="text-sm text-muted-foreground">Founder · Gujarat, India</p>
                 </div>
               </div>
@@ -600,7 +600,7 @@ export default function PersonalSite() {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-3">
           <div>
             <h3 className="font-grotesk text-2xl font-extrabold tracking-tight">
-              The Abhi<span className="text-signal">.</span>
+              INFLUENIX<span className="text-signal">.</span>
             </h3>
             <p className="mt-5 leading-relaxed text-muted-foreground">
               Thank you for visiting my personal portfolio. Connect with me over socials.
