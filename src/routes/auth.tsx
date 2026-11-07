@@ -4,12 +4,12 @@ import UserAuth from "@/pages/UserAuth";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { property: "og:title", content: "Login | The Abhi" },
-      { property: "og:description", content: "Log in or create your The Abhi account." },
+      { property: "og:title", content: "Login | INFLUENIX" },
+      { property: "og:description", content: "Log in or create your INFLUENIX account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { title: "Login | The Abhi" },
-      { name: "description", content: "Log in or create your The Abhi account." },
+      { title: "Login | INFLUENIX" },
+      { name: "description", content: "Log in or create your INFLUENIX account." },
     ],
   }),
   component: UserAuth,

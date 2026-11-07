@@ -86,14 +86,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Abhi" },
-      { name: "description", content: "The Abhi offers social media growth courses, tools, live classes, and tutorials." },
-      { name: "author", content: "The Abhi" },
-      { property: "og:title", content: "The Abhi" },
+      { title: "INFLUENIX" },
+      { name: "description", content: "INFLUENIX offers social media growth courses, tools, live classes, and tutorials." },
+      { name: "author", content: "INFLUENIX" },
+      { property: "og:title", content: "INFLUENIX" },
       { property: "og:description", content: "Social media growth tools, courses, and premium learning resources." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@TheAbhi" },
+      { name: "twitter:site", content: "@Influenix" },
     ],
     links: [
       {

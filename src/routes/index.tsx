@@ -3,7 +3,7 @@ import { lazy, Suspense } from "react";
 
 const CoursesHome = lazy(() => import("@/pages/Index"));
 
-const COURSES_TITLE = "The Abhi — Social Media Growth Courses & Tools";
+const COURSES_TITLE = "INFLUENIX — Social Media Growth Courses & Tools";
 const COURSES_DESC =
   "Premium social media growth courses, tools, and live classes for creators serious about organic reach.";
 
