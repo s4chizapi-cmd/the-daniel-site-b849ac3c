@@ -60,7 +60,7 @@ const Email = ({ name }: Props) => (
         <Hr style={hr} />
         <Text style={footer}>
           See you tonight 👀<br />
-          — Team Abhi
+          — Team INFLUENIX
         </Text>
       </Container>
     </Body>
