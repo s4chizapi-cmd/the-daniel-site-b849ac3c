@@ -1,10 +1,12 @@
 # Performance optimization
 
+- [x] Fix successful-payment return showing failure: reproduced transient network failure showing Failed; reconciled concurrent webhook unlocks and added automatic retries. All 19 targeted tests pass; authenticated successful order recovers after network failure and opens dashboard with purchased course. Not published.
+
 - [x] Add admin replacement/removal of UPI and Crypto keys with encrypted backend storage; 24 targeted tests pass, including replacement and removal suppressing environment fallback for both providers.
 - [ ] Verify new key controls through authenticated admin save/readback — requesting user's preview session has no admin role and redirects to admin login; requires an authorized admin session. Real credentials were not changed.
 
 - [x] Reproduced the reported signed-in UPI checkout failure: provider rejects order creation before returning a checkout link. Added credential-safe rejection diagnostics and actionable checkout errors.
-- [ ] Resolve provider-side UPI rejection — blocked on the owner checking ZapUPI account readiness/credential validity; checkout returns a generic invalid rejection, so the precise provider-side cause remains unverified.
+- [x] UPI checkout now accepts payments; successful real orders confirmed in stored payment records. New-payment execution remains owner-controlled.
 
 - [x] Add secure admin gateway key entry and on/off settings; verified signed-in save/readback, missing-key rejection, private storage grants and phone layout. Live payment testing still requires provider keys.
 
