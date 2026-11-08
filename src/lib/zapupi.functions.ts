@@ -12,12 +12,10 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     course_id: z.string().uuid(), provider: providerSchema,
-    customer_mobile: z.string().regex(/^[6-9]\d{9}$/).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { credentials, providerRequest, PaymentProviderError } = await import("./course-payments.server");
     const keys = await credentials(data.provider, true);
-    if (data.provider === "zapupi" && !data.customer_mobile) throw new Error("Enter a valid Indian mobile number");
     const { data: existing, error: enrollmentError } = await context.supabase.from("enrollments").select("id").eq("user_id", context.userId).eq("course_id", data.course_id).maybeSingle();
     if (enrollmentError) throw new Error("Could not check course access");
     if (existing) throw new Error("You already own this course");
@@ -32,19 +30,15 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
     const { error: insertError } = await supabaseAdmin.from("course_payments").insert({
       user_id: context.userId, course_id: course.id, order_id: orderId,
       amount_inr: amount, currency: "INR", provider: data.provider,
-      customer_mobile: data.customer_mobile ?? null,
     });
     if (insertError) throw new Error("Could not start payment");
     try {
+      const { zapCheckoutPayload } = await import("./zapupi-api.server");
       const response = await providerRequest(data.provider, data.provider === "oxapay" ? "/invoice" : "/create-order", data.provider === "oxapay" ? {
         amount, currency: "INR", order_id: orderId, lifetime: 60,
         callback_url: `${origin}/api/public/oxapay-webhook`, return_url: returnUrl,
         description: course.title, under_paid_coverage: 0,
-      } : {
-        amount, order_id: orderId, customer_mobile: data.customer_mobile ?? "",
-        success_url: returnUrl, failed_url: returnUrl, timeout_url: returnUrl,
-        webhook_url: `${origin}/api/public/zapupi-webhook`, remark: "Course Purchase",
-      });
+      } : zapCheckoutPayload({ amount, orderId, returnUrl, webhookUrl: `${origin}/api/public/zapupi-webhook` }));
       const { verifiedZapCheckout } = await import("./zapupi-api.server");
       const upiOrder = data.provider === "zapupi" ? verifiedZapCheckout(response, orderId, keys.mode) : undefined;
       const envelope = z.object({ status: z.union([z.string(), z.number()]), payment_url: z.string().optional(), order_id: z.string().optional(), data: z.object({ payment_url: z.string(), track_id: z.union([z.string(), z.number()]) }).optional() }).parse(response);
