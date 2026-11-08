@@ -1,137 +1,79 @@
 import { useEffect, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useNavigate } from "@/lib/router-compat";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, ShieldCheck, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+import { X, ShieldCheck, Smartphone, Bitcoin, Loader2, ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { createCoursePaymentOrder, paymentAvailability } from "@/lib/zapupi.functions";
+import type { PaymentProvider } from "@/lib/payment-verification";
 
 interface PaymentModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen: boolean; onClose: () => void;
   course: { id: string; title: string; price: string } | null;
 }
 
 const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
+  const createOrder = useServerFn(createCoursePaymentOrder);
+  const availability = useServerFn(paymentAvailability);
+  const [user, setUser] = useState<User | null>(null);
   const [checking, setChecking] = useState(true);
-
+  const [busy, setBusy] = useState(false);
+  const [provider, setProvider] = useState<PaymentProvider>("zapupi");
+  const [mobile, setMobile] = useState("");
+  const [error, setError] = useState("");
+  const [available, setAvailable] = useState({ zapupi: false, oxapay: false });
   useEffect(() => {
     if (!isOpen) return;
-    setChecking(true);
-    
-    (async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        toast.error("Please login to continue with payment");
-        onClose();
-        navigate("/auth");
-        return;
-      }
-      setUser(user);
-      setChecking(false);
-    })();
-  }, [isOpen]);
-
-  const handlePay = () => {
-    window.location.href = "https://t.me/HenryMiller08";
+    let active = true;
+    setChecking(true); setError("");
+    void Promise.all([supabase.auth.getUser(), availability()]).then(([auth, gateways]) => {
+      if (!active) return;
+      setUser(auth.data.user); setAvailable(gateways);
+      setProvider(gateways.zapupi ? "zapupi" : gateways.oxapay ? "oxapay" : "zapupi");
+    }).catch(() => { if (active) setError("Could not load checkout. Please try again."); })
+      .finally(() => { if (active) setChecking(false); });
+    return () => { active = false; };
+  }, [isOpen, availability]);
+  const handlePay = async () => {
+    if (!course || !user || busy) return;
+    setBusy(true); setError("");
+    try {
+      const order = await createOrder({ data: { course_id: course.id, provider, ...(provider === "zapupi" ? { customer_mobile: mobile } : {}) } });
+      sessionStorage.setItem("influenix_pending_order", order.order_id);
+      window.location.assign(order.payment_url);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : "Could not start payment";
+      setError(message); toast.error(message); setBusy(false);
+    }
   };
-
   if (!isOpen || !course) return null;
-
   return (
-    <AnimatePresence>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-background/80 backdrop-blur-md"
-      >
-        <div className="absolute inset-0" onClick={onClose} />
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          className="relative w-full max-w-md max-h-[92vh] overflow-y-auto border border-border bg-card p-6 sm:p-10 shadow-2xl rounded-2xl"
-        >
-          <div className="absolute top-0 left-0 w-full h-[1px] luxury-line opacity-40" />
-
-          <button
-            onClick={onClose}
-            disabled={false}
-            className="absolute top-5 right-5 text-muted-foreground/60 hover:text-primary transition-colors disabled:opacity-30"
-          >
-            <X size={20} />
-          </button>
-
-          <div className="mb-8">
-            <p className="text-[10px] font-bold tracking-[0.5em] uppercase text-primary mb-3">
-              — Secure Checkout
-            </p>
-            <h3 className="font-display text-3xl text-foreground">Complete Payment</h3>
-            <p className="text-[13px] text-muted-foreground/70 font-light mt-3">
-              Pay <span className="text-primary font-bold">{course.price}</span> for{" "}
-              <span className="text-foreground">{course.title}</span>. Course unlocks
-              automatically after successful UPI payment.
-            </p>
-            <div className="luxury-line w-20 mt-5" />
-          </div>
-
-          <div className="flex items-center justify-between p-5 border border-border bg-foreground/[0.02] rounded-xl mb-6">
-            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-muted-foreground">
-              Total
-            </span>
-            <span className="font-display text-3xl text-primary">{course.price}</span>
-          </div>
-
-          {checking ? (
-            <div className="py-6 text-center text-[12px] text-muted-foreground tracking-widest uppercase">
-              Loading secure checkout…
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-background/90">
+      <div className="absolute inset-0" onClick={() => { if (!busy) onClose(); }} />
+      <section role="dialog" aria-modal="true" aria-labelledby="checkout-title" className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-lg border border-border bg-card p-6 sm:p-8 shadow-xl">
+        <Button variant="ghost" size="icon" aria-label="Close checkout" onClick={onClose} disabled={busy} className="absolute right-3 top-3"><X /></Button>
+        <p className="text-xs uppercase text-primary mb-3">Secure Checkout</p>
+        <h2 id="checkout-title" className="font-display text-2xl text-foreground pr-8">Complete Payment</h2>
+        <p className="text-sm text-muted-foreground mt-3 mb-6">{course.title}</p>
+        <div className="flex justify-between border-y border-border py-4 mb-6"><span className="text-muted-foreground">Total</span><strong className="text-xl text-primary">{course.price}</strong></div>
+        {checking ? <div className="flex items-center gap-2 py-6 text-muted-foreground"><Loader2 className="animate-spin size-4" />Loading checkout…</div> : !user ?
+          <Button className="w-full" onClick={() => { onClose(); navigate("/auth"); }}>Sign in to pay</Button> : <div className="space-y-5">
+            <div role="group" aria-label="Payment method" className="grid grid-cols-2 gap-3">
+              <Button variant={provider === "zapupi" ? "default" : "outline"} aria-pressed={provider === "zapupi"} onClick={() => setProvider("zapupi")} disabled={busy} className="h-auto py-4 flex-col"><Smartphone />UPI · ZapUPI</Button>
+              <Button variant={provider === "oxapay" ? "default" : "outline"} aria-pressed={provider === "oxapay"} onClick={() => setProvider("oxapay")} disabled={busy} className="h-auto py-4 flex-col"><Bitcoin />Crypto · OxaPay</Button>
             </div>
-          ) : user ? (
-            <div className="space-y-4">
-              <p className="text-[12px] text-muted-foreground/80 text-center leading-relaxed">
-                Click below to connect on Telegram — payment details & instant course access will be shared there.
-              </p>
-              <button
-                onClick={handlePay}
-                className="w-full flex items-center justify-center gap-2 py-4 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-[0.25em] uppercase shadow-xl"
-              >
-                Pay Now → Telegram
-              </button>
-            </div>
-          ) : (
-            <div className="p-6 border border-red-500/20 bg-red-500/5 text-center rounded-xl">
-              <p className="text-[13px] text-red-400 font-medium mb-4">Authentication Required</p>
-              <button
-                onClick={() => { onClose(); navigate("/auth"); }}
-                className="text-[11px] font-bold tracking-[0.2em] uppercase text-primary hover:underline"
-              >
-                Sign In →
-              </button>
-            </div>
-          )}
-
-          <div className="mt-6 grid gap-3">
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-foreground/[0.02] border border-border">
-              <Sparkles size={14} className="text-primary mt-0.5 shrink-0" />
-              <p className="text-[12px] text-muted-foreground leading-relaxed">
-                Course auto-unlocks within seconds of successful payment — no manual
-                verification needed.
-              </p>
-            </div>
-            <div className="flex items-center gap-3 px-3 py-2 opacity-50">
-              <ShieldCheck size={14} className="text-primary" />
-              <span className="text-[9px] font-medium tracking-[0.25em] uppercase text-muted-foreground">
-                Secured by ZapUPI
-              </span>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </AnimatePresence>
+            {provider === "zapupi" && <div><label htmlFor="checkout-mobile" className="text-sm text-muted-foreground">Mobile number</label><input id="checkout-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} disabled={busy} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} placeholder="10-digit Indian mobile" className="mt-2 w-full rounded-md border border-input bg-background px-3 py-3 text-sm text-foreground" /></div>}
+            {!available[provider] && <p role="status" className="text-sm text-muted-foreground">{provider === "zapupi" ? "UPI" : "Crypto"} payments are not available yet.</p>}
+            <Button onClick={handlePay} disabled={busy || !available[provider] || (provider === "zapupi" && !/^[6-9]\d{9}$/.test(mobile))} className="w-full h-12">{busy ? <Loader2 className="animate-spin" /> : <ArrowUpRight />}{busy ? "Opening checkout…" : `Pay with ${provider === "zapupi" ? "UPI" : "Crypto"}`}</Button>
+          </div>}
+        {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
+        <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"><ShieldCheck className="size-4 shrink-0 text-primary" />Course access activates after payment confirmation.</p>
+      </section>
+    </motion.div>
   );
 };
-
 export default PaymentModal;

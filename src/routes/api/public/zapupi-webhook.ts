@@ -1,79 +1,29 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { orderIdSchema, verifiedPayment } from "@/lib/payment-verification";
 
-const ZAPUPI_BASE = "https://pay.zapupi.com";
-
-/**
- * ZapUPI webhook — public endpoint, no signature header to verify.
- * We DO NOT trust the webhook body; we re-verify by calling order-status
- * server-side before unlocking the course.
- */
 export const Route = createFileRoute("/api/public/zapupi-webhook")({
-  server: {
-    handlers: {
-      POST: async ({ request }) => {
-        const zapKey = process.env.ZAPUPI_ZAP_KEY;
-        if (!zapKey) {
-          console.error("[zapupi-webhook] ZAPUPI_ZAP_KEY missing");
-          return new Response("ok"); // never fail the gateway
-        }
-
-        let body: any = null;
-        try {
-          const text = await request.text();
-          body = text ? JSON.parse(text) : {};
-        } catch {
-          body = {};
-        }
-
-        const orderId: string | undefined =
-          body?.order_id ?? body?.data?.order_id ?? body?.orderId;
-
-        if (!orderId) {
-          console.warn("[zapupi-webhook] no order_id in payload", body);
-          return new Response("ok");
-        }
-
-        try {
-          // Re-verify via official status API
-          const statusRes = await fetch(`${ZAPUPI_BASE}/api/order-status`, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ zap_key: zapKey, order_id: orderId }),
-          });
-          const statusJson: any = await statusRes.json().catch(() => ({}));
-          const inner = statusJson?.data ?? statusJson ?? {};
-          const gatewayStatus = String(
-            inner?.status ?? statusJson?.status ?? "",
-          ).toLowerCase();
-
-          if (gatewayStatus === "success" || gatewayStatus === "paid") {
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-            const { error } = await supabaseAdmin.rpc("unlock_course_zapupi", {
-              p_order_id: orderId,
-              p_txn_id: inner?.txn_id ?? null,
-              p_utr: inner?.utr ?? null,
-              p_gateway_response: statusJson,
-            });
-            if (error) console.error("[zapupi-webhook] unlock error", error);
-            else console.log("[zapupi-webhook] unlocked", orderId);
-          } else {
-            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-            await supabaseAdmin
-              .from("course_payments")
-              .update({
-                status: gatewayStatus || "pending",
-                gateway_response: statusJson,
-              })
-              .eq("order_id", orderId);
-            console.log("[zapupi-webhook] not paid", orderId, gatewayStatus);
-          }
-        } catch (e) {
-          console.error("[zapupi-webhook] handler error", e);
-        }
-
-        // Always 200 to prevent retry storm
-        return new Response("ok");
-      },
-    },
-  },
+  server: { handlers: { POST: async ({ request }) => {
+    // ZapUPI has no documented signature. Independently verify using merchant credentials before any privileged access.
+    if (!process.env['ZAPUPI_TOKEN_KEY'] || !process.env['ZAPUPI_SECRET_KEY']) return new Response("Unavailable", { status: 503 });
+    try {
+      const raw = await request.text();
+      if (raw.length > 16384) return new Response("Too large", { status: 413 });
+      const body = request.headers.get("content-type")?.includes("application/json") ? JSON.parse(raw) : Object.fromEntries(new URLSearchParams(raw));
+      const payload = z.object({ order_id: orderIdSchema }).safeParse(body);
+      if (!payload.success) return new Response("Invalid order", { status: 400 });
+      const { providerRequest, reconcilePayment } = await import("@/lib/course-payments.server");
+      const response = await providerRequest("zapupi", "/order-status", { order_id: payload.data.order_id });
+      const authoritative = z.object({ status: z.literal("success"), data: z.object({ order_id: orderIdSchema, amount: z.union([z.string(), z.number()]), status: z.string() }) }).parse(response);
+      if (authoritative.data.order_id !== payload.data.order_id) return new Response("Invalid order", { status: 400 });
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: payment, error } = await supabaseAdmin.from("course_payments").select("order_id,course_id,provider,provider_payment_id,amount_inr,currency,unlocked").eq("order_id", payload.data.order_id).eq("provider", "zapupi").maybeSingle();
+      if (error) throw error;
+      if (!payment) return new Response("ok");
+      // Validate amount and order binding even for repeat callbacks; reconcile is atomic and idempotent.
+      verifiedPayment(payment, response);
+      await reconcilePayment(payment);
+      return new Response("ok");
+    } catch { return new Response("Verification unavailable", { status: 503 }); }
+  } } },
 });

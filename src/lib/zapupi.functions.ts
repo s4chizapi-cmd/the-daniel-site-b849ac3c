@@ -1,182 +1,71 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHost, getRequestHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { orderIdSchema, parseCoursePrice, providerSchema, secureCheckoutUrl } from "./payment-verification";
 
-const ZAPUPI_BASE = "https://pay.zapupi.com";
+export const paymentAvailability = createServerFn({ method: "GET" }).handler(async () => ({
+  zapupi: Boolean(process.env['ZAPUPI_TOKEN_KEY'] && process.env['ZAPUPI_SECRET_KEY']),
+  oxapay: Boolean(process.env['OXAPAY_MERCHANT_API_KEY']),
+}));
 
-function parseInr(price: string | number | null | undefined): number {
-  if (price == null) return 0;
-  if (typeof price === "number") return price;
-  const cleaned = price.replace(/[^\d.]/g, "");
-  const n = parseFloat(cleaned);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function originFromRequest(): string {
-  const proto = getRequestHeader("x-forwarded-proto") ?? "https";
-  const host = getRequestHost();
-  return `${proto}://${host}`;
-}
-
-async function zapupiCreateOrder(body: Record<string, unknown>) {
-  const res = await fetch(`${ZAPUPI_BASE}/api/create-order`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const text = await res.text();
-  let json: any;
-  try { json = JSON.parse(text); } catch { json = { raw: text }; }
-  return { ok: res.ok, json };
-}
-
-async function zapupiOrderStatus(orderId: string, zapKey: string) {
-  const res = await fetch(`${ZAPUPI_BASE}/api/order-status`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ zap_key: zapKey, order_id: orderId }),
-  });
-  const text = await res.text();
-  let json: any;
-  try { json = JSON.parse(text); } catch { json = { raw: text }; }
-  return { ok: res.ok, json };
-}
-
-/** Create a ZapUPI checkout order for a course and return its payment URL. */
 export const createCoursePaymentOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { course_id: string; customer_mobile?: string }) => {
-    if (!input?.course_id || typeof input.course_id !== "string") {
-      throw new Error("course_id is required");
-    }
-    return {
-      course_id: input.course_id,
-      customer_mobile: (input.customer_mobile ?? "").replace(/\D/g, "").slice(0, 10),
-    };
-  })
+  .inputValidator((input: unknown) => z.object({
+    course_id: z.string().uuid(), provider: providerSchema,
+    customer_mobile: z.string().regex(/^[6-9]\d{9}$/).optional(),
+  }).parse(input))
   .handler(async ({ data, context }) => {
-    const zapKey = process.env.ZAPUPI_ZAP_KEY;
-    if (!zapKey) throw new Error("Payment gateway not configured");
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const userId = context.userId;
-
-    // Already enrolled? Block duplicate purchase
-    const { data: existing } = await supabaseAdmin
-      .from("enrollments")
-      .select("course_id")
-      .eq("user_id", userId)
-      .eq("course_id", data.course_id)
-      .maybeSingle();
+    const { credentials, providerRequest } = await import("./course-payments.server");
+    credentials(data.provider);
+    if (data.provider === "zapupi" && !data.customer_mobile) throw new Error("Enter a valid Indian mobile number");
+    const { data: existing, error: enrollmentError } = await context.supabase.from("enrollments").select("id").eq("user_id", context.userId).eq("course_id", data.course_id).maybeSingle();
+    if (enrollmentError) throw new Error("Could not check course access");
     if (existing) throw new Error("You already own this course");
-
-    // Server-side amount lookup — never trust client
-    const { data: course, error: courseErr } = await supabaseAdmin
-      .from("courses")
-      .select("id,title,price,is_active")
-      .eq("id", data.course_id)
-      .maybeSingle();
-    if (courseErr || !course) throw new Error("Course not found");
-    if (!course.is_active) throw new Error("Course is not available");
-    const amount = parseInr(course.price as any);
-    if (amount <= 0) throw new Error("Invalid course price");
-
+    const { data: course, error } = await context.supabase.from("courses").select("id,title,price,is_active").eq("id", data.course_id).maybeSingle();
+    if (error || !course || !course.is_active) throw new Error("Course is not available");
+    const amount = parseCoursePrice(course.price);
+    if (amount <= 0 || (data.provider === "zapupi" && !Number.isInteger(amount))) throw new Error("This course needs a valid INR price");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const orderId = `COURSE_${crypto.randomUUID().replace(/-/g, "")}`;
-    const mobile = (data.customer_mobile && data.customer_mobile.length >= 10)
-      ? data.customer_mobile
-      : "9999999999";
-
-    const origin = originFromRequest();
-    const returnBase = `${origin}/payment/return?order_id=${orderId}`;
-
-    // Pre-insert pending row so we have a record even if gateway fails
-    const { error: insErr } = await supabaseAdmin.from("course_payments").insert({
-      user_id: userId,
-      course_id: course.id,
-      order_id: orderId,
-      amount_inr: amount,
-      status: "pending",
-      customer_mobile: mobile,
+    const origin = "https://influenix.site";
+    const returnUrl = `${origin}/payment/return?order_id=${orderId}`;
+    const { error: insertError } = await supabaseAdmin.from("course_payments").insert({
+      user_id: context.userId, course_id: course.id, order_id: orderId,
+      amount_inr: amount, currency: "INR", provider: data.provider,
+      customer_mobile: data.customer_mobile ?? null,
     });
-    if (insErr) throw new Error(`Could not start payment: ${insErr.message}`);
-
-    const { ok, json } = await zapupiCreateOrder({
-      zap_key: zapKey,
-      order_id: orderId,
-      amount: amount.toFixed(2),
-      customer_mobile: mobile,
-      remark: `Course: ${course.title}`,
-      webhook_url: `${origin}/api/public/zapupi-webhook`,
-      success_url: `${returnBase}&status=success`,
-      failed_url: `${returnBase}&status=failed`,
-      timeout_url: `${returnBase}&status=timeout`,
-      redirect_url: `${returnBase}&status=success`,
-    });
-
-    const paymentUrl: string | undefined = json?.payment_url || json?.data?.payment_url;
-    if (!ok || (json?.status && json.status !== "success") || !paymentUrl) {
-      await supabaseAdmin
-        .from("course_payments")
-        .update({ status: "failed", gateway_response: json })
-        .eq("order_id", orderId);
-      throw new Error(json?.message || "Could not create payment order");
+    if (insertError) throw new Error("Could not start payment");
+    try {
+      const response = await providerRequest(data.provider, data.provider === "oxapay" ? "/invoice" : "/create-order", data.provider === "oxapay" ? {
+        amount, currency: "INR", order_id: orderId, lifetime: 60,
+        callback_url: `${origin}/api/public/oxapay-webhook`, return_url: returnUrl,
+        description: course.title, under_paid_coverage: 0,
+      } : {
+        amount, order_id: orderId, custumer_mobile: data.customer_mobile ?? "",
+        redirect_url: returnUrl, remark: course.title,
+      });
+      const envelope = z.object({ status: z.union([z.string(), z.number()]), payment_url: z.string().optional(), order_id: z.string().optional(), data: z.object({ payment_url: z.string(), track_id: z.union([z.string(), z.number()]) }).optional() }).parse(response);
+      if (data.provider === "oxapay" ? envelope.status !== 200 || !envelope.data : envelope.status !== "success" || envelope.order_id !== orderId) throw new Error("Could not create payment order");
+      const paymentUrl = secureCheckoutUrl(data.provider === "oxapay" ? envelope.data?.payment_url : envelope.payment_url, data.provider);
+      const { error: updateError } = await supabaseAdmin.from("course_payments").update({
+        payment_url: paymentUrl, provider_payment_id: envelope.data ? String(envelope.data.track_id) : orderId,
+      }).eq("order_id", orderId);
+      if (updateError) throw new Error("Could not save payment reference");
+      return { order_id: orderId, payment_url: paymentUrl };
+    } catch {
+      await supabaseAdmin.from("course_payments").update({ status: "failed" }).eq("order_id", orderId).eq("unlocked", false);
+      throw new Error("Could not start checkout. Please try again later.");
     }
-
-    await supabaseAdmin
-      .from("course_payments")
-      .update({ payment_url: paymentUrl, gateway_response: json })
-      .eq("order_id", orderId);
-
-    return { order_id: orderId, payment_url: paymentUrl };
   });
 
-/** Verify an order via ZapUPI and unlock the course if paid. Safe fallback if webhook missed. */
 export const syncCoursePayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { order_id: string }) => {
-    if (!input?.order_id) throw new Error("order_id is required");
-    return { order_id: input.order_id };
-  })
+  .inputValidator((input: unknown) => z.object({ order_id: orderIdSchema }).parse(input))
   .handler(async ({ data, context }) => {
-    const zapKey = process.env.ZAPUPI_ZAP_KEY;
-    if (!zapKey) throw new Error("Payment gateway not configured");
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: payment, error: pErr } = await supabaseAdmin
-      .from("course_payments")
-      .select("user_id, course_id, unlocked, status")
-      .eq("order_id", data.order_id)
-      .maybeSingle();
-    if (pErr || !payment) throw new Error("Order not found");
-    if (payment.user_id !== context.userId) throw new Error("Not your order");
-
-    if (payment.unlocked) {
-      return { unlocked: true, course_id: payment.course_id, status: "success" as const };
-    }
-
-    const { json } = await zapupiOrderStatus(data.order_id, zapKey);
-    const inner = json?.data ?? json ?? {};
-    const gatewayStatus = String(inner?.status ?? json?.status ?? "").toLowerCase();
-
-    if (gatewayStatus === "success" || gatewayStatus === "paid") {
-      const { data: rpc, error: rpcErr } = await supabaseAdmin.rpc("unlock_course_zapupi", {
-        p_order_id: data.order_id,
-        p_txn_id: inner?.txn_id ?? null,
-        p_utr: inner?.utr ?? null,
-        p_gateway_response: json,
-      });
-      if (rpcErr) throw new Error(rpcErr.message);
-      return { unlocked: true, course_id: payment.course_id, status: "success" as const, result: rpc };
-    }
-
-    // Update local status mirror for visibility
-    if (gatewayStatus && gatewayStatus !== payment.status) {
-      await supabaseAdmin
-        .from("course_payments")
-        .update({ status: gatewayStatus, gateway_response: json })
-        .eq("order_id", data.order_id);
-    }
-
-    return { unlocked: false, course_id: payment.course_id, status: gatewayStatus || "pending" };
+    const { data: payment, error } = await context.supabase.from("course_payments")
+      .select("order_id,course_id,provider,provider_payment_id,amount_inr,currency,unlocked")
+      .eq("order_id", data.order_id).eq("user_id", context.userId).maybeSingle();
+    if (error || !payment) throw new Error("Order not found for your account");
+    const { reconcilePayment } = await import("./course-payments.server");
+    return reconcilePayment(payment);
   });

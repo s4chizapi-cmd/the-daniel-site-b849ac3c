@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, XCircle, Loader2, Clock } from "lucide-react";
 import { syncCoursePayment } from "@/lib/zapupi.functions";
+import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 
 type Status = "verifying" | "success" | "failed" | "timeout" | "pending";
 
@@ -26,9 +29,11 @@ export const Route = createFileRoute("/payment/return")({
 });
 
 function PaymentReturnPage() {
-  const { order_id, status: gatewayStatus } = useSearch({ from: "/payment/return" });
+  const { order_id } = useSearch({ from: "/payment/return" });
   const navigate = useNavigate();
   const sync = useServerFn(syncCoursePayment);
+  const queryClient = useQueryClient();
+  const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<Status>("verifying");
   const [message, setMessage] = useState("Verifying your payment...");
 
@@ -39,24 +44,33 @@ function PaymentReturnPage() {
       return;
     }
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let checks = 0;
+    setState("verifying");
 
     const verify = async () => {
       try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          if (!cancelled) { setState("pending"); setMessage("Sign in with the account used to purchase this course, then check again."); }
+          return;
+        }
         const res = await sync({ data: { order_id } });
         if (cancelled) return;
         if (res?.unlocked) {
           setState("success");
           setMessage("Payment confirmed. Course unlocked!");
-          setTimeout(() => navigate({ to: "/dashboard" }), 1800);
-        } else if (gatewayStatus === "timeout") {
-          setState("timeout");
-          setMessage("Payment timed out. If you were charged, please contact support.");
-        } else if (gatewayStatus === "failed") {
+          sessionStorage.removeItem("influenix_pending_order");
+          await queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes(user.id) });
+          if (!cancelled) timer = setTimeout(() => { if (!cancelled) void navigate({ to: "/dashboard" }); }, 1800);
+        } else if (res.status === "failed") {
           setState("failed");
-          setMessage("Payment failed or was cancelled. You can try again.");
+          setMessage("Payment has not completed. If you were charged, check again or contact support.");
         } else {
           setState("pending");
-          setMessage("Payment is still being processed. Refresh in a minute or check your dashboard.");
+          setMessage("Waiting for payment confirmation. Crypto may take longer while the network confirms your transaction.");
+          checks += 1;
+          if (checks < 24) timer = setTimeout(() => { if (!cancelled) void verify(); }, 5000);
         }
       } catch (e: any) {
         if (cancelled) return;
@@ -66,15 +80,15 @@ function PaymentReturnPage() {
     };
 
     void verify();
-    return () => { cancelled = true; };
-  }, [order_id, gatewayStatus, sync, navigate]);
+    return () => { cancelled = true; if (timer) clearTimeout(timer); };
+  }, [order_id, sync, navigate, queryClient, attempt]);
 
   const icon = {
     verifying: <Loader2 className="w-10 h-10 text-primary animate-spin" />,
-    success: <CheckCircle2 className="w-10 h-10 text-emerald-500" />,
-    failed: <XCircle className="w-10 h-10 text-red-500" />,
-    timeout: <Clock className="w-10 h-10 text-amber-500" />,
-    pending: <Loader2 className="w-10 h-10 text-amber-500 animate-spin" />,
+    success: <CheckCircle2 className="w-10 h-10 text-primary" />,
+    failed: <XCircle className="w-10 h-10 text-destructive" />,
+    timeout: <Clock className="w-10 h-10 text-muted-foreground" />,
+    pending: <Loader2 className="w-10 h-10 text-muted-foreground animate-spin" />,
   }[state];
 
   return (
@@ -90,19 +104,20 @@ function PaymentReturnPage() {
         </h1>
         <p className="text-sm text-muted-foreground mb-8">{message}</p>
         <div className="flex flex-col gap-3">
-          <button
+          {state !== "success" && <Button variant="outline" onClick={() => setAttempt((value) => value + 1)}>Check payment again</Button> }
+          <Button
             onClick={() => navigate({ to: "/dashboard" })}
             className="w-full py-3 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold tracking-[0.2em] uppercase"
           >
             Go to Dashboard
-          </button>
+          </Button>
           {state !== "success" && (
-            <button
+            <Button
               onClick={() => navigate({ to: "/" })}
               className="w-full py-3 rounded-lg border border-border text-[11px] font-bold tracking-[0.2em] uppercase text-muted-foreground hover:text-foreground"
             >
               Back to Home
-            </button>
+            </Button>
           )}
         </div>
         {order_id && (

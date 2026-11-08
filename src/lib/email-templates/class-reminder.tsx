@@ -47,7 +47,7 @@ const Email = ({ name }: Props) => (
           </Section>
 
           <Section style={{ textAlign: 'center', margin: '32px 0 8px' }}>
-            <Button href="https://theabhi.life/dashboard" style={cta}>
+            <Button href="https://influenix.site/dashboard" style={cta}>
               Join the Live Class →
             </Button>
           </Section>

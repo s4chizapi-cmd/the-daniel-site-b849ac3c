@@ -22,6 +22,13 @@
       "when": 1793986177740,
       "tag": "0002_course_modules_and_reading_lessons",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794117998537,
+      "tag": "0003_verified_dual_gateway_course_payments",
+      "breakpoints": true
     }
   ]
 }

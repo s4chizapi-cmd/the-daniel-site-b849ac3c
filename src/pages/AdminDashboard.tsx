@@ -7,10 +7,11 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import UsersTab from "@/components/admin/UsersTab";
 import EmailBroadcastTab from "@/components/admin/EmailBroadcastTab";
 import LearningTab from "@/components/admin/LearningTab";
+import PaymentsTab from "@/components/admin/PaymentsTab";
 
 const LiveRoom = lazy(() => import("@/components/LiveRoom"));
 
-type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "requests" | "users" | "email" | "learning" | "settings";
+type Tab = "courses" | "live_classes" | "videos" | "products" | "youtube" | "payments" | "users" | "email" | "learning" | "settings";
 
 const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "courses", label: "Courses", icon: BookOpen },
@@ -18,6 +19,7 @@ const tabs: { key: Tab; label: string; icon: ElementType }[] = [
   { key: "videos", label: "Videos", icon: Video },
   { key: "youtube", label: "YouTube", icon: Youtube },
   { key: "products", label: "Products", icon: Package },
+  { key: "payments", label: "Payments", icon: CreditCard },
   { key: "users", label: "Users", icon: Users },
   { key: "email", label: "Email", icon: Mail },
   { key: "learning", label: "Modules & Assignments", icon: ClipboardList },
@@ -63,14 +65,6 @@ const AdminDashboard = () => {
   const { data: videos } = useQuery({ queryKey: ["admin_videos"], enabled: authState === "ok" && activeTab === "videos", queryFn: async () => { const { data } = await supabase.from("recorded_videos").select("*, courses(title)").order("created_at"); return data || []; } });
   const { data: products } = useQuery({ queryKey: ["admin_products"], enabled: authState === "ok" && activeTab === "products", queryFn: async () => { const { data } = await supabase.from("products").select("*").order("created_at"); return data || []; } });
   const { data: youtubeVideos } = useQuery({ queryKey: ["admin_youtube"], enabled: authState === "ok" && activeTab === "youtube", queryFn: async () => { const { data } = await supabase.from("youtube_videos").select("*").order("created_at"); return data || []; } });
-  const { data: requests } = useQuery({
-    queryKey: ["admin_requests"],
-    enabled: authState === "ok" && activeTab === "requests",
-    queryFn: async () => {
-      const { data } = await supabase.from("payment_requests").select("*, courses(title)").order("created_at", { ascending: false });
-      return data || [];
-    },
-  });
   const { data: siteSettings } = useQuery({
     queryKey: ["admin_settings"],
     enabled: authState === "ok" && activeTab === "settings",
@@ -80,10 +74,9 @@ const AdminDashboard = () => {
     },
   });
 
-  const getTableName = (): "courses" | "live_classes" | "products" | "recorded_videos" | "youtube_videos" | "payment_requests" | "site_settings" => {
+  const getTableName = (): "courses" | "live_classes" | "products" | "recorded_videos" | "youtube_videos" | "site_settings" => {
     if (activeTab === "videos") return "recorded_videos";
     if (activeTab === "youtube") return "youtube_videos";
-    if (activeTab === "requests") return "payment_requests";
     if (activeTab === "settings") return "site_settings";
     if (activeTab === "users") return "courses"; // unused for users tab
     return activeTab as "courses" | "live_classes" | "products";
@@ -115,36 +108,6 @@ const AdminDashboard = () => {
       queryClient.invalidateQueries({ queryKey: [activeTab] });
       setEditingId(null); setIsAdding(false); setFormData({});
       toast.success("Saved!");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  // Approve payment request: update status + create enrollment
-  const approveRequest = useMutation({
-    mutationFn: async (req: any) => {
-      const { error: updateError } = await supabase.from("payment_requests").update({ status: "approved" } as any).eq("id", req.id);
-      if (updateError) throw updateError;
-      const { error: enrollError } = await supabase.from("enrollments").insert({
-        user_id: req.user_id,
-        course_id: req.course_id,
-      } as any);
-      if (enrollError && !enrollError.message.includes("duplicate")) throw enrollError;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin_requests"] });
-      toast.success("Approved! User enrolled in course. ✅");
-    },
-    onError: (e: Error) => toast.error(e.message),
-  });
-
-  const rejectRequest = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("payment_requests").update({ status: "rejected" } as any).eq("id", id);
-      if (error) throw error;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin_requests"] });
-      toast.success("Request rejected.");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -683,85 +646,7 @@ const AdminDashboard = () => {
           <UsersTab courses={courses || []} />
         )}
 
-        {/* Payment Requests Tab */}
-        {activeTab === "requests" && (
-          <>
-            <h2 className="font-display text-2xl font-extrabold text-foreground mb-6">Payment Requests</h2>
-            <div className="space-y-3">
-              {(requests || []).map((req: any) => (
-                <div key={req.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-display font-bold text-foreground">{req.courses?.title || "Unknown Course"}</h4>
-                      <div className="mt-2 grid gap-1 text-sm text-muted-foreground">
-                        <span><strong>Name:</strong> {req.user_name}</span>
-                        <span><strong>Email:</strong> {req.user_email}</span>
-                        {req.user_phone && <span><strong>Phone:</strong> {req.user_phone}</span>}
-                        {req.telegram_username && <span><strong>Telegram:</strong> {req.telegram_username}</span>}
-                        <span><strong>Amount:</strong> {req.amount}</span>
-                        {req.payment_id && (
-                          <span className="break-all">
-                            <strong>Txn ID:</strong>{" "}
-                            <span className="font-mono text-foreground">{req.payment_id}</span>
-                            <button
-                              type="button"
-                              onClick={() => { navigator.clipboard?.writeText(req.payment_id); }}
-                              className="ml-2 text-xs text-primary hover:underline"
-                            >copy</button>
-                          </span>
-                        )}
-                        <span><strong>Date:</strong> {new Date(req.created_at).toLocaleString("en-IN")}</span>
-                      </div>
-                      {req.payment_screenshot_url && (
-                        <a
-                          href={req.payment_screenshot_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-block group"
-                        >
-                          <img
-                            src={req.payment_screenshot_url}
-                            alt="Payment screenshot"
-                            className="h-32 w-auto rounded-lg border border-border object-cover group-hover:opacity-90 transition"
-                          />
-                          <span className="block text-xs text-primary mt-1 group-hover:underline">View full screenshot →</span>
-                        </a>
-                      )}
-                    </div>
-                    <div className="flex flex-col items-end gap-2">
-                      <span className={`rounded-full px-3 py-1 text-xs font-bold capitalize flex items-center gap-1.5 ${
-                        req.status === "approved" ? "bg-accent/10 text-accent" :
-                        req.status === "rejected" ? "bg-destructive/10 text-destructive" :
-                        "bg-orange/10 text-orange"
-                      }`}>
-                        {req.status === "approved" ? <CheckCircle size={12} /> : req.status === "rejected" ? <XCircle size={12} /> : <Clock size={12} />}
-                        {req.status}
-                      </span>
-                      {req.status === "pending" && (
-                        <div className="flex gap-2 mt-2">
-                          <button onClick={() => approveRequest.mutate(req)} disabled={approveRequest.isPending}
-                            className="flex items-center gap-1.5 rounded-full bg-accent px-4 py-2 text-xs font-bold text-accent-foreground shadow-md transition-transform hover:scale-105 disabled:opacity-50">
-                            <CheckCircle size={14} /> {approveRequest.isPending ? "Approving..." : "Approve"}
-                          </button>
-                          <button onClick={() => rejectRequest.mutate(req.id)}
-                            className="flex items-center gap-1.5 rounded-full border border-destructive/30 bg-destructive/5 px-4 py-2 text-xs font-bold text-destructive transition-colors hover:bg-destructive/10">
-                            <XCircle size={14} /> Reject
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-
-              {(!requests || requests.length === 0) && (
-                <div className="rounded-2xl border border-border bg-card py-20 text-center shadow-card">
-                  <p className="text-muted-foreground">No payment requests yet. 📭</p>
-                </div>
-              )}
-            </div>
-          </>
-        )}
+        {activeTab === "payments" && <PaymentsTab />}
 
         {/* Settings Tab */}
         {activeTab === "settings" && (

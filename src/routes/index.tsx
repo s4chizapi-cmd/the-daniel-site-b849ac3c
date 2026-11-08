@@ -12,12 +12,14 @@ export const Route = createFileRoute("/")({
     const title = COURSES_TITLE;
     const description = COURSES_DESC;
     return {
+      links: [{ rel: "canonical", href: "https://influenix.site/" }],
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
+        { property: "og:url", content: "https://influenix.site/" },
         { name: "twitter:card", content: "summary" },
         { name: "twitter:title", content: title },
         { name: "twitter:description", content: description },
