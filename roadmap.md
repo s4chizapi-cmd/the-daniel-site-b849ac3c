@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [x] Convert the course website to a light theme with subtle glass surfaces, preserving the disconnected portfolio.
+
 - [x] Restore this project's existing course homepage in place of the personal portfolio without changing the disconnected Vercel site or course data.
 
 - [x] Measure homepage loading and inspect high-traffic query patterns.

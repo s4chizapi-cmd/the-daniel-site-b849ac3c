@@ -206,7 +206,7 @@ const UserDashboard = () => {
   return (
     <div className="min-h-screen bg-background">
       {/* Top bar */}
-      <div className="border-b border-white/10 bg-[#0a0a0a]/80 sticky top-0 z-30">
+      <div className="border-b border-border glass sticky top-0 z-30">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-4">
             <Link to="/" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
@@ -257,7 +257,7 @@ const UserDashboard = () => {
                     className={`shrink-0 px-5 py-3 rounded-xl border text-sm font-bold transition ${
                       activeCourse === e.course_id
                         ? "bg-primary text-primary-foreground border-primary shadow-lg"
-                        : "bg-white/[0.04] text-foreground border-white/10 hover:border-primary/50"
+                        : "bg-card text-foreground border-border hover:border-primary/50"
                     }`}
                   >
                     {e.courses?.title}
@@ -268,11 +268,11 @@ const UserDashboard = () => {
 
             {/* Active course content */}
             {currentCourse && (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] overflow-hidden mb-12">
+              <div className="rounded-2xl glass-card overflow-hidden mb-12">
                 {/* Course header */}
                 <div className="relative">
                   {currentCourse.image_url ? (
-                    <div className="h-40 sm:h-56 w-full overflow-hidden">
+                    <div className="relative h-40 sm:h-56 w-full overflow-hidden">
                       <img src={currentCourse.image_url} alt={currentCourse.title} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
                     </div>
@@ -422,7 +422,7 @@ const UserDashboard = () => {
                                 const pct = p && p.duration_seconds ? Math.min(100, (Number(p.position_seconds) / Number(p.duration_seconds)) * 100) : 0;
                                 const watched = p?.completed;
                                 return (
-                                  <div key={video.id} className="group rounded-xl border border-white/10 bg-white/[0.02] overflow-hidden hover:border-primary/40 transition">
+                                  <div key={video.id} className="group rounded-xl glass-card overflow-hidden hover:border-primary/40 transition">
                                     <button
                                       onClick={() => video.video_url && setPlayerVideo(video)}
                                       disabled={!video.video_url}
@@ -432,7 +432,7 @@ const UserDashboard = () => {
                                         <div className="relative aspect-video overflow-hidden">
                                            <img src={video.thumbnail_url} alt={video.title} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105" />
                                           {video.duration && (
-                                            <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-0.5 text-xs font-medium text-white">{video.duration}</span>
+                                            <span className="absolute bottom-2 right-2 rounded-md bg-media/80 px-2 py-0.5 text-xs font-medium text-media-foreground">{video.duration}</span>
                                           )}
                                           {watched && (
                                             <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-foreground">
@@ -440,17 +440,17 @@ const UserDashboard = () => {
                                             </span>
                                           )}
                                           {video.is_preview && (
-                                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-orange px-2 py-0.5 text-[10px] font-bold text-white">
+                                            <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-orange px-2 py-0.5 text-[10px] font-bold text-media-foreground">
                                               FREE PREVIEW
                                             </span>
                                           )}
-                                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-black/40 transition">
+                                          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 bg-media/40 transition">
                                             <div className="h-14 w-14 rounded-full bg-background/95 flex items-center justify-center shadow-xl">
                                               <Play size={24} className="text-primary ml-0.5" fill="currentColor" />
                                             </div>
                                           </div>
                                           {pct > 0 && !watched && (
-                                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-black/40">
+                                            <div className="absolute bottom-0 left-0 right-0 h-1 bg-media/40">
                                               <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
                                             </div>
                                           )}
@@ -500,7 +500,7 @@ const UserDashboard = () => {
 
                   {activeTab === "content" && subTab === "syllabus" && (
                     currentCourse.pdf_url ? (
-                      <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 flex flex-col sm:flex-row items-center gap-4">
+                      <div className="rounded-xl glass-card p-6 flex flex-col sm:flex-row items-center gap-4">
                         <div className="h-16 w-16 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                           <FileText size={28} className="text-primary" />
                         </div>
@@ -520,7 +520,7 @@ const UserDashboard = () => {
             )}
           </>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-16 text-center mb-12">
+          <div className="rounded-2xl glass-card py-16 text-center mb-12">
             <BookOpen size={48} className="mx-auto text-muted-foreground mb-4" />
             <h3 className="font-display text-lg font-bold text-foreground mb-2">No courses yet</h3>
             <p className="text-sm text-muted-foreground mb-4">Browse our catalog and enroll in your first course.</p>
@@ -537,7 +537,7 @@ const UserDashboard = () => {
         {requests && requests.length > 0 ? (
           <div className="space-y-3">
             {requests.map((req: any) => (
-              <div key={req.id} className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div key={req.id} className="rounded-2xl glass-card p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex-1 min-w-0">
                   <h4 className="font-display font-bold text-foreground">{req.courses?.title}</h4>
                   <p className="text-sm text-muted-foreground mt-0.5">Amount: {req.amount || req.courses?.price}</p>
@@ -554,7 +554,7 @@ const UserDashboard = () => {
             ))}
           </div>
         ) : (
-          <div className="rounded-2xl border border-white/10 bg-white/[0.03] py-12 text-center">
+          <div className="rounded-2xl glass-card py-12 text-center">
             <p className="text-muted-foreground">No payment requests yet.</p>
           </div>
         )}
@@ -575,7 +575,7 @@ const UserDashboard = () => {
 };
 
 const StatCard = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: number | string }) => (
-  <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+  <div className="rounded-2xl glass-card p-4 sm:p-5">
     <div className="flex min-w-0 flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3">
       <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
         {icon}

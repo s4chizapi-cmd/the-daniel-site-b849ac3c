@@ -45,7 +45,7 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = fal
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/70 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-foreground/20 backdrop-blur-sm overflow-y-auto"
           onClick={onClose}
         >
           <motion.div
@@ -152,7 +152,7 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = fal
                   </>
                 )}
                 {isUnlocked && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-500">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-green/15 px-3 py-1 text-xs font-bold text-green">
                     <CheckCircle2 size={12} /> Enrolled
                   </span>
                 )}
@@ -160,7 +160,7 @@ const CourseDetailModal = ({ course, isOpen, onClose, onEnroll, isUnlocked = fal
               {isUnlocked ? (
                 <button
                   onClick={() => navigate("/dashboard")}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-emerald-500 text-white text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-green text-primary-foreground text-sm font-bold tracking-wider uppercase shadow-lg hover:scale-[1.02] active:scale-95 transition"
                 >
                   Open Dashboard <ArrowRight size={16} />
                 </button>

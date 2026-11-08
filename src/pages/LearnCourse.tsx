@@ -138,11 +138,11 @@ export default function LearnCourse() {
     );
   }
 
-  const card = "rounded-2xl border border-white/10 bg-white/[0.03]";
+  const card = "rounded-lg glass-card";
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-background/95">
+      <header className="sticky top-0 z-30 border-b border-border glass">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-3">
           <Link to="/dashboard" className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
             <ArrowLeft size={16} /> Dashboard
@@ -166,7 +166,7 @@ export default function LearnCourse() {
               const md = m.items.filter((l) => doneSet.has(l.id)).length;
               const open = !!openMods[m.name];
               return (
-                <div key={m.name} className="rounded-xl border border-white/5">
+                <div key={m.name} className="rounded-xl border border-border">
                   <button onClick={() => setOpenMods((s) => ({ ...s, [m.name]: !open }))}
                     className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left text-sm font-semibold">
                     <span className="truncate">Module {mi + 1}: {m.name}</span>
@@ -200,7 +200,7 @@ export default function LearnCourse() {
         <section className="order-1 min-w-0 space-y-5 lg:order-2">
           <div className={`${card} overflow-hidden`}>
             {lesson?.lesson_type === "reading" ? (
-              <article className="max-h-[70vh] overflow-y-auto border-b border-white/10 p-5 sm:p-8">
+              <article className="max-h-[70vh] overflow-y-auto border-b border-border p-5 sm:p-8">
                 <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-primary"><BookOpen size={14} /> Reading</p>
                 <h2 className="font-display text-2xl font-bold sm:text-3xl">{lesson.title}</h2>
                 <div className="mt-4 whitespace-pre-line text-[15px] leading-relaxed text-muted-foreground">{lesson.reading_content}</div>
@@ -219,7 +219,7 @@ export default function LearnCourse() {
             </button>
             )}
 
-            <div className="flex overflow-x-auto border-b border-white/10">
+            <div className="flex overflow-x-auto border-b border-border">
               {([
                 ["overview", "Overview", LayoutDashboard], ["notes", "Notes", StickyNote], ["assignments", "Assignments", ClipboardList],
                 ["resources", "Resources", FolderOpen], ["qna", "Q&A", MessageCircleQuestion],
@@ -238,7 +238,7 @@ export default function LearnCourse() {
                   <p className="whitespace-pre-line text-sm text-muted-foreground">{lesson.description || "No description for this lesson."}</p>
                   <div className="flex flex-wrap gap-3">
                     <button onClick={markComplete}
-                      className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold ${doneSet.has(lesson.id) ? "border-primary bg-primary/10 text-primary" : "border-white/15 hover:border-primary"}`}>
+                      className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold ${doneSet.has(lesson.id) ? "border-primary bg-primary/10 text-primary" : "border-border hover:border-primary"}`}>
                       <CheckCircle2 size={15} /> {doneSet.has(lesson.id) ? "Completed" : "Mark as Completed"}
                     </button>
                     {nextLesson && (
@@ -262,7 +262,7 @@ export default function LearnCourse() {
               <p className="mb-3 flex items-center gap-2 font-display font-bold"><Radio size={16} className="text-primary" /> Live Classes</p>
               <div className="grid gap-3 sm:grid-cols-2">
                 {live.slice(0, 4).map((c: any) => (
-                  <div key={c.id} className="flex items-center gap-3 rounded-xl border border-white/5 p-3">
+                  <div key={c.id} className="flex items-center gap-3 rounded-xl border border-border p-3">
                     {c.thumbnail_url ? <img src={c.thumbnail_url} alt="" className="h-12 w-20 shrink-0 rounded-lg object-cover" /> : <Video className="shrink-0 text-primary" />}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{c.title}</p>
@@ -351,7 +351,7 @@ function NotesPanel({ userId, courseId, lesson, ordered }: { userId: string; cou
       <div>
         <label htmlFor="note" className="text-sm font-semibold">New note {lesson && <span className="text-muted-foreground">· {lesson.title}</span>}</label>
         <textarea id="note" value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Write the main points from this lesson…"
-          className="mt-2 w-full rounded-xl border border-white/10 bg-background p-3 text-sm outline-none focus:border-primary" />
+          className="mt-2 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary" />
         <button onClick={save} disabled={busy || !text.trim()} className="mt-2 rounded-full gradient-cta px-5 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
           {busy ? "Saving…" : "Save Note"}
         </button>
@@ -359,7 +359,7 @@ function NotesPanel({ userId, courseId, lesson, ordered }: { userId: string; cou
       {notes.length === 0 ? <p className="text-sm text-muted-foreground">No notes yet.</p> : (
         <div className="grid gap-3 sm:grid-cols-2">
           {notes.map((n: any) => (
-            <div key={n.id} className="rounded-xl border border-white/10 p-4">
+            <div key={n.id} className="rounded-xl border border-border p-4">
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div><p className="text-sm font-bold">{titleOf(n.video_id)}</p><p className="text-[11px] text-muted-foreground">{new Date(n.created_at).toLocaleDateString()}</p></div>
                 <button onClick={() => remove(n.id)} aria-label="Delete note" className="text-muted-foreground hover:text-destructive"><Trash2 size={14} /></button>
@@ -402,7 +402,7 @@ function AssignmentsPanel({ user, assignments }: { user: any; assignments: any[]
         const s = subs.find((x: any) => x.assignment_id === a.id);
         const v = answers[a.id] || { answer: "", link: "" };
         return (
-          <div key={a.id} className="rounded-xl border border-white/10 p-4">
+          <div key={a.id} className="rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="font-display font-bold">{a.title}</p>
               {a.due_date && <span className="text-xs text-muted-foreground">Due {new Date(a.due_date).toLocaleDateString()}</span>}
@@ -413,14 +413,14 @@ function AssignmentsPanel({ user, assignments }: { user: any; assignments: any[]
                 <p className="font-semibold text-primary">{s.status === "reviewed" ? "Reviewed" : "Submitted"}</p>
                 <p className="mt-1 whitespace-pre-line text-muted-foreground">{s.answer}</p>
                 {s.link_url && <a href={s.link_url} target="_blank" rel="noreferrer" className="mt-1 block truncate text-xs text-primary underline">{s.link_url}</a>}
-                {s.feedback && <p className="mt-2 border-t border-white/10 pt-2"><b>Feedback:</b> {s.feedback}</p>}
+                {s.feedback && <p className="mt-2 border-t border-border pt-2"><b>Feedback:</b> {s.feedback}</p>}
               </div>
             ) : (
               <div className="mt-3 space-y-2">
                 <textarea value={v.answer} onChange={(e) => setAnswers((x) => ({ ...x, [a.id]: { ...v, answer: e.target.value } }))} rows={4} placeholder="Write your answer here…" aria-label="Your answer"
-                  className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary" />
                 <input value={v.link} onChange={(e) => setAnswers((x) => ({ ...x, [a.id]: { ...v, link: e.target.value } }))} placeholder="File link (Google Drive, Docs…) — optional" aria-label="File link"
-                  className="w-full rounded-xl border border-white/10 bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
+                  className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary" />
                 <button onClick={() => submit(a.id)} disabled={busy === a.id || !v.answer.trim()} className="inline-flex items-center gap-2 rounded-full gradient-cta px-5 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
                   <Send size={14} /> {busy === a.id ? "Submitting…" : "Submit Assignment"}
                 </button>
@@ -441,13 +441,13 @@ function ResourcesPanel({ lesson, course, ordered }: { lesson: any; course: any;
   return (
     <div className="space-y-4">
       {lesson?.notes && (
-        <div className="rounded-xl border border-white/10 p-4">
+        <div className="rounded-xl border border-border p-4">
           <p className="mb-1 text-sm font-bold">Lesson notes</p>
           <p className="whitespace-pre-line text-sm text-muted-foreground">{lesson.notes}</p>
         </div>
       )}
       {items.length === 0 ? <p className="text-sm text-muted-foreground">No resources yet.</p> : items.map((r, i) => (
-        <a key={i} href={r.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-white/10 p-3 hover:border-primary">
+        <a key={i} href={r.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-xl border border-border p-3 hover:border-primary">
           <FolderOpen size={18} className="shrink-0 text-primary" />
           <div className="min-w-0"><p className="truncate text-sm font-semibold">{r.label}</p><p className="truncate text-xs text-muted-foreground">{r.from}</p></div>
         </a>
@@ -479,13 +479,13 @@ function QnaPanel({ user, courseId, lesson }: { user: any; courseId: string; les
     <div className="space-y-4">
       <div>
         <textarea value={q} onChange={(e) => setQ(e.target.value)} rows={3} placeholder="Ask your question about this lesson…" aria-label="Your question"
-          className="w-full rounded-xl border border-white/10 bg-background p-3 text-sm outline-none focus:border-primary" />
+          className="w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary" />
         <button onClick={ask} disabled={busy || !q.trim()} className="mt-2 inline-flex items-center gap-2 rounded-full gradient-cta px-5 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50">
           <Send size={14} /> {busy ? "Sending…" : "Ask Question"}
         </button>
       </div>
       {list.length === 0 ? <p className="text-sm text-muted-foreground">No questions yet.</p> : list.map((x: any) => (
-        <div key={x.id} className="rounded-xl border border-white/10 p-4 text-sm">
+        <div key={x.id} className="rounded-xl border border-border p-4 text-sm">
           <p className="font-semibold">{x.question}</p>
           <p className="mt-2 text-muted-foreground">{x.answer ? <><b className="text-primary">Answer:</b> {x.answer}</> : "Waiting for reply…"}</p>
         </div>
