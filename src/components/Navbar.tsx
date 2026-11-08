@@ -220,7 +220,7 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 border-t border-border glass lg:hidden shadow-elevated">
+        <div className="absolute top-full left-0 right-0 border-t border-border bg-popover backdrop-blur-sm lg:hidden shadow-elevated">
           <div className="flex flex-col px-6 py-8 gap-6">
             {navLinks.map((link) => (
               <button

@@ -272,7 +272,7 @@ const UserDashboard = () => {
                 {/* Course header */}
                 <div className="relative">
                   {currentCourse.image_url ? (
-                    <div className="h-40 sm:h-56 w-full overflow-hidden">
+                    <div className="relative h-40 sm:h-56 w-full overflow-hidden">
                       <img src={currentCourse.image_url} alt={currentCourse.title} className="w-full h-full object-cover" />
                       <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
                     </div>

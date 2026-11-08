@@ -202,6 +202,7 @@
 @utility luxury-line { height: 1px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--primary) 20%, transparent), transparent); }
 @utility gradient-gold { background: var(--gradient-gold); }
 @utility gradient-cta { background: var(--gradient-gold); }
+@utility gradient-accent { background: var(--accent); }
 @utility text-gradient {
   background-image: var(--gradient-text);
   background-clip: text;
