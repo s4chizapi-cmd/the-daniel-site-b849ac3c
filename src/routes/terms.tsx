@@ -10,9 +10,9 @@ export const Route = createFileRoute("/terms")({
       { name: "description", content: "Review INFLUENIX terms of service and usage conditions covering our courses, tools, live classes, and community services." },
       { property: "og:title", content: "Terms of Service | INFLUENIX" },
       { property: "og:description", content: "Terms of service and usage conditions for INFLUENIX courses and tools." },
-      { property: "og:url", content: "https://theabhi.life/terms" },
+      { property: "og:url", content: "https://influenix.site/terms" },
     ],
-    links: [{ rel: "canonical", href: "https://theabhi.life/terms" }],
+    links: [{ rel: "canonical", href: "https://influenix.site/terms" }],
   }),
   component: Terms,
 });

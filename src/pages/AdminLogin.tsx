@@ -64,7 +64,7 @@ const AdminLogin = () => {
             <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Email</label>
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required
               className="mt-2 w-full border border-border bg-secondary px-4 py-3 text-sm text-foreground outline-none focus:border-primary transition-colors"
-              placeholder="admin@theabhi.life" />
+              placeholder="admin@influenix.site" />
           </div>
           <div>
             <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Password</label>

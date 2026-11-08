@@ -10,9 +10,9 @@ export const Route = createFileRoute("/refund-policy")({
       { name: "description", content: "Read INFLUENIX refund policy for courses and services, including eligibility, process, and non-refundable items." },
       { property: "og:title", content: "Refund Policy | INFLUENIX" },
       { property: "og:description", content: "Refund eligibility, process, and non-refundable items for INFLUENIX courses and services." },
-      { property: "og:url", content: "https://theabhi.life/refund-policy" },
+      { property: "og:url", content: "https://influenix.site/refund-policy" },
     ],
-    links: [{ rel: "canonical", href: "https://theabhi.life/refund-policy" }],
+    links: [{ rel: "canonical", href: "https://influenix.site/refund-policy" }],
   }),
   component: RefundPolicy,
 });

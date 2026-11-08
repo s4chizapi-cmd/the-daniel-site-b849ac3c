@@ -10,9 +10,9 @@ export const Route = createFileRoute("/faq")({
       { name: "description", content: "Answers to common INFLUENIX questions about courses, payments, refunds, and support." },
       { property: "og:title", content: "FAQ | INFLUENIX" },
       { property: "og:description", content: "Common questions about INFLUENIX courses, payments, refunds, and support." },
-      { property: "og:url", content: "https://theabhi.life/faq" },
+      { property: "og:url", content: "https://influenix.site/faq" },
     ],
-    links: [{ rel: "canonical", href: "https://theabhi.life/faq" }],
+    links: [{ rel: "canonical", href: "https://influenix.site/faq" }],
   }),
   component: FAQ,
 });
