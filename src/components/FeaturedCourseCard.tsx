@@ -60,12 +60,12 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
   const { days, hours, minutes, seconds, live } = useCountdown(LAUNCH_DATE);
 
   const features = [
-    { icon: Pencil, label: "Inside Editor" },
-    { icon: Smartphone, label: "IG + TikTok UI" },
-    { icon: Bot, label: "Botting Software" },
-    { icon: Globe2, label: "Country Switch" },
-    { icon: Zap, label: "Real Engagement" },
-    { icon: Flame, label: "Viral Hooks" },
+    { icon: Bot, label: "Create AI Influencer" },
+    { icon: Pencil, label: "AI Photos & Videos" },
+    { icon: Smartphone, label: "Instagram Growth" },
+    { icon: Zap, label: "Brand Deals" },
+    { icon: Globe2, label: "Fanvue & Subscriptions" },
+    { icon: Flame, label: "PDF + Prompt Pack" },
   ];
 
   return (
