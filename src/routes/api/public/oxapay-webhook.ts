@@ -3,8 +3,10 @@ import { z } from "zod";
 
 export const Route = createFileRoute("/api/public/oxapay-webhook")({
   server: { handlers: { POST: async ({ request }) => {
-    const key = process.env['OXAPAY_MERCHANT_API_KEY'];
-    if (!key) return new Response("Unavailable", { status: 503 });
+    const { credentials } = await import("@/lib/course-payments.server");
+    let key: string;
+    try { key = (await credentials("oxapay")).merchant; }
+    catch { return new Response("Unavailable", { status: 503 }); }
     const raw = await request.text();
     if (raw.length > 16384) return new Response("Too large", { status: 413 });
     const { validOxaPaySignature, reconcilePayment } = await import("@/lib/course-payments.server");

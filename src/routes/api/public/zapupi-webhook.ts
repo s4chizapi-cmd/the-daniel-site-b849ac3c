@@ -5,7 +5,6 @@ import { orderIdSchema, verifiedPayment } from "@/lib/payment-verification";
 export const Route = createFileRoute("/api/public/zapupi-webhook")({
   server: { handlers: { POST: async ({ request }) => {
     // ZapUPI has no documented signature. Independently verify using merchant credentials before any privileged access.
-    if (!process.env['ZAPUPI_TOKEN_KEY'] || !process.env['ZAPUPI_SECRET_KEY']) return new Response("Unavailable", { status: 503 });
     try {
       const raw = await request.text();
       if (raw.length > 16384) return new Response("Too large", { status: 413 });

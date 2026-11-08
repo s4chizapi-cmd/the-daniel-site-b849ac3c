@@ -1,17 +1,15 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { verifiedPayment, type ExpectedPayment, type PaymentProvider } from "./payment-verification";
+import { loadGateway, gatewayConfigured } from "./gateway-settings.server";
 
-export function credentials(provider: PaymentProvider) {
-  const merchant = process.env['OXAPAY_MERCHANT_API_KEY'];
-  const token = process.env['ZAPUPI_TOKEN_KEY'];
-  const secret = process.env['ZAPUPI_SECRET_KEY'];
-  if (provider === "oxapay" && !merchant) throw new Error("OxaPay is not configured yet");
-  if (provider === "zapupi" && (!token || !secret)) throw new Error("ZapUPI is not configured yet");
-  return { merchant: merchant ?? "", token: token ?? "", secret: secret ?? "" };
+export async function credentials(provider: PaymentProvider, requireEnabled = false) {
+  const settings = await loadGateway(provider);
+  if (!gatewayConfigured(provider, settings.keys) || (requireEnabled && !settings.enabled)) throw new Error("This payment method is unavailable");
+  return { merchant: settings.keys.merchant ?? "", token: settings.keys.token ?? "", secret: settings.keys.secret ?? "" };
 }
 
 export async function providerRequest(provider: PaymentProvider, path: string, body?: Record<string, string | number | boolean>) {
-  const keys = credentials(provider);
+  const keys = await credentials(provider);
   const oxapay = provider === "oxapay";
   const response = await fetch(`${oxapay ? "https://api.oxapay.com/v1/payment" : "https://api.zapupi.com/api"}${path}`, {
     method: body || !oxapay ? "POST" : "GET",
