@@ -29,6 +29,13 @@
       "when": 1794117998537,
       "tag": "0003_verified_dual_gateway_course_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794119463791,
+      "tag": "0004_private_gateway_credentials",
+      "breakpoints": true
     }
   ]
 }

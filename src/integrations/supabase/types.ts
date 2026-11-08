@@ -624,6 +624,30 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_gateway_credentials: {
+        Row: {
+          enabled: boolean
+          encrypted_credentials: string
+          provider: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          enabled?: boolean
+          encrypted_credentials: string
+          provider: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          enabled?: boolean
+          encrypted_credentials?: string
+          provider?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       payment_requests: {
         Row: {
           admin_note: string | null

@@ -8,3 +8,4 @@
 - Theme the course website through shared semantic tokens; keep video-player chrome on separate media tokens and limit backdrop filtering to navigation and overlays for performance.
 
 - Course payments use authenticated provider-specific checkout and authoritative status verification; only the service-role atomic unlock RPC grants paid enrollments, with matching order, amount, currency and provider reference. Never trust redirect status or API-envelope success.
+- Admin-managed payment credentials use AES-GCM with a server secret and provider-bound authenticated encryption in a service-role-only table; return only configured/enabled flags, never credential values. Disabled gateways stop new checkouts but continue verifying existing payments.
