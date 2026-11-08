@@ -15,7 +15,7 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
     customer_mobile: z.string().regex(/^[6-9]\d{9}$/).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {
-    const { credentials, providerRequest } = await import("./course-payments.server");
+    const { credentials, providerRequest, PaymentProviderError } = await import("./course-payments.server");
     const keys = await credentials(data.provider, true);
     if (data.provider === "zapupi" && !data.customer_mobile) throw new Error("Enter a valid Indian mobile number");
     const { data: existing, error: enrollmentError } = await context.supabase.from("enrollments").select("id").eq("user_id", context.userId).eq("course_id", data.course_id).maybeSingle();
@@ -55,8 +55,14 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
       }).eq("order_id", orderId);
       if (updateError) throw new Error("Could not save payment reference");
       return { order_id: orderId, payment_url: paymentUrl };
-    } catch {
+    } catch (error) {
+      console.error("Course checkout failed", {
+        provider: data.provider,
+        reason: error instanceof z.ZodError ? "invalid_provider_response" : error instanceof Error ? error.message : "unknown",
+        fields: error instanceof z.ZodError ? error.issues.map((issue) => issue.path.join(".")) : [],
+      });
       await supabaseAdmin.from("course_payments").update({ status: "failed" }).eq("order_id", orderId).eq("unlocked", false);
+      if (error instanceof PaymentProviderError) throw error;
       throw new Error("Could not start checkout. Please try again later.");
     }
   });

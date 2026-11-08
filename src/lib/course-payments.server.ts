@@ -3,6 +3,8 @@ import { verifiedPayment, type ExpectedPayment, type PaymentProvider } from "./p
 import { loadGateway, gatewayConfigured } from "./gateway-settings.server";
 import { zapRequestInit } from "./zapupi-api.server";
 
+export class PaymentProviderError extends Error {}
+
 export async function credentials(provider: PaymentProvider, requireEnabled = false) {
   const settings = await loadGateway(provider);
   if (!gatewayConfigured(provider, settings.keys) || (requireEnabled && !settings.enabled)) throw new Error("This payment method is unavailable");
@@ -21,7 +23,22 @@ export async function providerRequest(provider: PaymentProvider, path: string, b
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error("Payment provider is temporarily unavailable");
-  return response.json();
+  const result: unknown = await response.json();
+  if (!oxapay && result && typeof result === "object" && "status" in result && result.status !== "success") {
+    const message = "message" in result && typeof result.message === "string" ? result.message : "";
+    const category = /key|auth|credential|api detail/i.test(message) ? "authentication"
+      : /activat|suspend|block/i.test(message) ? "account_disabled"
+      : /upi|gateway|merchant|cashier|connect|setup/i.test(message) ? "gateway_setup"
+      : /amount/i.test(message) ? "amount"
+      : /balance/i.test(message) ? "balance" : "provider_rejected";
+    console.error("UPI request rejected", { category });
+    throw new PaymentProviderError(category === "authentication"
+      ? "UPI authentication was rejected. The site owner needs to check the saved Zap Key."
+      : category === "account_disabled" || category === "gateway_setup"
+        ? "UPI is not ready to accept payments. The site owner needs to check the payment account setup."
+        : "The UPI service rejected this request. Please contact the site owner to check the payment account setup.");
+  }
+  return result;
 }
 
 export async function reconcilePayment(payment: ExpectedPayment & { course_id: string; unlocked: boolean }, authoritativeResponse?: unknown) {

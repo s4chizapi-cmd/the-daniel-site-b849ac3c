@@ -1,5 +1,8 @@
 # Performance optimization
 
+- [x] Reproduced the reported signed-in UPI checkout failure: provider rejects order creation before returning a checkout link. Added credential-safe rejection diagnostics and actionable checkout errors.
+- [ ] Resolve provider-side UPI rejection — blocked on the owner checking ZapUPI account readiness/credential validity; checkout returns a generic invalid rejection, so the precise provider-side cause remains unverified.
+
 - [x] Add secure admin gateway key entry and on/off settings; verified signed-in save/readback, missing-key rejection, private storage grants and phone layout. Live payment testing still requires provider keys.
 
 - [x] Update UPI to official single Zap Key JSON authentication, backend environment secrets, Test/Live environment guards, and authenticated status verification for callbacks; test payments never enroll.
