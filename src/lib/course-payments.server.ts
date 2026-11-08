@@ -36,7 +36,9 @@ export async function providerRequest(provider: PaymentProvider, path: string, b
       ? "UPI authentication was rejected. The site owner needs to check the saved Zap Key."
       : category === "account_disabled" || category === "gateway_setup"
         ? "UPI is not ready to accept payments. The site owner needs to check the payment account setup."
-        : "The UPI service rejected this request. Please contact the site owner to check the payment account setup.");
+        : category === "balance"
+          ? "UPI payments are temporarily unavailable. Please try again later or pay with Crypto."
+          : "The UPI service rejected this request. Please contact the site owner to check the payment account setup.");
   }
   return result;
 }
