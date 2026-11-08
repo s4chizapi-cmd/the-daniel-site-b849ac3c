@@ -26,6 +26,8 @@ const infoSchema = z.object({
   track_id: z.union([z.string(), z.number()]).optional(),
   txn_id: z.string().optional(),
   utr: z.string().optional(),
+  environment: z.enum(["test", "cashier", "zappay"]).optional(),
+  pay_amount: z.union([z.string(), z.number()]).optional(),
 });
 
 /** Only inner transaction status is payment evidence, never API-envelope success. */
@@ -41,9 +43,14 @@ export function verifiedPayment(expected: ExpectedPayment, response: unknown) {
     throw new Error("Payment details do not match this order");
   }
   const status = info.status.toLowerCase();
-  const paid = expected.provider === "zapupi" ? status === "success" : status === "paid";
+  const test = expected.provider === "zapupi" && (info.environment === "test" || info.txn_id?.toUpperCase().startsWith("DUMMY") === true);
+  if (expected.provider === "zapupi" && !info.environment) throw new Error("Payment environment could not be verified");
+  if (expected.provider === "zapupi" && expected.provider_payment_id && expected.provider_payment_id !== expected.order_id && info.txn_id !== expected.provider_payment_id) throw new Error("Payment reference does not match this order");
+  if (expected.provider === "zapupi" && status === "success" && (Number(info.pay_amount) !== Number(expected.amount_inr) || !info.txn_id)) throw new Error("Actual payment amount could not be verified");
+  const paid = expected.provider === "zapupi" ? status === "success" && !test : status === "paid";
   return {
     paid,
+    test,
     status: paid ? "paid" : ["failed", "expired", "cancelled", "timeout"].includes(status) ? "failed" : "pending",
     proof: {
       status: paid ? "paid" : "pending", order_id: info.order_id,

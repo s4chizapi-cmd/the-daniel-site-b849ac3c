@@ -18,11 +18,11 @@ export const Route = createFileRoute("/api/public/zapupi-webhook")({
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const { data: payment, error } = await supabaseAdmin.from("course_payments").select("order_id,course_id,provider,provider_payment_id,amount_inr,currency,unlocked").eq("order_id", payload.data.order_id).eq("provider", "zapupi").maybeSingle();
       if (error) throw error;
-      if (!payment) return new Response("ok");
+      if (!payment) return Response.json({ status: "ok" });
       // Validate amount and order binding even for repeat callbacks; reconcile is atomic and idempotent.
       verifiedPayment(payment, response);
-      await reconcilePayment(payment);
-      return new Response("ok");
+      await reconcilePayment(payment, response);
+      return Response.json({ status: "ok" });
     } catch { return new Response("Verification unavailable", { status: 503 }); }
   } } },
 });

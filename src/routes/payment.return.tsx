@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-type Status = "verifying" | "success" | "failed" | "timeout" | "pending";
+type Status = "verifying" | "success" | "failed" | "timeout" | "pending" | "test";
 
 export const Route = createFileRoute("/payment/return")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -63,6 +63,9 @@ function PaymentReturnPage() {
           sessionStorage.removeItem("influenix_pending_order");
           await queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes(user.id) });
           if (!cancelled) timer = setTimeout(() => { if (!cancelled) void navigate({ to: "/dashboard" }); }, 1800);
+        } else if (res.status === "test") {
+          setState("test");
+          setMessage("Test payment verified. No course enrollment was granted.");
         } else if (res.status === "failed") {
           setState("failed");
           setMessage("Payment has not completed. If you were charged, check again or contact support.");
@@ -89,6 +92,7 @@ function PaymentReturnPage() {
     failed: <XCircle className="w-10 h-10 text-destructive" />,
     timeout: <Clock className="w-10 h-10 text-muted-foreground" />,
     pending: <Loader2 className="w-10 h-10 text-muted-foreground animate-spin" />,
+    test: <CheckCircle2 className="w-10 h-10 text-muted-foreground" />,
   }[state];
 
   return (
@@ -97,6 +101,7 @@ function PaymentReturnPage() {
         <div className="flex justify-center mb-6">{icon}</div>
         <h1 className="font-display text-2xl text-foreground mb-3">
           {state === "success" ? "Payment Successful" :
+           state === "test" ? "Test Payment Verified" :
            state === "failed" ? "Payment Failed" :
            state === "timeout" ? "Payment Timed Out" :
            state === "pending" ? "Payment Pending" :

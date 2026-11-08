@@ -1,33 +1,37 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { verifiedPayment, type ExpectedPayment, type PaymentProvider } from "./payment-verification";
 import { loadGateway, gatewayConfigured } from "./gateway-settings.server";
+import { zapRequestInit } from "./zapupi-api.server";
 
 export async function credentials(provider: PaymentProvider, requireEnabled = false) {
   const settings = await loadGateway(provider);
   if (!gatewayConfigured(provider, settings.keys) || (requireEnabled && !settings.enabled)) throw new Error("This payment method is unavailable");
-  return { merchant: settings.keys.merchant ?? "", token: settings.keys.token ?? "", secret: settings.keys.secret ?? "" };
+  return { merchant: settings.keys.merchant ?? "", zapKey: settings.keys.zapKey ?? "", mode: settings.keys.mode === "test" ? "test" as const : "live" as const };
 }
 
 export async function providerRequest(provider: PaymentProvider, path: string, body?: Record<string, string | number | boolean>) {
   const keys = await credentials(provider);
   const oxapay = provider === "oxapay";
-  const response = await fetch(`${oxapay ? "https://api.oxapay.com/v1/payment" : "https://api.zapupi.com/api"}${path}`, {
-    method: body || !oxapay ? "POST" : "GET",
-    headers: oxapay ? { "content-type": "application/json", merchant_api_key: keys.merchant } : { "content-type": "application/x-www-form-urlencoded" },
-    body: body || !oxapay ? (oxapay ? JSON.stringify(body) : new URLSearchParams({ token_key: keys.token, secret_key: keys.secret, ...Object.fromEntries(Object.entries(body ?? {}).map(([key, value]) => [key, String(value)])) }).toString()) : undefined,
+  const response = await fetch(`${oxapay ? "https://api.oxapay.com/v1/payment" : "https://pay.zapupi.com/api"}${path}`, {
+    ...(oxapay ? {
+      method: body ? "POST" : "GET",
+      headers: { "content-type": "application/json", merchant_api_key: keys.merchant },
+      body: body ? JSON.stringify(body) : undefined,
+    } : zapRequestInit(keys.zapKey, body ?? {})),
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error("Payment provider is temporarily unavailable");
   return response.json();
 }
 
-export async function reconcilePayment(payment: ExpectedPayment & { course_id: string; unlocked: boolean }) {
+export async function reconcilePayment(payment: ExpectedPayment & { course_id: string; unlocked: boolean }, authoritativeResponse?: unknown) {
   if (payment.unlocked) return { unlocked: true, course_id: payment.course_id, status: "success" };
   const provider = payment.provider;
   if (provider !== "zapupi" && provider !== "oxapay") throw new Error("Unknown payment provider");
   if (provider === "oxapay" && !payment.provider_payment_id) return { unlocked: false, course_id: payment.course_id, status: "pending" };
-  const response = await providerRequest(provider, provider === "oxapay" ? `/${encodeURIComponent(payment.provider_payment_id ?? "")}` : "/order-status", provider === "zapupi" ? { order_id: payment.order_id } : undefined);
+  const response = authoritativeResponse ?? await providerRequest(provider, provider === "oxapay" ? `/${encodeURIComponent(payment.provider_payment_id ?? "")}` : "/order-status", provider === "zapupi" ? { order_id: payment.order_id } : undefined);
   const verified = verifiedPayment(payment, response);
+  if (verified.test) return { unlocked: false, course_id: payment.course_id, status: "test" };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (verified.paid) {
     const { data, error } = await supabaseAdmin.rpc("unlock_verified_course_payment", {
