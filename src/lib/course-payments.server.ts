@@ -31,7 +31,7 @@ export async function providerRequest(provider: PaymentProvider, path: string, b
       : /upi|gateway|merchant|cashier|connect|setup/i.test(message) ? "gateway_setup"
       : /amount/i.test(message) ? "amount"
       : /balance/i.test(message) ? "balance" : "provider_rejected";
-    console.error("UPI request rejected", { category });
+    console.error("UPI request rejected", { category, providerMessage: message.slice(0, 200) });
     throw new PaymentProviderError(category === "authentication"
       ? "UPI authentication was rejected. The site owner needs to check the saved Zap Key."
       : category === "account_disabled" || category === "gateway_setup"
