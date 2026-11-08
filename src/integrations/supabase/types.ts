@@ -141,11 +141,14 @@ export type Database = {
           amount_inr: number
           course_id: string
           created_at: string
+          currency: string
           customer_mobile: string | null
           gateway_response: Json | null
           id: string
           order_id: string
           payment_url: string | null
+          provider: string
+          provider_payment_id: string | null
           status: string
           txn_id: string | null
           unlocked: boolean
@@ -157,11 +160,14 @@ export type Database = {
           amount_inr: number
           course_id: string
           created_at?: string
+          currency?: string
           customer_mobile?: string | null
           gateway_response?: Json | null
           id?: string
           order_id: string
           payment_url?: string | null
+          provider?: string
+          provider_payment_id?: string | null
           status?: string
           txn_id?: string | null
           unlocked?: boolean
@@ -173,11 +179,14 @@ export type Database = {
           amount_inr?: number
           course_id?: string
           created_at?: string
+          currency?: string
           customer_mobile?: string | null
           gateway_response?: Json | null
           id?: string
           order_id?: string
           payment_url?: string | null
+          provider?: string
+          provider_payment_id?: string | null
           status?: string
           txn_id?: string | null
           unlocked?: boolean
@@ -1089,6 +1098,10 @@ export type Database = {
           p_txn_id: string
           p_utr: string
         }
+        Returns: Json
+      }
+      unlock_verified_course_payment: {
+        Args: { p_order_id: string; p_provider: string; p_verified: Json }
         Returns: Json
       }
     }
