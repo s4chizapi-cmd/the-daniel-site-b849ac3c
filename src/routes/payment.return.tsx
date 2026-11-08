@@ -92,6 +92,7 @@ function PaymentReturnPage() {
     failed: <XCircle className="w-10 h-10 text-destructive" />,
     timeout: <Clock className="w-10 h-10 text-muted-foreground" />,
     pending: <Loader2 className="w-10 h-10 text-muted-foreground animate-spin" />,
+    test: <CheckCircle2 className="w-10 h-10 text-muted-foreground" />,
   }[state];
 
   return (
@@ -100,6 +101,7 @@ function PaymentReturnPage() {
         <div className="flex justify-center mb-6">{icon}</div>
         <h1 className="font-display text-2xl text-foreground mb-3">
           {state === "success" ? "Payment Successful" :
+           state === "test" ? "Test Payment Verified" :
            state === "failed" ? "Payment Failed" :
            state === "timeout" ? "Payment Timed Out" :
            state === "pending" ? "Payment Pending" :

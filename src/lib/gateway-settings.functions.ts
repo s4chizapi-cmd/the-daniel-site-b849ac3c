@@ -29,7 +29,7 @@ export const saveGatewaySettings = createServerFn({ method: "POST" })
    if (error || !admin) throw new Error("Admin access required");
    const { loadGateway, gatewayConfigured } = await import("./gateway-settings.server");
    const current = await loadGateway(data.provider);
-   const keys = data.provider === "oxapay"
+   const keys: Record<string, string> = data.provider === "oxapay"
      ? { merchant: data.merchant || current.keys.merchant || "" }
      : { zapKey: current.keys.zapKey ?? "", mode: data.mode };
    if (data.enabled && !gatewayConfigured(data.provider, keys)) throw new Error("Add the required keys before enabling payments");
