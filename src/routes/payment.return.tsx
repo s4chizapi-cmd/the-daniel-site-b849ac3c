@@ -14,7 +14,12 @@ type Status = "verifying" | "success" | "failed" | "timeout" | "pending" | "test
 
 export const Route = createFileRoute("/payment/return")({
   validateSearch: (search: Record<string, unknown>) => ({
-    order_id: (search.order_id as string) ?? "",
+    // ZapUPI appends its own order_id to our return URL, so the same value can arrive twice.
+    order_id: (() => {
+      const raw = search.order_id;
+      const ids = [...new Set((Array.isArray(raw) ? raw : [raw]).filter((v): v is string => typeof v === "string" && v.length > 0))];
+      return ids.length === 1 ? ids[0] : "";
+    })(),
     status: (search.status as string) ?? "",
   }),
   head: () => ({ meta: [
