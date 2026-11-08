@@ -1,21 +1,22 @@
 import { decryptGatewayCredentials } from "./gateway-crypto.server";
 import type { PaymentProvider } from "./payment-verification";
 
+// A saved empty key is a removal tombstone, not permission to restore an environment key.
+export function resolveGatewayKeys(provider: PaymentProvider, saved: Record<string, string> | null, fallback: string): Record<string, string> {
+  if (provider === "zapupi") return {
+    zapKey: saved && Object.hasOwn(saved, "zapKey") ? saved.zapKey : fallback,
+    mode: saved?.mode === "test" ? "test" : "live",
+  };
+  return { merchant: saved ? saved.merchant ?? "" : fallback };
+}
+
 export async function loadGateway(provider: PaymentProvider) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await supabaseAdmin.from("payment_gateway_credentials").select("encrypted_credentials,enabled").eq("provider", provider).maybeSingle();
   if (error) throw new Error("Payment settings unavailable");
-  if (provider === "zapupi") {
-    const settings = data ? decryptGatewayCredentials(provider, data.encrypted_credentials) : {};
-    return { enabled: data?.enabled ?? true, stored: Boolean(data), keys: {
-      zapKey: process.env['ZAPUPI_ZAP_KEY'] ?? "",
-      mode: settings.mode === "test" ? "test" : "live",
-    } };
-  }
-  if (data) return { enabled: data.enabled, stored: true, keys: decryptGatewayCredentials(provider, data.encrypted_credentials) };
-  return { enabled: true, stored: false, keys: {
-    merchant: process.env['OXAPAY_MERCHANT_API_KEY'] ?? "",
-  } };
+  const saved = data ? decryptGatewayCredentials(provider, data.encrypted_credentials) : null;
+  const fallback = (provider === "zapupi" ? process.env['ZAPUPI_ZAP_KEY'] : process.env['OXAPAY_MERCHANT_API_KEY']) ?? "";
+  return { enabled: data?.enabled ?? true, stored: Boolean(data), keys: resolveGatewayKeys(provider, saved, fallback) };
 }
 export function gatewayConfigured(provider: PaymentProvider, keys: Record<string, string>) {
   return provider === "oxapay" ? Boolean(keys.merchant) : Boolean(keys.zapKey);

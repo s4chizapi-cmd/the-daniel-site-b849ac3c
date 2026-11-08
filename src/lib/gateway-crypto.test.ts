@@ -1,8 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { encryptGatewayCredentials, decryptGatewayCredentials } from "./gateway-crypto.server";
-import { gatewayConfigured } from "./gateway-settings.server";
+import { gatewayConfigured, resolveGatewayKeys } from "./gateway-settings.server";
 afterEach(() => vi.unstubAllEnvs());
 describe("secure admin payment settings", () => {
+ for (const provider of ["zapupi", "oxapay"] as const) {
+  const field = provider === "zapupi" ? "zapKey" : "merchant";
+  it(`${provider} replaces the old key with the admin's new key`, () => {
+   expect(resolveGatewayKeys(provider, { [field]: "new-test-only" }, "old-test-only")[field]).toBe("new-test-only");
+  });
+  it(`${provider} removal never reactivates an environment key`, () => {
+   const keys = resolveGatewayKeys(provider, { [field]: "" }, "old-test-only");
+   expect(keys[field]).toBe("");
+   expect(gatewayConfigured(provider, keys)).toBe(false);
+  });
+ }
+ it("preserves existing environment UPI key for legacy mode-only settings", () => {
+  expect(resolveGatewayKeys("zapupi", { mode: "test" }, "test-only")).toEqual({ zapKey: "test-only", mode: "test" });
+ });
  it("encrypts credentials and binds them to their provider", () => {
   vi.stubEnv("PAYMENT_SETTINGS_ENCRYPTION_KEY", "synthetic-test-only-encryption-key");
   const input = { merchant: "synthetic-test-only-credential" };
