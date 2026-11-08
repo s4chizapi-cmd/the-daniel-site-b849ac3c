@@ -12,6 +12,7 @@ import {
   Smartphone,
   Lock,
 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useNavigate } from "@/lib/router-compat";
 
 
@@ -74,13 +75,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
       transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="relative mb-16 group"
     >
-      <div className="relative rounded-[2rem] overflow-hidden border border-white/10 bg-gradient-to-b from-[#1a1a1a] to-[#0a0a0a] shadow-2xl">
-        {/* Ambient glows */}
-        <div className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 bg-purple-600/15 blur-[100px] rounded-full" />
-        <div className="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 bg-pink-600/15 blur-[100px] rounded-full" />
-
+      <div className="relative rounded-lg overflow-hidden glass-card">
         {/* THUMBNAIL */}
-        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-black">
+        <div className="relative w-full aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-muted">
           {course.image_url ? (
             <img
               src={course.image_url}
@@ -90,17 +87,17 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
               decoding="async"
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/40 via-fuchsia-500/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/40 via-secondary to-transparent" />
           )}
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#0a0a0a] via-[#0a0a0a]/60 to-transparent pointer-events-none" />
-          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#0a0a0a]/70 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-card via-card/60 to-transparent pointer-events-none" />
+          <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-card/70 to-transparent pointer-events-none" />
 
           {isUnlocked && (
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-white text-[10px] font-bold tracking-[0.25em] uppercase">
+              <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/50 border border-border text-foreground text-[10px] font-bold tracking-[0.25em] uppercase">
                 <span className="relative flex h-1.5 w-1.5">
-                  <span className="absolute inline-flex h-full w-full rounded-full bg-fuchsia-400 opacity-75 animate-ping" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
+                  <span className="absolute inline-flex h-full w-full rounded-full bg-primary opacity-75 animate-ping" />
+                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
                 </span>
                 Unlocked
               </span>
@@ -108,16 +105,16 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
           )}
 
           <div className="absolute top-4 right-4">
-            <Sparkles size={18} className="text-fuchsia-300/80 animate-pulse" />
+            <Sparkles size={18} className="text-primary animate-pulse" />
           </div>
         </div>
 
         {/* CONTENT */}
         <div className="relative p-5 sm:p-8 md:p-12">
           {/* Title */}
-          <h3 className="font-display text-[28px] sm:text-5xl md:text-6xl font-light text-white leading-[1.02] tracking-[-0.02em] mb-6 sm:mb-10">
+          <h3 className="font-display text-[28px] sm:text-5xl md:text-6xl font-light text-foreground leading-[1.02] tracking-normal mb-6 sm:mb-10">
             {course.title.split(" ").slice(0, -1).join(" ")}{" "}
-            <span className="italic font-normal bg-gradient-to-r from-[#f5e6c8] via-[#e8c789] to-[#c9a14a] bg-clip-text text-transparent">
+            <span className="italic font-normal text-primary">
               {course.title.split(" ").slice(-1)}
             </span>
           </h3>
@@ -125,8 +122,8 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
           {/* What's Inside */}
           <div className="mb-7 sm:mb-12">
             <div className="flex items-center gap-3 mb-4 sm:mb-5">
-              <span className="h-px w-6 bg-gradient-to-r from-[#c9a14a]/60 to-transparent" />
-              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-[#c9a14a]/80 font-medium">
+              <span className="h-px w-6 bg-gradient-to-r from-primary/60 to-transparent" />
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-primary font-medium">
                 The Curriculum
               </p>
             </div>
@@ -134,9 +131,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
               {features.map(({ icon: Icon, label }) => (
                 <span
                   key={label}
-                  className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-full bg-gradient-to-b from-white/[0.06] to-white/[0.02] border border-white/[0.08] text-white/85 text-[11px] sm:text-[13px] font-light tracking-wide flex items-center gap-2 hover:border-[#c9a14a]/40 hover:text-white transition-all duration-500"
+                  className="px-3 sm:px-4 py-2.5 sm:py-3 rounded-full bg-gradient-to-b from-card to-secondary/50 border border-border text-muted-foreground text-[11px] sm:text-[13px] font-light tracking-wide flex items-center gap-2 hover:border-primary/40 hover:text-primary transition-all duration-500"
                 >
-                  <Icon size={13} className="text-[#c9a14a]/80 shrink-0" />
+                  <Icon size={13} className="text-primary shrink-0" />
                   <span className="truncate">{label}</span>
                 </span>
               ))}
@@ -147,8 +144,8 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
           {!live && (
             <div className="mb-7 sm:mb-12">
               <div className="flex items-center gap-3 mb-4 sm:mb-6">
-                <span className="h-px w-6 bg-gradient-to-r from-[#c9a14a]/60 to-transparent" />
-                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-[#c9a14a]/80 font-medium">
+                <span className="h-px w-6 bg-gradient-to-r from-primary/60 to-transparent" />
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.35em] text-primary font-medium">
                   Doors Open In
                 </p>
               </div>
@@ -161,13 +158,13 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
                 ].map((t) => (
                   <div
                     key={t.l}
-                    className="relative flex flex-col items-center justify-center py-4 sm:py-6 rounded-xl sm:rounded-2xl bg-gradient-to-b from-white/[0.04] to-transparent border border-white/[0.07] overflow-hidden"
+                    className="relative flex flex-col items-center justify-center py-4 sm:py-6 rounded-xl sm:rounded-2xl bg-gradient-to-b from-secondary/50 to-transparent border border-border overflow-hidden"
                   >
-                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#c9a14a]/30 to-transparent" />
-                    <span className="font-display text-2xl sm:text-4xl font-light text-white tabular-nums tracking-tight">
+                    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+                    <span className="font-display text-2xl sm:text-4xl font-light text-foreground tabular-nums tracking-tight">
                       {String(t.v).padStart(2, "0")}
                     </span>
-                    <span className="mt-1 sm:mt-2 text-[8px] sm:text-[9px] uppercase tracking-[0.25em] text-white/40 font-medium">
+                    <span className="mt-1 sm:mt-2 text-[8px] sm:text-[9px] uppercase tracking-[0.25em] text-muted-foreground font-medium">
                       {t.l}
                     </span>
                   </div>
@@ -184,9 +181,9 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
               "Private Community — Network with creators",
               "Step-by-Step Method — Zero guesswork",
             ].map((f) => (
-              <div key={f} className="flex items-center gap-2 text-[11px] sm:text-[13px] text-white/50">
-                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-emerald-500/40 flex items-center justify-center bg-emerald-500/10">
-                  <CheckCircle2 size={10} className="text-emerald-400" />
+              <div key={f} className="flex items-center gap-2 text-[11px] sm:text-[13px] text-muted-foreground">
+                <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full border border-green/30 flex items-center justify-center bg-green/10">
+                  <CheckCircle2 size={10} className="text-green" />
                 </div>
                 {f}
               </div>
@@ -194,16 +191,16 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
           </div>
 
           {/* Footer: price + CTAs */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-5 sm:gap-6 pt-6 sm:pt-10 border-t border-white/[0.06]">
+          <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-5 sm:gap-6 pt-6 sm:pt-10 border-t border-border">
             {!isUnlocked && (
               <div className="flex items-baseline gap-3 sm:gap-5">
-                <span className="font-display text-3xl sm:text-5xl text-white tracking-tight">{course.price}</span>
+                <span className="font-display text-3xl sm:text-5xl text-foreground tracking-tight">{course.price}</span>
                 {course.original_price && (
                   <div className="flex flex-col items-start gap-0.5">
-                    <span className="text-sm sm:text-base text-white/25 line-through decoration-1">
+                    <span className="text-sm sm:text-base text-muted-foreground line-through decoration-1">
                       {course.original_price}
                     </span>
-                    <span className="text-[10px] sm:text-[11px] font-bold text-emerald-400 tracking-wider uppercase">
+                    <span className="text-[10px] sm:text-[11px] font-bold text-green tracking-wider uppercase">
                       Save 50%
                     </span>
                   </div>
@@ -213,47 +210,47 @@ const FeaturedCourseCard = ({ course, onOpen, onEnroll, isUnlocked = false, isLo
 
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto ml-auto">
               {isUnlocked ? (
-                <button
+                <Button size="lg"
                   type="button"
                   onClick={() => navigate("/dashboard")}
-                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-primary rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-card"
                 >
-                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
-                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-black whitespace-nowrap">
+                  <div className="absolute inset-0 bg-primary-foreground opacity-0 group-hover/btn:opacity-20 transition-opacity" />
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-primary-foreground whitespace-nowrap">
                     Open Dashboard
                     <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
                   </span>
-                </button>
+                </Button>
               ) : isLoggedIn ? (
-                <button
+                <Button size="lg"
                   type="button"
                   onClick={() => onEnroll(course)}
-                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-12 py-3.5 sm:py-4 bg-primary rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-card"
                 >
-                  <div className="absolute inset-0 bg-white opacity-0 group-hover/btn:opacity-20 transition-opacity" />
-                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-black whitespace-nowrap">
+                  <div className="absolute inset-0 bg-primary-foreground opacity-0 group-hover/btn:opacity-20 transition-opacity" />
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] text-primary-foreground whitespace-nowrap">
                     Enroll Now
                     <ArrowRight size={14} className="transition-transform group-hover/btn:translate-x-1" />
                   </span>
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button size="lg"
                   type="button"
                   onClick={() => navigate("/auth")}
-                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-10 py-3.5 sm:py-4 bg-gradient-to-r from-[#fefeff] to-[#fec7ff] rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-[0_0_40px_-10px_rgba(254,199,255,0.3)]"
+                  className="flex-1 sm:flex-none group/btn relative px-6 sm:px-10 py-3.5 sm:py-4 bg-primary rounded-xl sm:rounded-2xl overflow-hidden transition-all hover:scale-[1.03] active:scale-95 shadow-card"
                 >
-                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-black whitespace-nowrap">
+                  <span className="relative flex items-center justify-center gap-2 text-[11px] sm:text-xs font-black uppercase tracking-[0.18em] text-primary-foreground whitespace-nowrap">
                     <Lock size={14} /> Login to Buy
                   </span>
-                </button>
+                </Button>
               )}
               {!isUnlocked && (
-                <button
+                <Button size="lg"
                   onClick={() => onOpen(course)}
-                  className="px-5 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-white/[0.03] border border-white/[0.08] text-white/70 text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] hover:bg-white/[0.07] hover:text-white hover:border-white/20 transition-all"
+                  className="px-5 sm:px-10 py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-secondary/50 border border-border text-muted-foreground text-[11px] sm:text-xs font-black uppercase tracking-[0.2em] hover:bg-secondary/50 hover:text-primary hover:border-border transition-all"
                 >
                   View Syllabus
-                </button>
+                </Button>
               )}
             </div>
           </div>

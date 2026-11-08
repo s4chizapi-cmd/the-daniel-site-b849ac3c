@@ -129,7 +129,7 @@ const Navbar = () => {
   };
 
   return (
-    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-background/95 border-b border-border shadow-[0_4px_24px_rgba(0,0,0,0.02)]" : "bg-transparent"} py-4`}>
+    <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "glass border-b border-border" : "glass border-b border-transparent"} py-4`}>
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 sm:px-8">
         <button onClick={() => scrollTo("#home")} className="flex items-center gap-2.5 text-left group">
           <img src={logoAsset.url} alt="INFLUENIX" className="h-7 w-7 rounded-full border border-border object-cover transition-transform group-hover:scale-105" />
@@ -155,7 +155,7 @@ const Navbar = () => {
                 onClick={() => setDropdownOpen(!dropdownOpen)}
                 className="flex items-center gap-2.5 group"
               >
-                <div className="h-9 w-9 rounded-full border border-white/10 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                <div className="h-9 w-9 rounded-full border border-border bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
                   {user.user_metadata?.avatar_url ? (
                     <img src={user.user_metadata.avatar_url} alt="Profile" className="h-full w-full object-cover" />
                   ) : (
@@ -170,15 +170,15 @@ const Navbar = () => {
               </button>
 
               {dropdownOpen && (
-                <div className="absolute right-0 mt-3 w-56 rounded-2xl border border-white/10 bg-[#0a0a0a]/98 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)] overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
-                  <div className="px-5 py-4 border-b border-white/5">
+                <div className="absolute right-0 mt-3 w-56 rounded-2xl border border-border bg-popover shadow-elevated shadow-card overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                  <div className="px-5 py-4 border-b border-border">
                     <p className="text-[12px] text-muted-foreground uppercase tracking-wider">Account</p>
                   </div>
                   <div className="p-2">
                     <Link
                       to={isAdmin ? "/admin/dashboard" : "/dashboard"}
                       onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-card hover:text-foreground transition-colors"
                     >
                       <Crown size={15} className="text-primary" />
                       {isAdmin ? "Admin Console" : "Dashboard"}
@@ -186,14 +186,14 @@ const Navbar = () => {
                     <Link
                       to="/profile"
                       onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-card hover:text-foreground transition-colors"
                     >
                       <UserCircle size={15} className="text-primary" />
                       Profile & Settings
                     </Link>
                     <button
                       onClick={handleLogout}
-                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
+                      className="w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] text-foreground/80 hover:bg-card hover:text-red-400 transition-colors text-left"
                     >
                       <LogOut size={15} className="text-red-400/70" />
                       Sign Out
@@ -220,7 +220,7 @@ const Navbar = () => {
       </div>
 
       {isOpen && (
-        <div className="absolute top-full left-0 right-0 border-t border-border bg-background/98 lg:hidden shadow-2xl">
+        <div className="absolute top-full left-0 right-0 border-t border-border glass lg:hidden shadow-elevated">
           <div className="flex flex-col px-6 py-8 gap-6">
             {navLinks.map((link) => (
               <button
@@ -235,7 +235,7 @@ const Navbar = () => {
             {user ? (
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3 mb-1">
-                  <div className="h-10 w-10 rounded-full border border-white/10 bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
+                  <div className="h-10 w-10 rounded-full border border-border bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center overflow-hidden">
                     {user.user_metadata?.avatar_url ? (
                       <img src={user.user_metadata.avatar_url} alt="Profile" className="h-full w-full object-cover" />
                     ) : (
@@ -250,7 +250,7 @@ const Navbar = () => {
                 <Link
                   to={isAdmin ? "/admin/dashboard" : "/dashboard"}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-card hover:text-foreground transition-colors"
                 >
                   <Crown size={16} className="text-primary" />
                   {isAdmin ? "Admin Console" : "Dashboard"}
@@ -258,14 +258,14 @@ const Navbar = () => {
                 <Link
                   to="/profile"
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-foreground transition-colors"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-card hover:text-foreground transition-colors"
                 >
                   <UserCircle size={16} className="text-primary" />
                   Profile & Settings
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-white/5 hover:text-red-400 transition-colors text-left"
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[14px] font-medium text-foreground/80 hover:bg-card hover:text-red-400 transition-colors text-left"
                 >
                   <LogOut size={16} className="text-red-400/70" />
                   Sign Out

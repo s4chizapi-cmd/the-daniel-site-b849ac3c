@@ -167,7 +167,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                               </span>
                             )}
                             {isUnlocked(c.id) && (
-                              <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
+                              <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-green text-primary-foreground text-[10px] font-bold tracking-[0.2em] uppercase shadow-lg">
                                 Unlocked
                               </span>
                             )}
@@ -189,7 +189,7 @@ const Courses = ({ userId = null, enrolledCourseIds = [] }: CoursesProps) => {
                                 </div>
                               )}
                               {isUnlocked(c.id) && (
-                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-500 text-[10px] font-bold tracking-[0.2em] uppercase">
+                                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green/15 text-green text-[10px] font-bold tracking-[0.2em] uppercase">
                                   Unlocked
                                 </span>
                               )}

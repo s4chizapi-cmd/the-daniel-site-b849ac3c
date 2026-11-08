@@ -107,11 +107,11 @@ export default function LiveJoinCard({ cls }: { cls: Cls }) {
       state === "live" ? "border-destructive/40 shadow-[0_0_0_3px_hsl(var(--destructive)/0.08)]" : "border-border hover:border-primary/30"
     }`}>
       {cls.thumbnail_url && (
-        <div className="relative aspect-video w-full overflow-hidden bg-black">
+        <div className="relative aspect-video w-full overflow-hidden bg-muted">
           <img src={cls.thumbnail_url} alt={cls.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
           {state === "live" && (
             <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-destructive px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-destructive-foreground shadow-lg">
-              <span className="h-1.5 w-1.5 rounded-full bg-white animate-pulse" /> Live
+              <span className="h-1.5 w-1.5 rounded-full bg-destructive-foreground animate-pulse" /> Live
             </span>
           )}
         </div>

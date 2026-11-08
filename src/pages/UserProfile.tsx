@@ -148,12 +148,7 @@ const UserProfile = () => {
 
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-foreground">
-      {/* Luxury gradient backdrop */}
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-40 -left-40 h-[500px] w-[500px] rounded-full bg-primary/10 blur-[120px]" />
-        <div className="absolute top-1/3 -right-40 h-[400px] w-[400px] rounded-full bg-white/5 blur-[120px]" />
-      </div>
+    <div className="min-h-screen bg-background text-foreground">
 
       <div className="mx-auto max-w-2xl px-5 py-8 sm:py-12">
         {/* Header */}
@@ -171,14 +166,14 @@ const UserProfile = () => {
         </div>
 
         {/* Hero card */}
-        <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent p-8 sm:p-10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.6)]">
+        <div className="relative overflow-hidden rounded-3xl border border-border bg-card p-8 sm:p-10 shadow-card">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 text-center sm:text-left">
             <div className="relative group">
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
-                className="h-24 w-24 rounded-2xl border border-white/15 bg-gradient-to-br from-primary/30 to-primary/5 flex items-center justify-center overflow-hidden shadow-[0_12px_40px_-8px_rgba(0,0,0,0.6)] relative"
+                className="h-24 w-24 rounded-2xl border border-border bg-gradient-to-br from-primary/30 to-primary/5 flex items-center justify-center overflow-hidden shadow-card relative"
                 aria-label="Change profile photo"
               >
                 {avatarUrl ? (
@@ -186,11 +181,11 @@ const UserProfile = () => {
                 ) : (
                   <span className="text-3xl font-display font-bold text-primary">{initial}</span>
                 )}
-                <span className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="absolute inset-0 flex items-center justify-center bg-media/60 opacity-0 group-hover:opacity-100 transition-opacity">
                   {uploadingAvatar ? (
-                    <Loader2 size={20} className="text-white animate-spin" />
+                    <Loader2 size={20} className="text-media-foreground animate-spin" />
                   ) : (
-                    <Camera size={20} className="text-white" />
+                    <Camera size={20} className="text-media-foreground" />
                   )}
                 </span>
               </button>
@@ -201,14 +196,14 @@ const UserProfile = () => {
                 className="hidden"
                 onChange={handleAvatarUpload}
               />
-              <div className="absolute -bottom-1.5 -right-1.5 h-6 w-6 rounded-full bg-emerald-500 border-2 border-[#0a0a0a]" />
+              <div className="absolute -bottom-1.5 -right-1.5 h-6 w-6 rounded-full bg-emerald-500 border-2 border-background" />
             </div>
             <div className="flex-1 min-w-0">
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                 {displayName || "Member"}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground truncate">{user?.email}</p>
-              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium tracking-wider uppercase text-foreground/80">
+              <div className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] font-medium tracking-wider uppercase text-foreground/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 Verified Member
               </div>
@@ -217,7 +212,7 @@ const UserProfile = () => {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingAvatar}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 hover:bg-white/10 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/90 transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card hover:bg-card px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/90 transition-colors disabled:opacity-60"
                 >
                   {uploadingAvatar ? <Loader2 size={12} className="animate-spin" /> : <Camera size={12} />}
                   {uploadingAvatar ? "Uploading" : avatarUrl ? "Change Photo" : "Upload Photo"}
@@ -227,7 +222,7 @@ const UserProfile = () => {
                     type="button"
                     onClick={handleAvatarRemove}
                     disabled={uploadingAvatar}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-transparent hover:bg-red-500/10 hover:border-red-500/30 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/70 hover:text-red-400 transition-colors disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-transparent hover:bg-red-500/10 hover:border-red-500/30 px-3 py-1.5 text-[11px] font-medium tracking-wider uppercase text-foreground/70 hover:text-red-400 transition-colors disabled:opacity-60"
                   >
                     <Trash2 size={12} /> Remove
                   </button>
@@ -239,8 +234,8 @@ const UserProfile = () => {
         </div>
 
         {/* Settings */}
-        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 overflow-hidden">
-          <div className="px-7 py-5 border-b border-white/5">
+        <div className="mt-6 rounded-3xl border border-border bg-card shadow-card overflow-hidden">
+          <div className="px-7 py-5 border-b border-border">
             <h2 className="font-display text-lg font-semibold">Basic Settings</h2>
             <p className="mt-1 text-xs text-muted-foreground">Update your personal information</p>
           </div>
@@ -255,7 +250,7 @@ const UserProfile = () => {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Your name"
-                className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+                className="w-full rounded-xl border border-border bg-background px-4 py-3 text-[15px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
               />
             </div>
 
@@ -267,7 +262,7 @@ const UserProfile = () => {
                 type="email"
                 value={user?.email || ""}
                 disabled
-                className="w-full rounded-xl border border-white/5 bg-black/20 px-4 py-3 text-[15px] text-foreground/60 cursor-not-allowed"
+                className="w-full rounded-xl border border-border bg-muted px-4 py-3 text-[15px] text-foreground/60 cursor-not-allowed"
               />
               <p className="mt-1.5 text-[11px] text-muted-foreground/70">Email cannot be changed</p>
             </div>
@@ -281,7 +276,7 @@ const UserProfile = () => {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-white to-white/90 px-5 py-3.5 text-[14px] font-semibold text-black hover:shadow-[0_12px_32px_-8px_rgba(255,255,255,0.3)] transition-all disabled:opacity-60"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3.5 text-[14px] font-semibold text-primary-foreground hover:shadow-card transition-all disabled:opacity-60"
             >
               {saving ? <Loader2 size={16} className="animate-spin" /> : saved ? <Check size={16} /> : <Save size={16} />}
               {saving ? "Saving..." : saved ? "Saved" : "Save Changes"}
@@ -290,7 +285,7 @@ const UserProfile = () => {
         </div>
 
         {/* Danger zone */}
-        <div className="mt-6 rounded-3xl border border-white/10 bg-[#111]/60 overflow-hidden">
+        <div className="mt-6 rounded-3xl border border-border bg-card shadow-card overflow-hidden">
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-between px-7 py-5 hover:bg-red-500/5 transition-colors group"
