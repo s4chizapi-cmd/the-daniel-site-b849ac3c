@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [ ] Add secure admin gateway key entry and on/off settings; verify storage and checkout availability.
+
 - [ ] Activate and verify automatic course payments — blocked on OxaPay Merchant API Key, ZapUPI Token Key and Secret Key, and publishing.
 - [x] Replace manual checkout with verified UPI/crypto payment wiring and update course-site domain links.
 - [x] Remove payment provider names from visible checkout and admin labels; verified signed-in checkout and admin Payments page.
