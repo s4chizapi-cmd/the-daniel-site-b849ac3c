@@ -11,7 +11,7 @@ const loadPaymentModal = () => import("./PaymentModal");
 const CourseDetailModal = lazy(loadCourseDetailModal);
 const PaymentModal = lazy(loadPaymentModal);
 
-const FEATURED_COURSE_ID = "00000000-0000-0000-0000-000000000001";
+const FEATURED_COURSE_ID = "7686f3ed-5532-4bd2-89a5-7e9fcce947f9";
 
 
 interface Course {
