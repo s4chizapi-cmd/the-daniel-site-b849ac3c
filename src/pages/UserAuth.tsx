@@ -96,7 +96,7 @@ const UserAuth = () => {
     <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-lg">
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-6">
-          <ArrowLeft size=16 /> Back
+          <ArrowLeft size={16} /> Back
         </Link>
         <div className="mb-6 text-center">
           <p className="text-sm font-semibold text-primary mb-2">INFLUENIX</p>
