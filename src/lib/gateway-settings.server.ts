@@ -8,7 +8,7 @@ export function resolveGatewayKeys(provider: PaymentProvider, saved: Record<stri
     zapKey: fallback ? fallback : saved?.zapKey ?? "",
     mode: saved?.mode === "test" ? "test" : "live",
   };
-  return { merchant: saved ? saved.merchant ?? "" : fallback };
+  return { merchant: fallback ? fallback : saved?.merchant ?? "" };
 }
 
 export async function loadGateway(provider: PaymentProvider) {
