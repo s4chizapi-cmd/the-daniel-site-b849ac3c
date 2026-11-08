@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [ ] Fix successful-payment return showing failure: reproduce, reconcile concurrent webhook updates, retry uncertain verification, and verify the authenticated return page.
+
 - [x] Add admin replacement/removal of UPI and Crypto keys with encrypted backend storage; 24 targeted tests pass, including replacement and removal suppressing environment fallback for both providers.
 - [ ] Verify new key controls through authenticated admin save/readback — requesting user's preview session has no admin role and redirects to admin login; requires an authorized admin session. Real credentials were not changed.
 
