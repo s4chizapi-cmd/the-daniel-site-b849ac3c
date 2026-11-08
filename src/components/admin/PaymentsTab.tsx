@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { paymentAvailability } from "@/lib/zapupi.functions";
 import { Button } from "@/components/ui/button";
 import { RefreshCw } from "lucide-react";
+import GatewaySettings from "./GatewaySettings";
 
 export default function PaymentsTab() {
   const availability = useServerFn(paymentAvailability);
@@ -21,6 +22,7 @@ export default function PaymentsTab() {
   });
   return <section>
     <div className="flex items-center justify-between gap-3 mb-6"><h2 className="font-display text-2xl text-foreground">Payments</h2><Button variant="outline" onClick={() => { void payments.refetch(); }} disabled={payments.isFetching}><RefreshCw className={payments.isFetching ? "animate-spin" : ""} />Refresh</Button></div>
+    <GatewaySettings />
     <div className="flex flex-wrap gap-4 mb-6 text-sm text-muted-foreground"><span>UPI · {payments.data?.gateways.zapupi ? "Configured" : "Setup pending"}</span><span>Crypto · {payments.data?.gateways.oxapay ? "Configured" : "Setup pending"}</span></div>
     {payments.isPending && <p className="text-muted-foreground">Loading payments…</p>}
     {payments.error && <p role="alert" className="text-destructive">Could not load payments.</p>}
