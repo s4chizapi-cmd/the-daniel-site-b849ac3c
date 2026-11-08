@@ -43,7 +43,7 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
       } : {
         amount, order_id: orderId, customer_mobile: data.customer_mobile ?? "",
         success_url: returnUrl, failed_url: returnUrl, timeout_url: returnUrl,
-        webhook_url: `${origin}/api/public/zapupi-webhook`, remark: course.title,
+        webhook_url: `${origin}/api/public/zapupi-webhook`, remark: "Course Purchase",
       });
       const { verifiedZapCheckout } = await import("./zapupi-api.server");
       const upiOrder = data.provider === "zapupi" ? verifiedZapCheckout(response, orderId, keys.mode) : undefined;
