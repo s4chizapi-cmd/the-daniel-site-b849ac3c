@@ -93,50 +93,46 @@ const UserAuth = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-5">
-      <div className="w-full max-w-md border border-border bg-card p-10">
-        <Link to="/" className="inline-flex items-center gap-2 text-[13px] text-muted-foreground hover:text-primary mb-8">
-          <ArrowLeft size={14} /> Back
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-lg">
+        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-6">
+          <ArrowLeft size={16} /> Back
         </Link>
-        <div className="mb-10">
-          <p className="text-[11px] font-medium tracking-[0.3em] uppercase text-primary/70 mb-3">— INFLUENIX</p>
-          <h1 className="font-display text-3xl text-foreground">
-            {isSignup ? "Create Account" : "Welcome Back"}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-2">
-            {isSignup ? "Join INFLUENIX" : "Login to your account"}
-          </p>
+        <div className="mb-6 text-center">
+          <p className="text-sm font-semibold text-primary mb-2">INFLUENIX</p>
+          <h1 className="font-sans text-2xl font-bold text-foreground">{isSignup ? "Create account" : "Welcome back"}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{isSignup ? "Sign up to start learning" : "Login to your account"}</p>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form onSubmit={handleSubmit} className="space-y-4">
           {isSignup && (
             <div>
-              <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Full Name</label>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value.slice(0, MAX_NAME))} required
-                className="mt-2 w-full border border-border bg-secondary px-4 py-3 text-sm text-foreground outline-none focus:border-primary transition-colors"
-                placeholder="Your name" autoComplete="name" />
+              <label htmlFor="auth-name" className="text-sm font-medium text-foreground">Full name</label>
+              <input id="auth-name" type="text" value={name} onChange={(e) => setName(e.target.value.slice(0, MAX_NAME))} required
+                className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="Your name" autoComplete="name" />
             </div>
           )}
           <div>
-            <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Email</label>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, MAX_EMAIL))} required
-              className="mt-2 w-full border border-border bg-secondary px-4 py-3 text-sm text-foreground outline-none focus:border-primary transition-colors"
-              placeholder="you@example.com" autoComplete="email" />
+            <label htmlFor="auth-email" className="text-sm font-medium text-foreground">Email</label>
+            <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, MAX_EMAIL))} required
+              className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="you@example.com" autoComplete="email" />
           </div>
           <div>
-            <label className="text-[11px] font-medium tracking-[0.15em] uppercase text-muted-foreground">Password</label>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value.slice(0, MAX_PASSWORD))} required minLength={MIN_PASSWORD}
-              className="mt-2 w-full border border-border bg-secondary px-4 py-3 text-sm text-foreground outline-none focus:border-primary transition-colors"
-              placeholder="••••••••" autoComplete={isSignup ? "new-password" : "current-password"} />
-            {isSignup && <p className="mt-1 text-[11px] text-muted-foreground">Minimum {MIN_PASSWORD} characters</p>}
+            <label htmlFor="auth-password" className="text-sm font-medium text-foreground">Password</label>
+            <input id="auth-password" type="password" value={password} onChange={(e) => setPassword(e.target.value.slice(0, MAX_PASSWORD))} required minLength={MIN_PASSWORD}
+              className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="Enter password" autoComplete={isSignup ? "new-password" : "current-password"} />
+            {isSignup && <p className="mt-1 text-xs text-muted-foreground">Minimum {MIN_PASSWORD} characters</p>}
           </div>
           <button type="submit" disabled={loading}
-            className="w-full bg-primary py-3.5 text-[13px] font-semibold tracking-wide text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-50">
-            {loading ? "Please wait..." : isSignup ? "Create Account" : "Login"}
+            className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50">
+            {loading ? "Please wait..." : isSignup ? "Create account" : "Login"}
           </button>
         </form>
-        <button onClick={() => setIsSignup(!isSignup)} className="mt-5 w-full text-center text-sm text-muted-foreground hover:text-primary transition-colors">
-          {isSignup ? "Already have an account? Login" : "Don't have an account? Sign Up"}
-        </button>
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          {isSignup ? "Already have an account? " : "Don't have an account? "}
+          <button type="button" onClick={() => setIsSignup(!isSignup)} className="font-semibold text-primary hover:underline">
+            {isSignup ? "Login" : "Sign up"}
+          </button>
+        </p>
       </div>
     </div>
   );
