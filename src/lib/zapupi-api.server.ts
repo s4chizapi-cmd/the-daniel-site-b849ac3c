@@ -20,6 +20,19 @@ export function zapTransactionMode(environment: unknown, txnId: unknown): UpiMod
   return "live";
 }
 
+/** Official docs: customer_mobile is optional, so checkout is created without any phone number. */
+export function zapCheckoutPayload(input: { amount: number; orderId: string; returnUrl: string; webhookUrl: string }) {
+  return {
+    amount: input.amount,
+    order_id: input.orderId,
+    success_url: input.returnUrl,
+    failed_url: input.returnUrl,
+    timeout_url: input.returnUrl,
+    webhook_url: input.webhookUrl,
+    remark: "Course Purchase",
+  };
+}
+
 export function verifiedZapCheckout(response: unknown, orderId: string, mode: UpiMode) {
   const result = z.object({
     status: z.literal("success"), order_id: z.string(), payment_url: z.string(),

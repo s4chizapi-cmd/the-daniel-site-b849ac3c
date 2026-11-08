@@ -23,7 +23,6 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
   const [checking, setChecking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [provider, setProvider] = useState<PaymentProvider>("zapupi");
-  const [mobile, setMobile] = useState("");
   const [error, setError] = useState("");
   const [available, setAvailable] = useState({ zapupi: false, oxapay: false });
   useEffect(() => {
@@ -42,7 +41,7 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
     if (!course || !user || busy) return;
     setBusy(true); setError("");
     try {
-      const order = await createOrder({ data: { course_id: course.id, provider, ...(provider === "zapupi" ? { customer_mobile: mobile } : {}) } });
+      const order = await createOrder({ data: { course_id: course.id, provider } });
       sessionStorage.setItem("influenix_pending_order", order.order_id);
       window.location.assign(order.payment_url);
     } catch (e) {
@@ -66,9 +65,8 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
               <Button variant={provider === "zapupi" ? "default" : "outline"} aria-pressed={provider === "zapupi"} onClick={() => setProvider("zapupi")} disabled={busy} className="h-auto py-4 flex-col"><Smartphone />UPI</Button>
               <Button variant={provider === "oxapay" ? "default" : "outline"} aria-pressed={provider === "oxapay"} onClick={() => setProvider("oxapay")} disabled={busy} className="h-auto py-4 flex-col"><Bitcoin />Crypto</Button>
             </div>
-            {provider === "zapupi" && <div><label htmlFor="checkout-mobile" className="text-sm text-muted-foreground">Mobile number</label><input id="checkout-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} disabled={busy} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} placeholder="10-digit Indian mobile" className="mt-2 w-full rounded-md border border-input bg-background px-3 py-3 text-sm text-foreground" /></div>}
             {!available[provider] && <p role="status" className="text-sm text-muted-foreground">{provider === "zapupi" ? "UPI" : "Crypto"} payments are not available yet.</p>}
-            <Button onClick={handlePay} disabled={busy || !available[provider] || (provider === "zapupi" && !/^[6-9]\d{9}$/.test(mobile))} className="w-full h-12">{busy ? <Loader2 className="animate-spin" /> : <ArrowUpRight />}{busy ? "Opening checkout…" : `Pay with ${provider === "zapupi" ? "UPI" : "Crypto"}`}</Button>
+            <Button onClick={handlePay} disabled={busy || !available[provider]} className="w-full h-12">{busy ? <Loader2 className="animate-spin" /> : <ArrowUpRight />}{busy ? "Opening checkout…" : `Pay with ${provider === "zapupi" ? "UPI" : "Crypto"}`}</Button>
           </div>}
         {error && <p role="alert" className="mt-4 text-sm text-destructive">{error}</p>}
         <p className="mt-6 flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"><ShieldCheck className="size-4 shrink-0 text-primary" />Course access activates after payment confirmation.</p>
