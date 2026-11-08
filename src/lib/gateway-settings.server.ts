@@ -1,10 +1,11 @@
 import { decryptGatewayCredentials } from "./gateway-crypto.server";
 import type { PaymentProvider } from "./payment-verification";
 
-// A saved empty key is a removal tombstone, not permission to restore an environment key.
+// UPI: the owner manages the Zap Key as a backend secret, so a set secret always wins over admin-saved keys.
+// Crypto: a saved empty key is a removal tombstone, not permission to restore an environment key.
 export function resolveGatewayKeys(provider: PaymentProvider, saved: Record<string, string> | null, fallback: string): Record<string, string> {
   if (provider === "zapupi") return {
-    zapKey: saved && Object.hasOwn(saved, "zapKey") ? saved.zapKey : fallback,
+    zapKey: fallback ? fallback : saved?.zapKey ?? "",
     mode: saved?.mode === "test" ? "test" : "live",
   };
   return { merchant: saved ? saved.merchant ?? "" : fallback };
