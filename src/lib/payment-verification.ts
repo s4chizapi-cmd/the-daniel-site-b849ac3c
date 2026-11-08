@@ -45,7 +45,7 @@ export function verifiedPayment(expected: ExpectedPayment, response: unknown) {
   const status = info.status.toLowerCase();
   const test = expected.provider === "zapupi" && (info.environment === "test" || info.txn_id?.toUpperCase().startsWith("DUMMY") === true);
   if (expected.provider === "zapupi" && !info.environment) throw new Error("Payment environment could not be verified");
-  if (expected.provider === "zapupi" && expected.provider_payment_id && info.txn_id !== expected.provider_payment_id) throw new Error("Payment reference does not match this order");
+  if (expected.provider === "zapupi" && expected.provider_payment_id && expected.provider_payment_id !== expected.order_id && info.txn_id !== expected.provider_payment_id) throw new Error("Payment reference does not match this order");
   if (expected.provider === "zapupi" && status === "success" && (Number(info.pay_amount) !== Number(expected.amount_inr) || !info.txn_id)) throw new Error("Actual payment amount could not be verified");
   const paid = expected.provider === "zapupi" ? status === "success" && !test : status === "paid";
   return {

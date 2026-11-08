@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-type Status = "verifying" | "success" | "failed" | "timeout" | "pending";
+type Status = "verifying" | "success" | "failed" | "timeout" | "pending" | "test";
 
 export const Route = createFileRoute("/payment/return")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -63,6 +63,9 @@ function PaymentReturnPage() {
           sessionStorage.removeItem("influenix_pending_order");
           await queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes(user.id) });
           if (!cancelled) timer = setTimeout(() => { if (!cancelled) void navigate({ to: "/dashboard" }); }, 1800);
+        } else if (res.status === "test") {
+          setState("test");
+          setMessage("Test payment verified. No course enrollment was granted.");
         } else if (res.status === "failed") {
           setState("failed");
           setMessage("Payment has not completed. If you were charged, check again or contact support.");

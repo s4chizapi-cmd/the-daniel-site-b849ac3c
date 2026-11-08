@@ -2,7 +2,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { providerSchema } from "./payment-verification";
-import { upiModeSchema } from "./zapupi-api.server";
 
 export const getGatewaySettings = createServerFn({ method: "GET" })
  .middleware([requireSupabaseAuth])

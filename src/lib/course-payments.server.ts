@@ -31,6 +31,7 @@ export async function reconcilePayment(payment: ExpectedPayment & { course_id: s
   if (provider === "oxapay" && !payment.provider_payment_id) return { unlocked: false, course_id: payment.course_id, status: "pending" };
   const response = authoritativeResponse ?? await providerRequest(provider, provider === "oxapay" ? `/${encodeURIComponent(payment.provider_payment_id ?? "")}` : "/order-status", provider === "zapupi" ? { order_id: payment.order_id } : undefined);
   const verified = verifiedPayment(payment, response);
+  if (verified.test) return { unlocked: false, course_id: payment.course_id, status: "test" };
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (verified.paid) {
     const { data, error } = await supabaseAdmin.rpc("unlock_verified_course_payment", {
