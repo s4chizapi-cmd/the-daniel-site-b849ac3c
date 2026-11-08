@@ -1,0 +1,21 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+vi.mock("./gateway-settings.server", () => ({
+  loadGateway: async () => ({ enabled: true, keys: { zapKey: "synthetic-key", mode: "live" } }),
+  gatewayConfigured: () => true,
+}));
+import { providerRequest } from "./course-payments.server";
+afterEach(() => vi.unstubAllGlobals());
+describe("UPI backend requests", () => {
+  it("uses the official host and JSON Zap Key for authenticated order status", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "success" }) });
+    vi.stubGlobal("fetch", fetchMock);
+    await providerRequest("zapupi", "/order-status", { order_id: "ORDER123" });
+    expect(fetchMock.mock.calls[0][0]).toBe("https://pay.zapupi.com/api/order-status");
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ order_id: "ORDER123", zap_key: "synthetic-key" });
+    expect(fetchMock.mock.calls[0][1].headers).toEqual({ "content-type": "application/json" });
+  });
+  it("does not expose provider error responses to callers", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
+    await expect(providerRequest("zapupi", "/order-status", { order_id: "ORDER123" })).rejects.toThrow("Payment provider is temporarily unavailable");
+  });
+});
