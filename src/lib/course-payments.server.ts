@@ -21,7 +21,18 @@ export async function providerRequest(provider: PaymentProvider, path: string, b
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error("Payment provider is temporarily unavailable");
-  return response.json();
+  const result: unknown = await response.json();
+  if (!oxapay && result && typeof result === "object" && "status" in result && result.status !== "success") {
+    const message = "message" in result && typeof result.message === "string" ? result.message : "";
+    const category = /key|auth|credential|api detail/i.test(message) ? "authentication"
+      : /activat|suspend|block/i.test(message) ? "account_disabled"
+      : /upi|gateway|merchant|cashier|connect|setup/i.test(message) ? "gateway_setup"
+      : /amount/i.test(message) ? "amount"
+      : /balance/i.test(message) ? "balance" : "provider_rejected";
+    console.error("UPI order rejected", { category });
+    throw new Error("Payment provider could not create this order");
+  }
+  return result;
 }
 
 export async function reconcilePayment(payment: ExpectedPayment & { course_id: string; unlocked: boolean }, authoritativeResponse?: unknown) {
