@@ -1,6 +1,8 @@
 # Performance optimization
 
-- [ ] Replace manual course checkout with ZapUPI UPI and OxaPay crypto, verify enrollment and update course-site domain links.
+- [ ] Activate and verify automatic course payments — blocked on OxaPay Merchant API Key, ZapUPI Token Key and Secret Key, and publishing.
+- [x] Replace manual checkout with verified UPI/crypto payment wiring and update course-site domain links.
+- [ ] Remove payment provider names from visible checkout and admin labels.
 
 - [x] Convert the course website to a light theme with subtle glass surfaces, preserving the disconnected portfolio.
 

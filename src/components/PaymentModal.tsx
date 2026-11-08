@@ -63,8 +63,8 @@ const PaymentModal = ({ isOpen, onClose, course }: PaymentModalProps) => {
         {checking ? <div className="flex items-center gap-2 py-6 text-muted-foreground"><Loader2 className="animate-spin size-4" />Loading checkout…</div> : !user ?
           <Button className="w-full" onClick={() => { onClose(); navigate("/auth"); }}>Sign in to pay</Button> : <div className="space-y-5">
             <div role="group" aria-label="Payment method" className="grid grid-cols-2 gap-3">
-              <Button variant={provider === "zapupi" ? "default" : "outline"} aria-pressed={provider === "zapupi"} onClick={() => setProvider("zapupi")} disabled={busy} className="h-auto py-4 flex-col"><Smartphone />UPI · ZapUPI</Button>
-              <Button variant={provider === "oxapay" ? "default" : "outline"} aria-pressed={provider === "oxapay"} onClick={() => setProvider("oxapay")} disabled={busy} className="h-auto py-4 flex-col"><Bitcoin />Crypto · OxaPay</Button>
+              <Button variant={provider === "zapupi" ? "default" : "outline"} aria-pressed={provider === "zapupi"} onClick={() => setProvider("zapupi")} disabled={busy} className="h-auto py-4 flex-col"><Smartphone />UPI</Button>
+              <Button variant={provider === "oxapay" ? "default" : "outline"} aria-pressed={provider === "oxapay"} onClick={() => setProvider("oxapay")} disabled={busy} className="h-auto py-4 flex-col"><Bitcoin />Crypto</Button>
             </div>
             {provider === "zapupi" && <div><label htmlFor="checkout-mobile" className="text-sm text-muted-foreground">Mobile number</label><input id="checkout-mobile" type="tel" inputMode="numeric" autoComplete="tel-national" maxLength={10} value={mobile} disabled={busy} onChange={(e) => setMobile(e.target.value.replace(/\D/g, ""))} placeholder="10-digit Indian mobile" className="mt-2 w-full rounded-md border border-input bg-background px-3 py-3 text-sm text-foreground" /></div>}
             {!available[provider] && <p role="status" className="text-sm text-muted-foreground">{provider === "zapupi" ? "UPI" : "Crypto"} payments are not available yet.</p>}
