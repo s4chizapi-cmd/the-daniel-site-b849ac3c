@@ -100,7 +100,7 @@ const UserAuth = () => {
         </Link>
         <div className="mb-6 text-center">
           <p className="text-sm font-semibold text-primary mb-2">INFLUENIX</p>
-          <h1 className="text-2xl font-bold text-foreground">{isSignup ? "Create account" : "Welcome back"}</h1>
+          <h1 className="font-sans text-2xl font-bold text-foreground">{isSignup ? "Create account" : "Welcome back"}</h1>
           <p className="text-sm text-muted-foreground mt-1">{isSignup ? "Sign up to start learning" : "Login to your account"}</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
