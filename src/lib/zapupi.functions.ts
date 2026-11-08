@@ -12,13 +12,11 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     course_id: z.string().uuid(), provider: providerSchema,
-    customer_mobile: z.string().regex(/^[6-9]\d{9}$/).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { credentials, providerRequest, PaymentProviderError } = await import("./course-payments.server");
     const keys = await credentials(data.provider, true);
-    if (data.provider === "zapupi" && !data.customer_mobile) throw new Error("Enter a valid Indian mobile number");
-    const { data: existing, error: enrollmentError } = await context.supabase.from("enrollments").select("id").eq("user_id", context.userId).eq("course_id", data.course_id).maybeSingle();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     if (enrollmentError) throw new Error("Could not check course access");
     if (existing) throw new Error("You already own this course");
     const { data: course, error } = await context.supabase.from("courses").select("id,title,price,is_active").eq("id", data.course_id).maybeSingle();
