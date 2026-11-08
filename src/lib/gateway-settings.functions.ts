@@ -12,7 +12,7 @@ export const getGatewaySettings = createServerFn({ method: "GET" })
    const results = await Promise.all(["zapupi", "oxapay"].map(async (provider) => {
      if (provider !== "zapupi" && provider !== "oxapay") throw new Error("Invalid provider");
      const settings = await loadGateway(provider);
-     return { provider, configured: gatewayConfigured(provider, settings.keys), enabled: settings.enabled && gatewayConfigured(provider, settings.keys) };
+     return { provider: providerSchema.parse(provider), configured: gatewayConfigured(provider, settings.keys), enabled: settings.enabled && gatewayConfigured(provider, settings.keys) };
    }));
    return results;
  });
