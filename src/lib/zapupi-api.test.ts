@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { zapRequestInit, verifiedZapCheckout, zapTransactionMode } from "./zapupi-api.server";
+import { zapRequestInit, verifiedZapCheckout, zapTransactionMode, zapCheckoutPayload } from "./zapupi-api.server";
+
+describe("UPI checkout payload", () => {
+  it("creates the order without any customer mobile number", () => {
+    const returnUrl = "https://influenix.site/payment/return?order_id=COURSE_abc";
+    const payload = zapCheckoutPayload({ amount: 999, orderId: "COURSE_abc", returnUrl, webhookUrl: "https://influenix.site/api/public/zapupi-webhook" });
+    expect(payload).toEqual({
+      amount: 999,
+      order_id: "COURSE_abc",
+      success_url: returnUrl,
+      failed_url: returnUrl,
+      timeout_url: returnUrl,
+      webhook_url: "https://influenix.site/api/public/zapupi-webhook",
+      remark: "Course Purchase",
+    });
+    expect(JSON.stringify(payload)).not.toMatch(/mobile/i);
+  });
+});
 
 describe("official ZapUPI single-key contract", () => {
   it("authenticates JSON requests with one zap_key, never token or secret fields", () => {
