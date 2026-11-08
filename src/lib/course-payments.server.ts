@@ -29,7 +29,7 @@ export async function providerRequest(provider: PaymentProvider, path: string, b
       : /upi|gateway|merchant|cashier|connect|setup/i.test(message) ? "gateway_setup"
       : /amount/i.test(message) ? "amount"
       : /balance/i.test(message) ? "balance" : "provider_rejected";
-    console.error("UPI order rejected", { category, hints: ["invalid", "not", "found", "required", "test", "live", "length", "characters", "order", "exists", "unique", "limit", "expired", "permission", "format", "underscore", "alphanumeric", "missing", "parameter", "details", "access", "denied"].filter((word) => new RegExp(`\\b${word}\\b`, "i").test(message)) });
+    console.error("UPI order rejected", { category, hints: ["invalid", "zap", "token", "ip", "request", "json", "method", "data", "user", "account", "api", "key", "details", "parameter", "order", "amount", "merchant", "credentials"].filter((word) => new RegExp(`\\b${word}\\b`, "i").test(message)) });
     throw new Error("Payment provider could not create this order");
   }
   return result;
