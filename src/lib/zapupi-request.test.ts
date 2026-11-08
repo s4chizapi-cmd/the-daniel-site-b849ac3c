@@ -18,4 +18,12 @@ describe("UPI backend requests", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }));
     await expect(providerRequest("zapupi", "/order-status", { order_id: "ORDER123" })).rejects.toThrow("Payment provider is temporarily unavailable");
   });
+  it("rejects an HTTP-success UPI failure without leaking its raw response", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "error", message: "Invalid synthetic-private-value" }) }));
+    await expect(providerRequest("zapupi", "/create-order", { order_id: "ORDER123", amount: 999 })).rejects.toThrow("The UPI service rejected this request.");
+  });
+  it("identifies rejected authentication without returning the credential", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ status: "error", message: "Invalid API key synthetic-private-value" }) }));
+    await expect(providerRequest("zapupi", "/create-order", { order_id: "ORDER123", amount: 999 })).rejects.toThrow("UPI authentication was rejected.");
+  });
 });
