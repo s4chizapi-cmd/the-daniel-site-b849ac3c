@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
+const MAX_CHECKS = 20;
+const CHECK_INTERVAL_MS = 3000;
+
 type Status = "verifying" | "success" | "failed" | "timeout" | "pending" | "test";
 
 export const Route = createFileRoute("/payment/return")({
@@ -50,7 +53,15 @@ function PaymentReturnPage() {
 
     const retry = () => {
       checks += 1;
-      if (checks < 24) timer = setTimeout(() => { if (!cancelled) void verify(); }, 5000);
+      if (checks < MAX_CHECKS) {
+        timer = setTimeout(() => { if (!cancelled) void verify(); }, CHECK_INTERVAL_MS);
+        return;
+      }
+      // Final answer: no verified payment means no enrollment.
+      if (!cancelled) {
+        setState("failed");
+        setMessage("Payment was not completed, so the course was not unlocked. If money was deducted, it will unlock automatically once your bank confirms — do not pay again.");
+      }
     };
 
     const verify = async () => {
@@ -74,11 +85,10 @@ function PaymentReturnPage() {
           setMessage("Test payment verified. No course enrollment was granted.");
         } else if (res.status === "failed") {
           setState("failed");
-          setMessage("Payment has not completed. If you were charged, check again or contact support.");
-          retry();
+          setMessage("Payment failed or was cancelled. The course was not unlocked. You can try the payment again.");
         } else {
           setState("pending");
-          setMessage("Waiting for payment confirmation. Crypto may take longer while the network confirms your transaction.");
+          setMessage(`Confirming your payment with the bank... (${Math.min(checks + 1, MAX_CHECKS)}/${MAX_CHECKS})`);
           retry();
         }
       } catch {
@@ -111,7 +121,7 @@ function PaymentReturnPage() {
            state === "test" ? "Test Payment Verified" :
            state === "failed" ? "Payment Failed" :
            state === "timeout" ? "Payment Timed Out" :
-           state === "pending" ? "Payment Pending" :
+           state === "pending" ? "Confirming Payment" :
            "Verifying Payment"}
         </h1>
         <p className="text-sm text-muted-foreground mb-8">{message}</p>
