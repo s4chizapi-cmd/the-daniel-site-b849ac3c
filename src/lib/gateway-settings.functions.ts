@@ -22,6 +22,8 @@ export const saveGatewaySettings = createServerFn({ method: "POST" })
  .inputValidator((input: unknown) => z.object({
    provider: providerSchema, enabled: z.boolean(),
    merchant: z.string().trim().max(4096).default(""),
+   zapKey: z.string().trim().max(4096).default(""),
+   removeKey: z.boolean().default(false),
    mode: z.enum(["test", "live"]).default("live"),
  }).parse(input))
  .handler(async ({ data, context }) => {
@@ -30,14 +32,14 @@ export const saveGatewaySettings = createServerFn({ method: "POST" })
    const { loadGateway, gatewayConfigured } = await import("./gateway-settings.server");
    const current = await loadGateway(data.provider);
    const keys: Record<string, string> = data.provider === "oxapay"
-     ? { merchant: data.merchant || current.keys.merchant || "" }
-     : { zapKey: current.keys.zapKey ?? "", mode: data.mode };
-   if (data.enabled && !gatewayConfigured(data.provider, keys)) throw new Error("Add the required keys before enabling payments");
+     ? { merchant: data.removeKey ? "" : data.merchant || current.keys.merchant || "" }
+     : { zapKey: data.removeKey ? "" : data.zapKey || current.keys.zapKey || "", mode: data.mode };
+   const enabled = data.removeKey ? false : data.enabled;
+   if (enabled && !gatewayConfigured(data.provider, keys)) throw new Error("Add the required keys before enabling payments");
    const { encryptGatewayCredentials } = await import("./gateway-crypto.server");
-   // The UPI API credential lives exclusively in environment secrets, never in this settings row.
-   const encrypted = encryptGatewayCredentials(data.provider, data.provider === "zapupi" ? { mode: data.mode } : keys);
+   const encrypted = encryptGatewayCredentials(data.provider, keys);
    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-   const { error: saveError } = await supabaseAdmin.from("payment_gateway_credentials").upsert({ provider: data.provider, encrypted_credentials: encrypted, enabled: data.enabled, updated_by: context.userId, updated_at: new Date().toISOString() });
+   const { error: saveError } = await supabaseAdmin.from("payment_gateway_credentials").upsert({ provider: data.provider, encrypted_credentials: encrypted, enabled, updated_by: context.userId, updated_at: new Date().toISOString() });
    if (saveError) throw new Error("Could not save secure payment settings");
-   return { saved: true, configured: gatewayConfigured(data.provider, keys), enabled: data.enabled };
+   return { saved: true, configured: gatewayConfigured(data.provider, keys), enabled };
  });
