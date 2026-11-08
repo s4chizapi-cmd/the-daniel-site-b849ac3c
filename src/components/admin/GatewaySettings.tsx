@@ -35,7 +35,7 @@ function GatewayForm({ provider, configured, initialEnabled, initialMode }: { pr
       setMerchant(""); setZapKey("");
       if (removeKey) setEnabled(false);
       toast.success(removeKey ? `${title} key removed` : "Payment settings saved");
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["admin_gateway_settings"] }), queryClient.invalidateQueries({ queryKey: ["admin_gateway_payments"] }), queryClient.invalidateQueries({ queryKey: ["payment_availability"] })]);
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["admin_gateway_settings"] }), queryClient.invalidateQueries({ queryKey: ["admin_gateway_payments"] })]);
     } catch { setError("Could not save settings. Check the key and try again."); }
     finally { setBusy(false); }
   };

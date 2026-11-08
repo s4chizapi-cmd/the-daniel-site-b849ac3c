@@ -1,6 +1,7 @@
 # Performance optimization
 
-- [ ] Add and verify admin replacement/removal of UPI and Crypto keys with encrypted backend storage and no credential readback.
+- [x] Add admin replacement/removal of UPI and Crypto keys with encrypted backend storage; 24 targeted tests pass, including replacement and removal suppressing environment fallback for both providers.
+- [ ] Verify new key controls through authenticated admin save/readback — requesting user's preview session has no admin role and redirects to admin login; requires an authorized admin session. Real credentials were not changed.
 
 - [x] Reproduced the reported signed-in UPI checkout failure: provider rejects order creation before returning a checkout link. Added credential-safe rejection diagnostics and actionable checkout errors.
 - [ ] Resolve provider-side UPI rejection — blocked on the owner checking ZapUPI account readiness/credential validity; checkout returns a generic invalid rejection, so the precise provider-side cause remains unverified.
