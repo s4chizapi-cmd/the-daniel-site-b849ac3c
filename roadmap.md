@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [ ] Diagnose the reported UPI checkout failure and verify the actual checkout flow without completing a charge.
+
 - [x] Add secure admin gateway key entry and on/off settings; verified signed-in save/readback, missing-key rejection, private storage grants and phone layout. Live payment testing still requires provider keys.
 
 - [x] Update UPI to official single Zap Key JSON authentication, backend environment secrets, Test/Live environment guards, and authenticated status verification for callbacks; test payments never enroll.

@@ -55,7 +55,12 @@ export const createCoursePaymentOrder = createServerFn({ method: "POST" })
       }).eq("order_id", orderId);
       if (updateError) throw new Error("Could not save payment reference");
       return { order_id: orderId, payment_url: paymentUrl };
-    } catch {
+    } catch (error) {
+      console.error("Course checkout failed", {
+        provider: data.provider,
+        reason: error instanceof z.ZodError ? "invalid_provider_response" : error instanceof Error ? error.message : "unknown",
+        fields: error instanceof z.ZodError ? error.issues.map((issue) => issue.path.join(".")) : [],
+      });
       await supabaseAdmin.from("course_payments").update({ status: "failed" }).eq("order_id", orderId).eq("unlocked", false);
       throw new Error("Could not start checkout. Please try again later.");
     }
