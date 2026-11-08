@@ -24,6 +24,7 @@ import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as LearnCourseIdRouteImport } from './routes/learn.$courseId'
 import { Route as PaymentReturnRouteImport } from './routes/payment.return'
+import { Route as ApiPublicOxapayWebhookRouteImport } from './routes/api/public/oxapay-webhook'
 import { Route as ApiPublicZapupiWebhookRouteImport } from './routes/api/public/zapupi-webhook'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -105,6 +106,11 @@ const PaymentReturnRoute = PaymentReturnRouteImport.update({
   path: '/payment/return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOxapayWebhookRoute = ApiPublicOxapayWebhookRouteImport.update({
+  id: '/api/public/oxapay-webhook',
+  path: '/api/public/oxapay-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicZapupiWebhookRoute = ApiPublicZapupiWebhookRouteImport.update({
   id: '/api/public/zapupi-webhook',
   path: '/api/public/zapupi-webhook',
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/oxapay-webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByTo {
   '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin': typeof AdminIndexRoute
+  '/api/public/oxapay-webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -195,6 +203,7 @@ export interface FileRoutesById {
   '/learn/$courseId': typeof LearnCourseIdRoute
   '/payment/return': typeof PaymentReturnRoute
   '/admin/': typeof AdminIndexRoute
+  '/api/public/oxapay-webhook': typeof ApiPublicOxapayWebhookRoute
   '/api/public/zapupi-webhook': typeof ApiPublicZapupiWebhookRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/learn/$courseId'
     | '/payment/return'
     | '/admin/'
+    | '/api/public/oxapay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -241,6 +251,7 @@ export interface FileRouteTypes {
     | '/learn/$courseId'
     | '/payment/return'
     | '/admin'
+    | '/api/public/oxapay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -263,6 +274,7 @@ export interface FileRouteTypes {
     | '/learn/$courseId'
     | '/payment/return'
     | '/admin/'
+    | '/api/public/oxapay-webhook'
     | '/api/public/zapupi-webhook'
     | '/lovable/email/suppression'
     | '/lovable/email/queue/process'
@@ -286,6 +298,7 @@ export interface RootRouteChildren {
   LearnCourseIdRoute: typeof LearnCourseIdRoute
   PaymentReturnRoute: typeof PaymentReturnRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  ApiPublicOxapayWebhookRoute: typeof ApiPublicOxapayWebhookRoute
   ApiPublicZapupiWebhookRoute: typeof ApiPublicZapupiWebhookRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -400,6 +413,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PaymentReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/oxapay-webhook': {
+      id: '/api/public/oxapay-webhook'
+      path: '/api/public/oxapay-webhook'
+      fullPath: '/api/public/oxapay-webhook'
+      preLoaderRoute: typeof ApiPublicOxapayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/zapupi-webhook': {
       id: '/api/public/zapupi-webhook'
       path: '/api/public/zapupi-webhook'
@@ -454,6 +474,7 @@ const rootRouteChildren: RootRouteChildren = {
   LearnCourseIdRoute: LearnCourseIdRoute,
   PaymentReturnRoute: PaymentReturnRoute,
   AdminIndexRoute: AdminIndexRoute,
+  ApiPublicOxapayWebhookRoute: ApiPublicOxapayWebhookRoute,
   ApiPublicZapupiWebhookRoute: ApiPublicZapupiWebhookRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
