@@ -48,6 +48,11 @@ function PaymentReturnPage() {
     let checks = 0;
     setState("verifying");
 
+    const retry = () => {
+      checks += 1;
+      if (checks < 24) timer = setTimeout(() => { if (!cancelled) void verify(); }, 5000);
+    };
+
     const verify = async () => {
       try {
         const { data: { user } } = await supabase.auth.getUser();
@@ -61,7 +66,8 @@ function PaymentReturnPage() {
           setState("success");
           setMessage("Payment confirmed. Course unlocked!");
           sessionStorage.removeItem("influenix_pending_order");
-          await queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes(user.id) });
+          // Cache refresh failures must not turn confirmed payment into failure.
+          void queryClient.invalidateQueries({ predicate: (query) => query.queryKey.includes(user.id) }).catch(() => {});
           if (!cancelled) timer = setTimeout(() => { if (!cancelled) void navigate({ to: "/dashboard" }); }, 1800);
         } else if (res.status === "test") {
           setState("test");
@@ -69,16 +75,17 @@ function PaymentReturnPage() {
         } else if (res.status === "failed") {
           setState("failed");
           setMessage("Payment has not completed. If you were charged, check again or contact support.");
+          retry();
         } else {
           setState("pending");
           setMessage("Waiting for payment confirmation. Crypto may take longer while the network confirms your transaction.");
-          checks += 1;
-          if (checks < 24) timer = setTimeout(() => { if (!cancelled) void verify(); }, 5000);
+          retry();
         }
-      } catch (e: any) {
+      } catch {
         if (cancelled) return;
-        setState("failed");
-        setMessage(e?.message || "Could not verify payment.");
+        setState("pending");
+        setMessage("Payment confirmation is temporarily unavailable. We will check again automatically. If you were charged, do not pay again.");
+        retry();
       }
     };
 

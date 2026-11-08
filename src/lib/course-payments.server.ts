@@ -45,11 +45,20 @@ export async function reconcilePayment(payment: ExpectedPayment & { course_id: s
   if (payment.unlocked) return { unlocked: true, course_id: payment.course_id, status: "success" };
   const provider = payment.provider;
   if (provider !== "zapupi" && provider !== "oxapay") throw new Error("Unknown payment provider");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const storedSuccess = async () => {
+    const { data, error } = await supabaseAdmin.from("course_payments")
+      .select("unlocked,course_id").eq("order_id", payment.order_id).maybeSingle();
+    if (error) throw new Error("Could not read payment confirmation");
+    return data?.unlocked === true
+      ? { unlocked: true, course_id: data.course_id, status: "success" }
+      : null;
+  };
+  try {
   if (provider === "oxapay" && !payment.provider_payment_id) return { unlocked: false, course_id: payment.course_id, status: "pending" };
   const response = authoritativeResponse ?? await providerRequest(provider, provider === "oxapay" ? `/${encodeURIComponent(payment.provider_payment_id ?? "")}` : "/order-status", provider === "zapupi" ? { order_id: payment.order_id } : undefined);
   const verified = verifiedPayment(payment, response);
   if (verified.test) return { unlocked: false, course_id: payment.course_id, status: "test" };
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (verified.paid) {
     const { data, error } = await supabaseAdmin.rpc("unlock_verified_course_payment", {
       p_order_id: payment.order_id, p_provider: provider, p_verified: verified.proof,
@@ -59,7 +68,16 @@ export async function reconcilePayment(payment: ExpectedPayment & { course_id: s
   }
   const { error } = await supabaseAdmin.from("course_payments").update({ status: verified.status }).eq("order_id", payment.order_id).eq("unlocked", false);
   if (error) throw new Error("Could not update payment status");
+  // A webhook may have atomically unlocked this order during the provider request.
+  const confirmed = await storedSuccess();
+  if (confirmed) return confirmed;
   return { unlocked: false, course_id: payment.course_id, status: verified.status };
+  } catch (error) {
+    // A provider outage cannot undo an authoritative, persisted payment success.
+    const confirmed = await storedSuccess();
+    if (confirmed) return confirmed;
+    throw error;
+  }
 }
 
 export function validOxaPaySignature(raw: string, signature: string | null, key: string) {
