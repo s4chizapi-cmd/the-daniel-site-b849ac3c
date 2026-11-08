@@ -16,9 +16,10 @@ describe("secure admin payment settings", () => {
   const parts = encrypted.split("."); parts[2] = Buffer.from("tampered-test-data").toString("base64");
   expect(() => decryptGatewayCredentials("oxapay", parts.join("."))).toThrow();
  });
- it("requires both UPI credentials and the crypto merchant credential", () => {
-  expect(gatewayConfigured("zapupi", { token: "test-only", secret: "" })).toBe(false);
-  expect(gatewayConfigured("zapupi", { token: "test-only", secret: "test-only" })).toBe(true);
+ it("requires one Zap Key without a second secret", () => {
+  expect(gatewayConfigured("zapupi", { zapKey: "test-only" })).toBe(true);
+  expect(gatewayConfigured("zapupi", { zapKey: "" })).toBe(false);
+  expect(gatewayConfigured("zapupi", { token: "test-only", secret: "test-only" })).toBe(false);
   expect(gatewayConfigured("oxapay", { merchant: "" })).toBe(false);
   expect(gatewayConfigured("oxapay", { merchant: "test-only" })).toBe(true);
  });

@@ -2,7 +2,8 @@
 
 - [x] Add secure admin gateway key entry and on/off settings; verified signed-in save/readback, missing-key rejection, private storage grants and phone layout. Live payment testing still requires provider keys.
 
-- [ ] Activate and verify automatic course payments — blocked on OxaPay Merchant API Key, ZapUPI Token Key and Secret Key, and publishing.
+- [ ] Update UPI authentication to the official single Zap Key contract, backend secrets, documented modes, and verified callbacks.
+- [ ] Activate and verify automatic course payments — blocked on OxaPay Merchant API Key, confirmed official UPI API contract, and publishing.
 - [x] Replace manual checkout with verified UPI/crypto payment wiring and update course-site domain links.
 - [x] Remove payment provider names from visible checkout and admin labels; verified signed-in checkout and admin Payments page.
 
