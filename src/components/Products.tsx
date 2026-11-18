@@ -1,4 +1,5 @@
 import { BarChart3, Zap, ExternalLink, Check, ShieldCheck, Cpu, Instagram, Send, Youtube, Bot, TrendingUp } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const HENRY_TG_URL = "https://t.me/HenryMiller08";
 
@@ -67,14 +68,14 @@ const tools = [
         id: "boostly_monthly",
         label: "Monthly",
         price: "$20/mo",
-        link: "https://boostbotting.site/?plan=boostly_monthly#pricing",
+        link: "https://boostbotting.site/subscription",
       },
       {
         id: "boostly_lifetime",
         label: "Lifetime",
         price: "$100 once",
         badge: "BEST VALUE",
-        link: "https://boostbotting.site/?plan=boostly_lifetime#pricing",
+        link: "https://boostbotting.site/subscription",
       },
     ],
   },
@@ -130,19 +131,19 @@ const Products = () => {
             return (
               <div 
                 key={tool.id}
-                className="group relative flex flex-col p-10 luxury-card h-full bg-card text-foreground"
+                className="group relative flex flex-col p-6 sm:p-10 luxury-card h-full bg-card text-foreground"
               >
-                <div className="flex items-center gap-6 mb-10">
-                  <div className="flex h-16 w-16 items-center justify-center border border-primary/20 bg-primary/5">
+                <div className="flex items-center gap-4 sm:gap-6 mb-6">
+                  <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center border border-primary/20 bg-primary/5">
                     <IconComp size={28} className="text-primary" />
                   </div>
-                  <div>
-                    <h3 className="font-display text-3xl text-foreground">{tool.title}</h3>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-2xl sm:text-3xl text-foreground break-words">{tool.title}</h3>
                     <p className="text-[10px] font-bold text-primary tracking-[0.3em] uppercase">{tool.subtitle}</p>
                   </div>
                 </div>
 
-                <p className="text-[15px] text-foreground/80 font-medium leading-relaxed mb-10 h-20 overflow-hidden">
+                <p className="text-[15px] text-foreground/80 font-medium leading-relaxed mb-8">
                   {tool.description}
                 </p>
 
@@ -161,21 +162,16 @@ const Products = () => {
                       <span className="text-[9px] uppercase tracking-[0.3em] text-muted-foreground mb-1">Access</span>
                       <span className="font-display text-3xl text-foreground">{tool.price}</span>
                     </div>
-                    <a href={tool.demo_link} target="_blank" rel="noreferrer"
-                      className="flex items-center justify-center gap-2 border border-primary/30 bg-primary/5 px-4 py-3 text-[10px] font-bold tracking-[0.2em] uppercase text-primary whitespace-nowrap"
-                    >
-                      {tool.demo_text}
-                    </a>
+                    <Button asChild variant="outline" className="h-auto min-h-12 text-primary">
+                      <a href={tool.demo_link} target="_blank" rel="noopener noreferrer">{tool.demo_text} <ExternalLink size={14} /></a>
+                    </Button>
                   </div>
 
                   {"plans" in tool && Array.isArray((tool as any).plans) ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {(tool as any).plans.map((plan: any) => (
-                        <div
-                          key={plan.id}
-                          data-plan-id={plan.id}
-                          className="relative flex flex-col items-center justify-center gap-2 bg-primary px-4 py-4 text-primary-foreground shadow-xl hover:opacity-95 transition"
-                        >
+                        <Button asChild key={plan.id} className="relative h-auto min-h-20 w-full whitespace-normal px-4 py-4">
+                        <a href={plan.link} target="_blank" rel="noopener noreferrer" data-plan-id={plan.id} className="flex flex-col items-center justify-center gap-2">
                           {plan.badge ? (
                             <span className="absolute -top-2 right-3 bg-accent text-accent-foreground text-[8px] font-bold tracking-[0.2em] uppercase px-2 py-0.5">
                               {plan.badge}
@@ -184,15 +180,11 @@ const Products = () => {
                           <span className="text-[10px] font-bold tracking-[0.2em] uppercase">
                             {plan.label} · {plan.price}
                           </span>
-                          <a
-                            href={plan.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="flex items-center gap-1 text-[11px] font-semibold opacity-90"
-                          >
+                          <span className="flex items-center gap-1 text-[11px] font-semibold opacity-90">
                             Checkout <ExternalLink size={11} />
-                          </a>
-                        </div>
+                          </span>
+                        </a>
+                        </Button>
                       ))}
                     </div>
                   ) : (
@@ -209,9 +201,9 @@ const Products = () => {
         </div>
 
         {/* After-purchase onboarding card */}
-        <div className="mb-20 luxury-card bg-card text-foreground p-10">
+        <div className="mb-20 border-t border-border text-foreground py-10">
           <div className="flex items-center gap-4 mb-8">
-            <div className="flex h-12 w-12 items-center justify-center border border-primary/20 bg-primary/5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-primary/20 bg-primary/5">
               <ShieldCheck size={20} className="text-primary" />
             </div>
             <div>

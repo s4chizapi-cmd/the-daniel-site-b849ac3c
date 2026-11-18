@@ -1,5 +1,8 @@
 # Performance optimization
 
+- [x] Repair tool checkout tap targets; tapping the tile edge opens the verified Boostly subscription sign-in on phone and desktop. Loading regression test passes.
+- [x] Verify course recovery after Cloud resume — backend healthy; all three real course cards load on phone without runtime errors.
+
 - [x] Fix successful-payment return showing failure: reproduced transient network failure showing Failed; reconciled concurrent webhook unlocks and added automatic retries. All 19 targeted tests pass; authenticated successful order recovers after network failure and opens dashboard with purchased course. Not published.
 
 - [x] Add admin replacement/removal of UPI and Crypto keys with encrypted backend storage; 24 targeted tests pass, including replacement and removal suppressing environment fallback for both providers.
