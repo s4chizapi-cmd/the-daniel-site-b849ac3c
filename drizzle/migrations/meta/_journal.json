@@ -36,6 +36,13 @@
       "when": 1794119463791,
       "tag": "0004_private_gateway_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794975418121,
+      "tag": "0005_restrict_course_material_downloads",
+      "breakpoints": true
     }
   ]
 }

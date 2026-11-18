@@ -7,6 +7,7 @@
 - This project always renders the existing course homepage, independent of hostname; the disconnected Vercel portfolio is maintained separately.
 - Make tool plan tiles single full-area links and use verified external subscription destinations; do not simulate checkout with unrecognized homepage query parameters.
 - Theme the course website through shared semantic tokens; keep video-player chrome on separate media tokens and limit backdrop filtering to navigation and overlays for performance.
+- Keep course-materials downloads admin-authorized through storage policies and share images through existing signed URLs; the courses upload folder also accepts private PDFs, so it must never have blanket public read access.
 
 - Course payments use authenticated provider-specific checkout and authoritative status verification; only the service-role atomic unlock RPC grants paid enrollments, with matching order, amount, currency and provider reference. Never trust redirect status or API-envelope success.
 - Payment returns retry uncertain verification and reread persisted atomic unlocks after concurrent provider/webhook checks; transient errors and cache-refresh failures must never be presented as payment failure.
