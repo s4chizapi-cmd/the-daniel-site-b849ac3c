@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Menu, X, User, LogOut, ChevronDown, Crown, UserCircle, Users } from "lucide-react";
 import { Link, useNavigate, useLocation } from "@/lib/router-compat";
 import { Link as RouterLink } from "@tanstack/react-router";
+import { communityAuthDestination } from "@/lib/auth-destination";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 
 const navLinks = [
@@ -15,7 +16,8 @@ const navLinks = [
 
 const Navbar = () => {
   const location = useLocation();
-  const authSearch = { redirect: location.pathname === "/community" ? "/community" : undefined };
+  const authDestination = communityAuthDestination(location.pathname);
+  const authSearch = authDestination ? { redirect: authDestination } : {};
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<any>(null);

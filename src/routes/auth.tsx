@@ -3,9 +3,10 @@ import UserAuth from "@/pages/UserAuth";
 import { communityAuthDestination } from "@/lib/auth-destination";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    redirect: communityAuthDestination(search["redirect"]),
-  }),
+  validateSearch: (search: Record<string, unknown>): { redirect?: "/community" } => {
+    const redirect = communityAuthDestination(search["redirect"]);
+    return redirect ? { redirect } : {};
+  },
   head: () => ({
     meta: [
       { property: "og:title", content: "Login | INFLUENIX" },
