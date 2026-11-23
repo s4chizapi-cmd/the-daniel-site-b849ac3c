@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import { Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
+import { getCommunityMediaSignedUrls } from "@/lib/community-media.functions";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 import MessageBubble from "@/components/community/MessageBubble";
 import {
@@ -117,17 +118,13 @@ export default function CommunityChat() {
   const resolveSignedUrls = useCallback(async (paths: string[]) => {
     const missing = Array.from(new Set(paths.filter((p) => p && !signedUrlsRef.current[p])));
     if (missing.length === 0) return;
-    const { data, error } = await supabase.storage
-      .from("community-media")
-      .createSignedUrls(missing, 3600);
-    if (error || !data) return;
-    setSignedUrls((prev) => {
-      const next = { ...prev };
-      for (const item of data) {
-        if (item.path && item.signedUrl) next[item.path] = item.signedUrl;
-      }
-      return next;
-    });
+    try {
+      const res = await getCommunityMediaSignedUrls({ data: { paths: missing } });
+      if (!res?.urls) return;
+      setSignedUrls((prev) => ({ ...prev, ...res.urls }));
+    } catch {
+      // ignore transient signing errors
+    }
   }, []);
 
   const scrollToBottom = useCallback((smooth = true) => {

@@ -57,6 +57,20 @@
       "when": 1795429630299,
       "tag": "0007_create_community_group_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795430540363,
+      "tag": "0008_restrict_community_media_select_policy",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795430569532,
+      "tag": "0009_bind_community_media_select_to_owner",
+      "breakpoints": true
     }
   ]
 }
