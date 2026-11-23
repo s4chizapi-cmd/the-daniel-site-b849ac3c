@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [x] Show accurate total Community members alongside online presence and simplify member login/signup; signed-in phone/desktop chat shows 170 existing members plus the temporary test member and 1 online, homepage count agrees, both forms and password visibility checked, 5 tests pass. Not published.
+
 - [x] Surface the Community Group Chat across the site: homepage section with live message/member counts, mobile and desktop nav item with icon, footer "Community Chat" link, and a dashboard top-bar link. Verified on phone: nav and section CTA both open /community, footer link points to /community, no page errors.
 
 - [x] Repair tool checkout tap targets; tapping the tile edge opens the verified Boostly subscription sign-in on phone and desktop. Loading regression test passes.

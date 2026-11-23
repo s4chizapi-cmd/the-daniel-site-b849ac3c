@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Use the aggregate community_member_count RPC for total membership across chat and homepage; count confirmed, non-banned accounts with automatic community access, never recent senders or online sessions, and expose no account details.
+
 - Preserve the allowlisted community destination in auth search parameters for login and signup, and honor it only after existing account/device checks; this returns shared-link visitors without introducing open redirects.
 
 - Mount lower-homepage sections through DeferredSection near the viewport, preserving section IDs and navigation reveal events; this avoids downloading and querying every section at first paint.

@@ -2,6 +2,7 @@ import { Link } from "@/lib/router-compat";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { MessageSquare, Users, Sparkles, ArrowRight } from "lucide-react";
+import { communityMemberCountOptions } from "@/lib/community-stats";
 
 type Preview = {
   id: string;
@@ -22,6 +23,7 @@ const previewText = (m: Preview) => {
 };
 
 const CommunitySection = () => {
+  const { data: memberCount } = useQuery(communityMemberCountOptions);
   const { data } = useQuery({
     queryKey: ["community_section_stats"],
     staleTime: 60_000,
@@ -35,14 +37,13 @@ const CommunitySection = () => {
       const list = (rows || []) as Preview[];
       return {
         total: count ?? 0,
-        members: new Set(list.map((m) => m.user_id)).size,
         recent: list.slice(0, 4),
       };
     },
   });
 
   const total = data?.total ?? 0;
-  const members = data?.members ?? 0;
+  const members = memberCount == null ? "—" : memberCount.toLocaleString();
   const recent = data?.recent ?? [];
 
   return (
@@ -123,7 +124,7 @@ const CommunitySection = () => {
                 <div>
                   <p className="text-[13px] font-bold text-foreground leading-none">INFLUENIX Group Chat</p>
                   <p className="text-[11px] text-muted-foreground mt-1 leading-none">
-                    {members > 0 ? `${members} member${members === 1 ? "" : "s"} · ` : ""}
+                    {members} members · {" "}
                     {total} message{total === 1 ? "" : "s"}
                   </p>
                 </div>

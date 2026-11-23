@@ -2,7 +2,9 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 import { verifyDeviceLock, deviceErrorMessage } from "@/lib/deviceLock";
 import { communityAuthDestination } from "@/lib/auth-destination";
 
@@ -17,6 +19,7 @@ const UserAuth = ({ returnTo }: { returnTo: string | undefined }) => {
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   const validate = (): string | null => {
@@ -102,47 +105,59 @@ const UserAuth = ({ returnTo }: { returnTo: string | undefined }) => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
-      <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-lg">
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary mb-6">
-          <ArrowLeft size={16} /> Back
-        </Link>
-        <div className="mb-6 text-center">
-          <p className="text-sm font-semibold text-primary mb-2">INFLUENIX</p>
-          <h1 className="font-sans text-2xl font-bold text-foreground">{isSignup ? "Create account" : "Welcome back"}</h1>
-          <p className="text-sm text-muted-foreground mt-1">{isSignup ? "Sign up to start learning" : "Login to your account"}</p>
+    <div className="min-h-[100dvh] bg-background font-sans text-foreground">
+      <header className="border-b border-border px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between">
+          <Link to="/" className="inline-flex items-center gap-2.5 text-base font-semibold">
+            <img src={logoAsset.url} alt="" className="h-8 w-8 rounded-md object-cover" />
+            INFLUENIX
+          </Link>
+          <Link to={returnTo === "/community" ? "/community" : "/"} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft size={16} /> Back
+          </Link>
         </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
+      </header>
+      <main className="mx-auto w-full max-w-sm px-5 py-12 sm:py-20">
+        <div className="mb-8 text-left">
+          <h1 className="font-sans text-2xl font-semibold text-foreground">{isSignup ? "Create account" : "Log in"}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{isSignup ? "Join INFLUENIX." : "Welcome back to INFLUENIX."}</p>
+        </div>
+        <form onSubmit={handleSubmit} className="space-y-5">
           {isSignup && (
             <div>
               <label htmlFor="auth-name" className="text-sm font-medium text-foreground">Full name</label>
               <input id="auth-name" type="text" value={name} onChange={(e) => setName(e.target.value.slice(0, MAX_NAME))} required
-                className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="Your name" autoComplete="name" />
+                className="mt-2 h-12 w-full rounded-md border border-input bg-card px-3 text-base text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary" autoComplete="name" />
             </div>
           )}
           <div>
             <label htmlFor="auth-email" className="text-sm font-medium text-foreground">Email</label>
             <input id="auth-email" type="email" value={email} onChange={(e) => setEmail(e.target.value.slice(0, MAX_EMAIL))} required
-              className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="you@example.com" autoComplete="email" />
+              className="mt-2 h-12 w-full rounded-md border border-input bg-card px-3 text-base text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary" autoComplete="email" />
           </div>
           <div>
             <label htmlFor="auth-password" className="text-sm font-medium text-foreground">Password</label>
-            <input id="auth-password" type="password" value={password} onChange={(e) => setPassword(e.target.value.slice(0, MAX_PASSWORD))} required minLength={MIN_PASSWORD}
-              className="mt-1.5 w-full rounded-lg border border-input bg-background px-4 py-3 text-base text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/30 transition" placeholder="Enter password" autoComplete={isSignup ? "new-password" : "current-password"} />
-            {isSignup && <p className="mt-1 text-xs text-muted-foreground">Minimum {MIN_PASSWORD} characters</p>}
+            <div className="relative mt-2">
+              <input id="auth-password" type={showPassword ? "text" : "password"} value={password} onChange={(e) => setPassword(e.target.value.slice(0, MAX_PASSWORD))} required minLength={MIN_PASSWORD}
+                className="h-12 w-full rounded-md border border-input bg-card pl-3 pr-12 text-base text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary" autoComplete={isSignup ? "new-password" : "current-password"} />
+              <Button type="button" variant="ghost" size="icon" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword((shown) => !shown)} className="absolute right-1.5 top-1.5 text-muted-foreground">
+                {showPassword ? <EyeOff /> : <Eye />}
+              </Button>
+            </div>
+            {isSignup && <p className="mt-2 text-xs text-muted-foreground">At least 8 characters</p>}
           </div>
-          <button type="submit" disabled={loading}
-            className="w-full rounded-lg bg-primary py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50">
-            {loading ? "Please wait..." : isSignup ? "Create account" : "Login"}
-          </button>
+          <Button type="submit" disabled={loading} className="h-12 w-full text-sm font-semibold">
+            {loading && <Loader2 className="animate-spin" />}
+            {loading ? "Please wait..." : isSignup ? "Create account" : "Log in"}
+          </Button>
         </form>
-        <p className="mt-5 text-center text-sm text-muted-foreground">
-          {isSignup ? "Already have an account? " : "Don't have an account? "}
-          <button type="button" onClick={() => setIsSignup(!isSignup)} className="font-semibold text-primary hover:underline">
-            {isSignup ? "Login" : "Sign up"}
-          </button>
+        <p className="mt-6 flex flex-wrap items-center justify-center gap-1 text-sm text-muted-foreground">
+          {isSignup ? "Already have an account?" : "Don't have an account?"}
+          <Button type="button" variant="link" onClick={() => { setIsSignup(!isSignup); setShowPassword(false); }} className="h-auto p-0 font-medium">
+            {isSignup ? "Log in" : "Sign up"}
+          </Button>
         </p>
-      </div>
+      </main>
     </div>
   );
 };

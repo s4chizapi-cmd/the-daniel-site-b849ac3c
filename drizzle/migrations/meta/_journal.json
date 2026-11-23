@@ -71,6 +71,13 @@
       "when": 1795430569532,
       "tag": "0009_bind_community_media_select_to_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795431284448,
+      "tag": "0010_community_member_count",
+      "breakpoints": true
     }
   ]
 }

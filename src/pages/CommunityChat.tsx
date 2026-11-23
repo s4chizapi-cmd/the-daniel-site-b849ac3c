@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { communityMemberCountOptions } from "@/lib/community-stats";
 import {
   Send,
   Paperclip,
@@ -32,6 +34,7 @@ import {
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
 
 export default function CommunityChat() {
+  const { data: memberCount } = useQuery(communityMemberCountOptions);
   const [authLoading, setAuthLoading] = useState(true);
   const [user, setUser] = useState<{
     id: string;
@@ -522,7 +525,7 @@ export default function CommunityChat() {
                     <span>•</span>
                     <span className="inline-flex items-center gap-1">
                       <Users size={12} />
-                      Group Chat
+                      {memberCount == null ? "—" : memberCount.toLocaleString()} members
                     </span>
                   </div>
                 </div>

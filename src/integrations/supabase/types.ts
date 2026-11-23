@@ -1166,6 +1166,7 @@ export type Database = {
         Returns: Json
       }
       claim_admin_role: { Args: never; Returns: boolean }
+      community_member_count: { Args: never; Returns: number }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
