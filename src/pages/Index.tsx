@@ -8,12 +8,14 @@ import DeferredSection from "@/components/DeferredSection";
 import { supabase } from "@/integrations/supabase/client";
 
 const loadProducts = () => import("@/components/Products");
+const loadCommunitySection = () => import("@/components/CommunitySection");
 const loadLiveClasses = () => import("@/components/LiveClasses");
 const loadRecordedVideos = () => import("@/components/RecordedVideos");
 const loadYouTubeSection = () => import("@/components/YouTubeSection");
 const loadFooter = () => import("@/components/Footer");
 
 const Products = lazy(loadProducts);
+const CommunitySection = lazy(loadCommunitySection);
 const LiveClasses = lazy(loadLiveClasses);
 const RecordedVideos = lazy(loadRecordedVideos);
 const YouTubeSection = lazy(loadYouTubeSection);
@@ -104,6 +106,10 @@ const Index = () => {
         <MyEnrolledCourses userId={userId} />
       )}
       <Courses userId={userId} enrolledCourseIds={enrolledCourseIds} />
+
+      <DeferredSection id="community" placeholderClassName="min-h-[720px]">
+        <Suspense fallback={<div className="min-h-[720px]" />}><CommunitySection /></Suspense>
+      </DeferredSection>
 
 
 

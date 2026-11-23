@@ -1,15 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { Menu, X, User, LogOut, ChevronDown, Crown, UserCircle } from "lucide-react";
+import { Menu, X, User, LogOut, ChevronDown, Crown, UserCircle, Users } from "lucide-react";
 import { Link, useNavigate } from "@/lib/router-compat";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 
 const navLinks = [
-  { label: "Home", href: "#home" },
-  { label: "Courses", href: "#courses" },
-  { label: "Community", href: "/community" },
-  { label: "Tools", href: "#products" },
-  { label: "Downloader", href: "/downloader" },
-  { label: "Support", href: "#contact" },
+  { label: "Home", href: "#home", icon: null },
+  { label: "Courses", href: "#courses", icon: null },
+  { label: "Community", href: "/community", icon: Users },
+  { label: "Tools", href: "#products", icon: null },
+  { label: "Downloader", href: "/downloader", icon: null },
+  { label: "Support", href: "#contact", icon: null },
 ];
 
 const Navbar = () => {
@@ -144,8 +144,9 @@ const Navbar = () => {
             <button
               key={link.href}
               onClick={() => scrollTo(link.href)}
-              className="text-[14px] font-medium text-foreground/70 transition-colors hover:text-foreground"
+              className="flex items-center gap-1.5 text-[14px] font-medium text-foreground/70 transition-colors hover:text-foreground"
             >
+              {link.icon && <link.icon size={14} className="text-primary" />}
               {link.label}
             </button>
           ))}
@@ -227,8 +228,9 @@ const Navbar = () => {
               <button
                 key={link.href}
                 onClick={() => scrollTo(link.href)}
-                className="text-left text-lg font-medium text-foreground/80 transition-colors hover:text-foreground"
+                className="flex items-center gap-2.5 text-left text-lg font-medium text-foreground/80 transition-colors hover:text-foreground"
               >
+                {link.icon && <link.icon size={17} className="text-primary" />}
                 {link.label}
               </button>
             ))}

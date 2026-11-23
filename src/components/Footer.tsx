@@ -6,6 +6,7 @@ import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 const quickLinks = [
   { label: "Home", href: "/#home", type: "scroll" },
   { label: "Platforms", href: "/#courses", type: "scroll" },
+  { label: "Community Chat", href: "/community", type: "route" },
   { label: "Tools", href: "/#products", type: "scroll" },
   { label: "Support", href: "/#live-classes", type: "scroll" },
 ];
@@ -118,7 +119,7 @@ const Footer = () => {
             <span className="text-primary/60">USA Based • High Quality</span>
           </div>
           <div className="flex gap-8">
-            <a href="https://t.me/whopcampaign" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">Community</a>
+            <Link to="/community" className="hover:text-primary transition-colors">Community Chat</Link>
             <a href="https://t.me/+MKMMwWcrNw1jOGRl" target="_blank" rel="noreferrer" className="hover:text-primary transition-colors">Private Library</a>
           </div>
         </div>

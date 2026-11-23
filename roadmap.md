@@ -1,5 +1,7 @@
 # Performance optimization
 
+- [x] Surface the Community Group Chat across the site: homepage section with live message/member counts, mobile and desktop nav item with icon, footer "Community Chat" link, and a dashboard top-bar link. Verified on phone: nav and section CTA both open /community, footer link points to /community, no page errors.
+
 - [x] Repair tool checkout tap targets; tapping the tile edge opens the verified Boostly subscription sign-in on phone and desktop. Loading regression test passes.
 - [x] Verify course recovery after Cloud resume — backend healthy; all three real course cards load on phone without runtime errors.
 

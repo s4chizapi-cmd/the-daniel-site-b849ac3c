@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState, useTransition } from "react";
 import { useNavigate, Link } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
-import { BookOpen, LayoutDashboard, ClipboardList, MessageCircleQuestion, Layers, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2 } from "lucide-react";
+import { BookOpen, LayoutDashboard, ClipboardList, MessageCircleQuestion, Layers, LogOut, Clock, CheckCircle, XCircle, ArrowLeft, Send, Video, Radio, Play, Settings, FileText, Loader2, Calendar, GraduationCap, CheckCircle2, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link as RouterLink } from "@tanstack/react-router";
 import { completedCount, formatWatchTime, totalWatchSeconds } from "@/lib/learning-stats";
@@ -215,6 +215,9 @@ const UserDashboard = () => {
             <h1 className="font-display text-xl font-black text-gradient">My Learning</h1>
           </div>
           <div className="flex items-center gap-3">
+            <Link to="/community" className="flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-muted-foreground hover:border-primary/50 hover:text-foreground transition-colors">
+              <Users size={16} className="text-primary" /> <span className="hidden sm:inline">Community</span>
+            </Link>
             {isAdmin && (
               <Link to="/admin/dashboard" className="hidden sm:flex items-center gap-2 rounded-full gradient-cta px-4 py-2 text-sm font-bold text-primary-foreground transition-transform hover:scale-105">
                 <Settings size={16} /> Admin
