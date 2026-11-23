@@ -5,8 +5,10 @@ import { toast } from "sonner";
 import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
-import { verifyDeviceLock, deviceErrorMessage } from "@/lib/deviceLock";
+import { verifyDeviceLock, deviceErrorMessage, getDeviceFingerprint } from "@/lib/deviceLock";
 import { communityAuthDestination } from "@/lib/auth-destination";
+import { useServerFn } from "@tanstack/react-start";
+import { isNetworkFetchError, serverAuthFallback } from "@/lib/auth.functions";
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 255;
@@ -21,6 +23,7 @@ const UserAuth = ({ returnTo }: { returnTo: string | undefined }) => {
   const [isSignup, setIsSignup] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
+  const runServerAuth = useServerFn(serverAuthFallback);
 
   const validate = (): string | null => {
     const trimmedEmail = email.trim();
@@ -41,67 +44,114 @@ const UserAuth = ({ returnTo }: { returnTo: string | undefined }) => {
     const err = validate();
     if (err) { toast.error(err); return; }
     setLoading(true);
-    if (isSignup) {
-      const { error } = await supabase.auth.signUp({ email: email.trim(), password, options: { data: { full_name: name.trim() } } });
-      if (error) { toast.error(error.message); setLoading(false); return; }
-      const { error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (loginError) { toast.error(loginError.message); setLoading(false); return; }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-      if (error) { toast.error(error.message); setLoading(false); return; }
-    }
 
-    // Admin accounts must sign in only via /admin.
-    {
+    const finishNavigation = async (hasEnrollments: boolean) => {
+      toast.success(isSignup ? "Account created!" : "Welcome back!");
+      const destination = communityAuthDestination(returnTo);
+      if (destination) {
+        await navigate(destination);
+        return;
+      }
+      navigate(hasEnrollments ? "/dashboard" : "/");
+    };
+
+    try {
+      const trimmedEmail = email.trim();
+      const trimmedName = name.trim();
+      let authError: { message: string } | null = null;
+
+      if (isSignup) {
+        const { data: signUpData, error } = await supabase.auth.signUp({
+          email: trimmedEmail,
+          password,
+          options: { data: { full_name: trimmedName } },
+        });
+        if (error) {
+          authError = error;
+        } else if (!signUpData.session) {
+          const { error: loginError } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+          if (loginError) authError = loginError;
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+        if (error) authError = error;
+      }
+
+      if (authError) {
+        if (!isNetworkFetchError(authError)) {
+          toast.error(authError.message);
+          return;
+        }
+
+        // Fallback through same-origin server function when ISP/in-app browser blocks direct auth fetch.
+        const fallback = await runServerAuth({
+          data: {
+            mode: isSignup ? "signup" : "login",
+            email: trimmedEmail,
+            password,
+            name: trimmedName,
+            deviceFingerprint: getDeviceFingerprint(),
+            userAgent: navigator.userAgent.slice(0, 500),
+          },
+        });
+        if (!fallback.ok) {
+          if (fallback.isAdmin) {
+            toast.error(fallback.error);
+            navigate("/admin");
+            return;
+          }
+          if (fallback.deviceCheck) {
+            toast.error(deviceErrorMessage(fallback.deviceCheck.reason, fallback.deviceCheck.attempts_left));
+            return;
+          }
+          toast.error(fallback.error);
+          return;
+        }
+        await supabase.auth.setSession({
+          access_token: fallback.accessToken,
+          refresh_token: fallback.refreshToken,
+        });
+        await finishNavigation(fallback.hasEnrollments);
+        return;
+      }
+
+      // Admin accounts must sign in only via /admin.
       const { data: u } = await supabase.auth.getUser();
       if (u.user) {
         const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
         if (roles?.some((r) => r.role === "admin")) {
           await supabase.auth.signOut();
           toast.error("Admin account yahan login nahi hoga. /admin page se login karein.");
-          setLoading(false);
           navigate("/admin");
           return;
         }
       }
-    }
 
-    const check = await verifyDeviceLock();
-    if (!check.ok) {
-      await supabase.auth.signOut();
-      toast.error(deviceErrorMessage(check.reason, check.attempts_left));
-      setLoading(false);
-      return;
-    }
+      const check = await verifyDeviceLock();
+      if (!check.ok) {
+        await supabase.auth.signOut();
+        toast.error(deviceErrorMessage(check.reason, check.attempts_left));
+        return;
+      }
 
-    toast.success(isSignup ? "Account created!" : "Welcome back!");
-
-    // Both login and signup return community visitors after all existing checks.
-    const destination = communityAuthDestination(returnTo);
-    if (destination) {
-      await navigate(destination);
-      setLoading(false);
-      return;
-    }
-
-    // If user has any enrolled courses, send them straight to dashboard.
-    try {
-      const { data: sess } = await supabase.auth.getUser();
-      const uid = sess.user?.id;
-      if (uid) {
+      let hasEnrollments = false;
+      if (u.user?.id) {
         const { count } = await supabase
           .from("enrollments")
           .select("course_id", { count: "exact", head: true })
-          .eq("user_id", uid);
-        navigate((count ?? 0) > 0 ? "/dashboard" : "/");
-      } else {
-        navigate("/");
+          .eq("user_id", u.user.id);
+        hasEnrollments = (count ?? 0) > 0;
       }
-    } catch {
-      navigate("/");
+      await finishNavigation(hasEnrollments);
+    } catch (caught) {
+      toast.error(
+        isNetworkFetchError(caught)
+          ? "Connection error. Please check your internet or open influenix.site in Chrome and try again."
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
-
   };
 
   return (
