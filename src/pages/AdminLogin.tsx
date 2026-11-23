@@ -2,6 +2,8 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "@/lib/router-compat";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+import { isNetworkFetchError, serverAdminAuthFallback } from "@/lib/auth.functions";
 
 const AdminLogin = () => {
   const [email, setEmail] = useState("");
@@ -9,46 +11,82 @@ const AdminLogin = () => {
   const [loading, setLoading] = useState(false);
   const [isSignup, setIsSignup] = useState(false);
   const navigate = useNavigate();
+  const runServerAdminAuth = useServerFn(serverAdminAuthFallback);
 
   const ADMIN_EMAILS = ["xbhishekh@gmail.com", "just4abhii@gmail.com", "workparsnoluse@gmail.com", "zyrofit.my@gmail.com"];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    if (isSignup) {
-      const { error } = await supabase.auth.signUp({ email, password });
-      if (error) { toast.error(error.message); setLoading(false); return; }
-      const { error: loginError } = await supabase.auth.signInWithPassword({ email, password });
-      if (loginError) { toast.error(loginError.message); setLoading(false); return; }
-    } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) { toast.error(error.message); setLoading(false); return; }
-    }
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { toast.error("Login failed"); setLoading(false); return; }
+    try {
+      const trimmedEmail = email.trim();
+      let authError: { message: string } | null = null;
 
-    // Auto-assign admin for allowed owner emails.
-    if (user.email && ADMIN_EMAILS.includes(user.email)) {
-      const { error: roleError } = await supabase
-        .from("user_roles")
-        .insert({ user_id: user.id, role: "admin" });
-      if (roleError && roleError.code !== "23505") {
-        toast.error(roleError.message);
-        setLoading(false);
+      if (isSignup) {
+        const { data: signUpData, error } = await supabase.auth.signUp({ email: trimmedEmail, password });
+        if (error) {
+          authError = error;
+        } else if (!signUpData.session) {
+          const { error: loginError } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+          if (loginError) authError = loginError;
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email: trimmedEmail, password });
+        if (error) authError = error;
+      }
+
+      if (authError) {
+        if (!isNetworkFetchError(authError)) {
+          toast.error(authError.message);
+          return;
+        }
+        const fallback = await runServerAdminAuth({
+          data: { mode: isSignup ? "signup" : "login", email: trimmedEmail, password },
+        });
+        if (!fallback.ok) {
+          toast.error(fallback.error);
+          return;
+        }
+        await supabase.auth.setSession({
+          access_token: fallback.accessToken,
+          refresh_token: fallback.refreshToken,
+        });
+        toast.success("Welcome back, Admin!");
+        navigate("/admin/dashboard");
         return;
       }
-    }
 
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
-    if (!roles?.some((r) => r.role === "admin")) {
-      toast.error("You don't have admin access.");
-      await supabase.auth.signOut();
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { toast.error("Login failed"); return; }
+
+      // Auto-assign admin for allowed owner emails.
+      if (user.email && ADMIN_EMAILS.includes(user.email)) {
+        const { error: roleError } = await supabase
+          .from("user_roles")
+          .insert({ user_id: user.id, role: "admin" });
+        if (roleError && roleError.code !== "23505") {
+          toast.error(roleError.message);
+          return;
+        }
+      }
+
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+      if (!roles?.some((r) => r.role === "admin")) {
+        toast.error("You don't have admin access.");
+        await supabase.auth.signOut();
+        return;
+      }
+      toast.success("Welcome back, Admin!");
+      navigate("/admin/dashboard");
+    } catch (caught) {
+      toast.error(
+        isNetworkFetchError(caught)
+          ? "Connection error. Please check your internet or open influenix.site in Chrome and try again."
+          : "Something went wrong. Please try again."
+      );
+    } finally {
       setLoading(false);
-      return;
     }
-    toast.success("Welcome back, Admin!");
-    navigate("/admin/dashboard");
-    setLoading(false);
   };
 
   return (
