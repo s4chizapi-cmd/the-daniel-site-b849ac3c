@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Crown, Reply, Pin, Trash2, FileText, Download, SmilePlus } from "lucide-react";
+import { Crown, Reply, Pin, Trash2, FileText, Download, SmilePlus, Ban, ShieldCheck } from "lucide-react";
 import {
   type CommunityMessage,
   type CommunityReaction,
@@ -16,10 +16,13 @@ interface MessageBubbleProps {
   signedMediaUrl: string | null;
   currentUserId: string;
   isCurrentUserAdmin: boolean;
+  isSenderBanned?: boolean;
   onReply: (msg: CommunityMessage) => void;
   onToggleReaction: (messageId: string, emoji: string) => void;
   onTogglePin: (msg: CommunityMessage) => void;
   onDelete: (msg: CommunityMessage) => void;
+  onBanUser?: (msg: CommunityMessage) => void;
+  onUnbanUser?: (msg: CommunityMessage) => void;
   onJumpToMessage: (messageId: string) => void;
   onOpenLightbox: (url: string, name: string | null) => void;
 }
@@ -51,16 +54,20 @@ export default function MessageBubble({
   signedMediaUrl,
   currentUserId,
   isCurrentUserAdmin,
+  isSenderBanned = false,
   onReply,
   onToggleReaction,
   onTogglePin,
   onDelete,
+  onBanUser,
+  onUnbanUser,
   onJumpToMessage,
   onOpenLightbox,
 }: MessageBubbleProps) {
   const [showPicker, setShowPicker] = useState(false);
   const isOwn = message.user_id === currentUserId;
   const canDelete = isOwn || isCurrentUserAdmin;
+  const canModerateSender = isCurrentUserAdmin && !isOwn && !message.is_admin;
   const mediaKind = getMediaKind(message.media_type);
 
   // Group reactions by emoji
@@ -112,6 +119,11 @@ export default function MessageBubble({
                 <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/15 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
                   <Crown size={10} />
                   Admin
+                </span>
+              )}
+              {isCurrentUserAdmin && isSenderBanned && (
+                <span className="inline-flex items-center gap-0.5 rounded-full bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold text-destructive">
+                  Banned
                 </span>
               )}
             </div>
@@ -292,6 +304,27 @@ export default function MessageBubble({
             >
               <Trash2 size={14} />
             </button>
+          )}
+          {canModerateSender && (
+            isSenderBanned ? (
+              <button
+                type="button"
+                onClick={() => onUnbanUser?.(message)}
+                title={`Unban ${message.sender_name}`}
+                className="rounded-lg p-1 text-muted-foreground hover:bg-card hover:text-primary transition-colors"
+              >
+                <ShieldCheck size={14} />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onBanUser?.(message)}
+                title={`Ban ${message.sender_name}`}
+                className="rounded-lg p-1 text-muted-foreground hover:bg-card hover:text-destructive transition-colors"
+              >
+                <Ban size={14} />
+              </button>
+            )
           )}
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
   ArrowDown,
   FileText,
   Lock,
+  Ban,
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
@@ -38,6 +39,10 @@ export default function CommunityChat() {
     avatarUrl: string | null;
   } | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isCurrentUserBanned, setIsCurrentUserBanned] = useState(false);
+  const [bannedUserIds, setBannedUserIds] = useState<Set<string>>(new Set());
+  const [banTarget, setBanTarget] = useState<CommunityMessage | null>(null);
+  const [banning, setBanning] = useState(false);
 
   const [messages, setMessages] = useState<CommunityMessage[]>([]);
   const [reactions, setReactions] = useState<CommunityReaction[]>([]);
@@ -82,12 +87,14 @@ export default function CommunityChat() {
         "Member";
       const avatarUrl = typeof meta["avatar_url"] === "string" ? meta["avatar_url"] : null;
       setUser({ id: sessionUser.id, email: sessionUser.email, displayName, avatarUrl });
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", sessionUser.id);
+      const [roleRes, banRes] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", sessionUser.id),
+        supabase.from("banned_users").select("user_id").eq("user_id", sessionUser.id).maybeSingle(),
+      ]);
       if (active) {
-        setIsAdmin(Boolean(data?.some((r) => r.role === "admin")));
+        const adminFlag = Boolean(roleRes.data?.some((r) => r.role === "admin"));
+        setIsAdmin(adminFlag);
+        setIsCurrentUserBanned(Boolean(banRes.data));
         setAuthLoading(false);
       }
     };
@@ -147,7 +154,7 @@ export default function CommunityChat() {
 
       if (!active) return;
       if (msgRes.error) {
-        toast.error("Messages load nahi ho paaye. Dobara try karein.");
+        toast.error("Failed to load messages. Please try again.");
       } else {
         const rows = (msgRes.data ?? []) as CommunityMessage[];
         setMessages(rows);
@@ -156,6 +163,12 @@ export default function CommunityChat() {
       }
       if (!reactRes.error && reactRes.data) {
         setReactions(reactRes.data as CommunityReaction[]);
+      }
+      if (isAdmin) {
+        const { data: bans } = await supabase.from("banned_users").select("user_id");
+        if (active && bans) {
+          setBannedUserIds(new Set(bans.map((b) => b.user_id)));
+        }
       }
       setLoadingMessages(false);
       requestAnimationFrame(() => scrollToBottom(false));
@@ -240,7 +253,7 @@ export default function CommunityChat() {
       void supabase.removeChannel(dbChannel);
       void supabase.removeChannel(presenceChannel);
     };
-  }, [user, resolveSignedUrls, scrollToBottom]);
+  }, [user, isAdmin, resolveSignedUrls, scrollToBottom]);
 
   // File picker handler
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -248,7 +261,7 @@ export default function CommunityChat() {
     e.target.value = "";
     if (!file) return;
     if (file.size > MAX_FILE_SIZE) {
-      toast.error("File 25MB se badi hai. Chhoti file choose karein.");
+      toast.error("File is larger than 25MB. Please choose a smaller file.");
       return;
     }
     setPendingFile(file);
@@ -284,7 +297,7 @@ export default function CommunityChat() {
           .from("community-media")
           .upload(path, pendingFile, { contentType: pendingFile.type || "application/octet-stream" });
         if (uploadErr) {
-          toast.error("File upload nahi ho paayi. Dobara try karein.");
+          toast.error("Failed to upload file. Please try again.");
           setSending(false);
           return;
         }
@@ -306,7 +319,11 @@ export default function CommunityChat() {
       });
 
       if (insertErr) {
-        toast.error("Message bhejne me error aaya.");
+        toast.error(
+          isCurrentUserBanned
+            ? "You are banned from sending messages."
+            : "Failed to send message. Please try again.",
+        );
       } else {
         setText("");
         setReplyTo(null);
@@ -341,15 +358,78 @@ export default function CommunityChat() {
       .from("community_messages")
       .update({ is_pinned: !msg.is_pinned })
       .eq("id", msg.id);
-    if (error) toast.error("Pin update nahi ho paaya.");
+    if (error) toast.error("Failed to update pin.");
     else toast.success(msg.is_pinned ? "Message unpinned" : "Message pinned");
   };
 
   const handleDelete = async (msg: CommunityMessage) => {
     const { error } = await supabase.from("community_messages").delete().eq("id", msg.id);
-    if (error) toast.error("Message delete nahi ho paaya.");
-    else if (msg.media_url) {
-      void supabase.storage.from("community-media").remove([msg.media_url]);
+    if (error) {
+      toast.error("Failed to delete message.");
+    } else {
+      setMessages((prev) => prev.filter((m) => m.id !== msg.id));
+      toast.success("Message deleted");
+      if (msg.media_url) {
+        void supabase.storage.from("community-media").remove([msg.media_url]);
+      }
+    }
+  };
+
+  const handleConfirmBan = async (deleteAllMessages: boolean) => {
+    if (!isAdmin || !user || !banTarget || banning) return;
+    setBanning(true);
+    try {
+      const { error: banErr } = await supabase.from("banned_users").upsert(
+        {
+          user_id: banTarget.user_id,
+          reason: "Banned from community chat by admin",
+          banned_by: user.id,
+        },
+        { onConflict: "user_id" },
+      );
+      if (banErr) {
+        toast.error("Failed to ban user.");
+        return;
+      }
+      setBannedUserIds((prev) => new Set(prev).add(banTarget.user_id));
+
+      if (deleteAllMessages) {
+        const userMsgs = messages.filter((m) => m.user_id === banTarget.user_id);
+        const mediaPaths = userMsgs.map((m) => m.media_url).filter((u): u is string => Boolean(u));
+        const { error: delErr } = await supabase
+          .from("community_messages")
+          .delete()
+          .eq("user_id", banTarget.user_id);
+        if (!delErr) {
+          setMessages((prev) => prev.filter((m) => m.user_id !== banTarget.user_id));
+          if (mediaPaths.length > 0) {
+            void supabase.storage.from("community-media").remove(mediaPaths);
+          }
+        }
+      }
+      toast.success(
+        deleteAllMessages
+          ? `${banTarget.sender_name} has been banned and their messages were deleted.`
+          : `${banTarget.sender_name} has been banned from the chat.`,
+      );
+      setBanTarget(null);
+    } finally {
+      setBanning(false);
+    }
+  };
+
+  const handleUnban = async (msg: CommunityMessage) => {
+    if (!isAdmin) return;
+    const { error } = await supabase.from("banned_users").delete().eq("user_id", msg.user_id);
+    if (error) {
+      toast.error("Failed to unban user.");
+    } else {
+      setBannedUserIds((prev) => {
+        const next = new Set(prev);
+        next.delete(msg.user_id);
+        return next;
+      });
+      toast.success(`${msg.sender_name} has been unbanned.`);
     }
   };
 
@@ -412,7 +492,7 @@ export default function CommunityChat() {
                 INFLUENIX Community
               </h1>
               <p className="text-sm text-muted-foreground mb-6">
-                Group chat join karne, photos &amp; files share karne aur sabke saath baat karne ke liye login karein.
+                Sign in to join the group chat, share photos &amp; files, and connect with other members.
               </p>
               <Link
                 to="/auth"
@@ -470,7 +550,7 @@ export default function CommunityChat() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Messages ya member ka naam search karein..."
+                  placeholder="Search messages or member name..."
                   autoFocus
                   className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
@@ -527,10 +607,10 @@ export default function CommunityChat() {
                     <MessageSquare className="h-6 w-6 text-primary" />
                   </div>
                   <p className="text-sm font-medium text-foreground">
-                    {searchQuery ? "Koi matching message nahi mila" : "Abhi koi message nahi hai"}
+                    {searchQuery ? "No matching messages found" : "No messages yet"}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {searchQuery ? "Dusra keyword try karein." : "Pehla message bhej kar group chat shuru karein!"}
+                    {searchQuery ? "Try a different keyword." : "Send the first message to start the group chat!"}
                   </p>
                 </div>
               ) : (
@@ -556,6 +636,7 @@ export default function CommunityChat() {
                         signedMediaUrl={msg.media_url ? signedUrls[msg.media_url] ?? null : null}
                         currentUserId={user.id}
                         isCurrentUserAdmin={isAdmin}
+                        isSenderBanned={bannedUserIds.has(msg.user_id)}
                         onReply={(m) => {
                           setReplyTo(m);
                           textareaRef.current?.focus();
@@ -563,6 +644,8 @@ export default function CommunityChat() {
                         onToggleReaction={handleToggleReaction}
                         onTogglePin={handleTogglePin}
                         onDelete={handleDelete}
+                        onBanUser={(m) => setBanTarget(m)}
+                        onUnbanUser={handleUnban}
                         onJumpToMessage={handleJumpToMessage}
                         onOpenLightbox={(url, name) => setLightbox({ url, name })}
                       />
@@ -588,6 +671,13 @@ export default function CommunityChat() {
 
             {/* Composer Footer */}
             <div className="shrink-0 border-t border-border bg-card px-3 sm:px-4 py-2.5">
+              {isCurrentUserBanned ? (
+                <div className="flex items-center justify-center gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs font-medium text-destructive">
+                  <Ban size={15} />
+                  You have been banned from sending messages in this community.
+                </div>
+              ) : (
+                <>
               {/* Reply Preview */}
               {replyTo && (
                 <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-l-2 border-primary bg-muted/50 px-3 py-1.5 text-xs">
@@ -692,7 +782,7 @@ export default function CommunityChat() {
                       void handleSend();
                     }
                   }}
-                  placeholder="Message likhein..."
+                  placeholder="Write a message..."
                   className="flex-1 max-h-28 min-h-[40px] resize-none rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
                 />
                 <button
@@ -704,10 +794,63 @@ export default function CommunityChat() {
                   {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
                 </button>
               </form>
+                </>
+              )}
             </div>
           </div>
         )}
       </main>
+
+      {/* Admin Ban Confirmation Modal */}
+      {banTarget && (
+        <div
+          onClick={() => !banning && setBanTarget(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-xl"
+          >
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="h-9 w-9 rounded-full bg-destructive/15 flex items-center justify-center">
+                <Ban size={18} className="text-destructive" />
+              </div>
+              <h2 className="font-sans text-base font-bold text-foreground">
+                Ban {banTarget.sender_name}?
+              </h2>
+            </div>
+            <p className="text-xs text-muted-foreground mb-5 leading-relaxed">
+              Banned members will no longer be able to send messages in the community chat.
+            </p>
+            <div className="flex flex-col gap-2">
+              <button
+                type="button"
+                disabled={banning}
+                onClick={() => void handleConfirmBan(true)}
+                className="w-full rounded-xl bg-destructive px-4 py-2.5 text-xs font-semibold text-destructive-foreground hover:opacity-90 disabled:opacity-50 transition-opacity"
+              >
+                {banning ? "Banning..." : "Ban & Delete All Their Messages"}
+              </button>
+              <button
+                type="button"
+                disabled={banning}
+                onClick={() => void handleConfirmBan(false)}
+                className="w-full rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-2.5 text-xs font-semibold text-destructive hover:bg-destructive/20 disabled:opacity-50 transition-colors"
+              >
+                Ban User Only
+              </button>
+              <button
+                type="button"
+                disabled={banning}
+                onClick={() => setBanTarget(null)}
+                className="w-full rounded-xl border border-border bg-background px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Image Lightbox */}
       {lightbox && (
