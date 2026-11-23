@@ -43,6 +43,13 @@
       "when": 1794975418121,
       "tag": "0005_restrict_course_material_downloads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795427110817,
+      "tag": "0006_restrict_site_settings_select_to_admins",
+      "breakpoints": true
     }
   ]
 }
