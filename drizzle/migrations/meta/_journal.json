@@ -50,6 +50,13 @@
       "when": 1795427110817,
       "tag": "0006_restrict_site_settings_select_to_admins",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795429630299,
+      "tag": "0007_create_community_group_chat",
+      "breakpoints": true
     }
   ]
 }

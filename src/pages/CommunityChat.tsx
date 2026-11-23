@@ -1,0 +1,736 @@
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import {
+  Send,
+  Paperclip,
+  Smile,
+  Search,
+  X,
+  Pin,
+  Users,
+  MessageSquare,
+  Loader2,
+  ArrowDown,
+  FileText,
+  Lock,
+} from "lucide-react";
+import { toast } from "sonner";
+import Navbar from "@/components/Navbar";
+import { Link } from "@/lib/router-compat";
+import { supabase } from "@/integrations/supabase/client";
+import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
+import MessageBubble from "@/components/community/MessageBubble";
+import {
+  type CommunityMessage,
+  type CommunityReaction,
+  COMPOSER_EMOJIS,
+  formatDateDivider,
+  getMediaKind,
+} from "@/components/community/types";
+
+const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25MB
+
+export default function CommunityChat() {
+  const [authLoading, setAuthLoading] = useState(true);
+  const [user, setUser] = useState<{
+    id: string;
+    email?: string;
+    displayName: string;
+    avatarUrl: string | null;
+  } | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  const [messages, setMessages] = useState<CommunityMessage[]>([]);
+  const [reactions, setReactions] = useState<CommunityReaction[]>([]);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [loadingMessages, setLoadingMessages] = useState(true);
+  const [onlineCount, setOnlineCount] = useState(1);
+
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [replyTo, setReplyTo] = useState<CommunityMessage | null>(null);
+  const [pendingFile, setPendingFile] = useState<File | null>(null);
+  const [pendingPreview, setPendingPreview] = useState<string | null>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showScrollDown, setShowScrollDown] = useState(false);
+  const [lightbox, setLightbox] = useState<{ url: string; name: string | null } | null>(null);
+
+  const feedRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const signedUrlsRef = useRef<Record<string, string>>({});
+  signedUrlsRef.current = signedUrls;
+
+  // Auth listener
+  useEffect(() => {
+    let active = true;
+    const applySession = async (sessionUser: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null) => {
+      if (!active) return;
+      if (!sessionUser) {
+        setUser(null);
+        setIsAdmin(false);
+        setAuthLoading(false);
+        return;
+      }
+      const meta = sessionUser.user_metadata ?? {};
+      const displayName =
+        (typeof meta["display_name"] === "string" && meta["display_name"].trim()) ||
+        (typeof meta["full_name"] === "string" && meta["full_name"].trim()) ||
+        sessionUser.email?.split("@")[0] ||
+        "Member";
+      const avatarUrl = typeof meta["avatar_url"] === "string" ? meta["avatar_url"] : null;
+      setUser({ id: sessionUser.id, email: sessionUser.email, displayName, avatarUrl });
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", sessionUser.id);
+      if (active) {
+        setIsAdmin(Boolean(data?.some((r) => r.role === "admin")));
+        setAuthLoading(false);
+      }
+    };
+
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      void applySession(session?.user ?? null);
+    });
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      void applySession(session?.user ?? null);
+    });
+
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
+
+  // Sign storage paths in batch
+  const resolveSignedUrls = useCallback(async (paths: string[]) => {
+    const missing = Array.from(new Set(paths.filter((p) => p && !signedUrlsRef.current[p])));
+    if (missing.length === 0) return;
+    const { data, error } = await supabase.storage
+      .from("community-media")
+      .createSignedUrls(missing, 3600);
+    if (error || !data) return;
+    setSignedUrls((prev) => {
+      const next = { ...prev };
+      for (const item of data) {
+        if (item.path && item.signedUrl) next[item.path] = item.signedUrl;
+      }
+      return next;
+    });
+  }, []);
+
+  const scrollToBottom = useCallback((smooth = true) => {
+    const el = feedRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+
+  // Load messages, reactions & subscribe to Realtime
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+
+    const loadInitial = async () => {
+      setLoadingMessages(true);
+      const [msgRes, reactRes] = await Promise.all([
+        supabase
+          .from("community_messages")
+          .select("*")
+          .order("created_at", { ascending: true })
+          .limit(200),
+        supabase.from("community_reactions").select("*"),
+      ]);
+
+      if (!active) return;
+      if (msgRes.error) {
+        toast.error("Messages load nahi ho paaye. Dobara try karein.");
+      } else {
+        const rows = (msgRes.data ?? []) as CommunityMessage[];
+        setMessages(rows);
+        const mediaPaths = rows.map((m) => m.media_url).filter((u): u is string => Boolean(u));
+        void resolveSignedUrls(mediaPaths);
+      }
+      if (!reactRes.error && reactRes.data) {
+        setReactions(reactRes.data as CommunityReaction[]);
+      }
+      setLoadingMessages(false);
+      requestAnimationFrame(() => scrollToBottom(false));
+    };
+
+    void loadInitial();
+
+    // Unique channel name for postgres_changes
+    const dbChannel = supabase
+      .channel(`community-db-${Math.random().toString(36).slice(2)}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "community_messages" },
+        (payload) => {
+          const newMsg = payload.new as CommunityMessage;
+          setMessages((prev) => (prev.some((m) => m.id === newMsg.id) ? prev : [...prev, newMsg]));
+          if (newMsg.media_url) void resolveSignedUrls([newMsg.media_url]);
+          const el = feedRef.current;
+          const nearBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 180;
+          if (nearBottom || newMsg.user_id === user.id) {
+            requestAnimationFrame(() => scrollToBottom(true));
+          } else {
+            setShowScrollDown(true);
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "community_messages" },
+        (payload) => {
+          const updated = payload.new as CommunityMessage;
+          setMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "community_messages" },
+        (payload) => {
+          const deletedId = (payload.old as { id?: string }).id;
+          if (deletedId) {
+            setMessages((prev) => prev.filter((m) => m.id !== deletedId));
+          }
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "community_reactions" },
+        (payload) => {
+          const added = payload.new as CommunityReaction;
+          setReactions((prev) => (prev.some((r) => r.id === added.id) ? prev : [...prev, added]));
+        },
+      )
+      .on(
+        "postgres_changes",
+        { event: "DELETE", schema: "public", table: "community_reactions" },
+        (payload) => {
+          const oldId = (payload.old as { id?: string }).id;
+          if (oldId) {
+            setReactions((prev) => prev.filter((r) => r.id !== oldId));
+          }
+        },
+      )
+      .subscribe();
+
+    // Shared room for online presence
+    const presenceChannel = supabase.channel("influenix-community-presence", {
+      config: { presence: { key: user.id } },
+    });
+    presenceChannel
+      .on("presence", { event: "sync" }, () => {
+        const state = presenceChannel.presenceState();
+        setOnlineCount(Math.max(1, Object.keys(state).length));
+      })
+      .subscribe(async (status) => {
+        if (status === "SUBSCRIBED") {
+          await presenceChannel.track({ user_id: user.id, name: user.displayName });
+        }
+      });
+
+    return () => {
+      active = false;
+      void supabase.removeChannel(dbChannel);
+      void supabase.removeChannel(presenceChannel);
+    };
+  }, [user, resolveSignedUrls, scrollToBottom]);
+
+  // File picker handler
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_FILE_SIZE) {
+      toast.error("File 25MB se badi hai. Chhoti file choose karein.");
+      return;
+    }
+    setPendingFile(file);
+    if (file.type.startsWith("image/")) {
+      setPendingPreview(URL.createObjectURL(file));
+    } else {
+      setPendingPreview(null);
+    }
+  };
+
+  const clearPendingFile = () => {
+    if (pendingPreview) URL.revokeObjectURL(pendingPreview);
+    setPendingFile(null);
+    setPendingPreview(null);
+  };
+
+  const handleSend = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    if (!user || sending) return;
+    const trimmed = text.trim();
+    if (!trimmed && !pendingFile) return;
+
+    setSending(true);
+    try {
+      let mediaPath: string | null = null;
+      let mediaType: string | null = null;
+      let mediaName: string | null = null;
+
+      if (pendingFile) {
+        const safeName = pendingFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+        const path = `${user.id}/${Date.now()}-${safeName}`;
+        const { error: uploadErr } = await supabase.storage
+          .from("community-media")
+          .upload(path, pendingFile, { contentType: pendingFile.type || "application/octet-stream" });
+        if (uploadErr) {
+          toast.error("File upload nahi ho paayi. Dobara try karein.");
+          setSending(false);
+          return;
+        }
+        mediaPath = path;
+        mediaType = pendingFile.type || "application/octet-stream";
+        mediaName = pendingFile.name;
+      }
+
+      const { error: insertErr } = await supabase.from("community_messages").insert({
+        user_id: user.id,
+        sender_name: user.displayName,
+        sender_avatar: user.avatarUrl,
+        is_admin: isAdmin,
+        content: trimmed || null,
+        media_url: mediaPath,
+        media_type: mediaType,
+        media_name: mediaName,
+        reply_to_id: replyTo?.id ?? null,
+      });
+
+      if (insertErr) {
+        toast.error("Message bhejne me error aaya.");
+      } else {
+        setText("");
+        setReplyTo(null);
+        setShowEmojiPicker(false);
+        clearPendingFile();
+        textareaRef.current?.focus();
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleToggleReaction = async (messageId: string, emoji: string) => {
+    if (!user) return;
+    const existing = reactions.find(
+      (r) => r.message_id === messageId && r.user_id === user.id && r.emoji === emoji,
+    );
+    if (existing) {
+      await supabase.from("community_reactions").delete().eq("id", existing.id);
+    } else {
+      await supabase.from("community_reactions").insert({
+        message_id: messageId,
+        user_id: user.id,
+        emoji,
+      });
+    }
+  };
+
+  const handleTogglePin = async (msg: CommunityMessage) => {
+    if (!isAdmin) return;
+    const { error } = await supabase
+      .from("community_messages")
+      .update({ is_pinned: !msg.is_pinned })
+      .eq("id", msg.id);
+    if (error) toast.error("Pin update nahi ho paaya.");
+    else toast.success(msg.is_pinned ? "Message unpinned" : "Message pinned");
+  };
+
+  const handleDelete = async (msg: CommunityMessage) => {
+    const { error } = await supabase.from("community_messages").delete().eq("id", msg.id);
+    if (error) toast.error("Message delete nahi ho paaya.");
+    else if (msg.media_url) {
+      void supabase.storage.from("community-media").remove([msg.media_url]);
+    }
+  };
+
+  const handleJumpToMessage = (messageId: string) => {
+    const el = document.getElementById(`msg-${messageId}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.add("bg-primary/15");
+    setTimeout(() => el.classList.remove("bg-primary/15"), 1500);
+  };
+
+  const messagesById = useMemo(() => {
+    const map = new Map<string, CommunityMessage>();
+    for (const m of messages) map.set(m.id, m);
+    return map;
+  }, [messages]);
+
+  const reactionsByMsg = useMemo(() => {
+    const map = new Map<string, CommunityReaction[]>();
+    for (const r of reactions) {
+      const list = map.get(r.message_id) ?? [];
+      list.push(r);
+      map.set(r.message_id, list);
+    }
+    return map;
+  }, [reactions]);
+
+  const pinnedMessage = useMemo(
+    () => [...messages].reverse().find((m) => m.is_pinned) ?? null,
+    [messages],
+  );
+
+  const filteredMessages = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return messages;
+    return messages.filter(
+      (m) =>
+        m.content?.toLowerCase().includes(q) ||
+        m.sender_name.toLowerCase().includes(q) ||
+        m.media_name?.toLowerCase().includes(q),
+    );
+  }, [messages, searchQuery]);
+
+  return (
+    <div className="min-h-[100dvh] h-[100dvh] bg-background text-foreground flex flex-col overflow-hidden">
+      <Navbar />
+
+      <main className="flex-1 flex flex-col pt-[68px] overflow-hidden max-w-5xl w-full mx-auto">
+        {authLoading ? (
+          <div className="flex-1 flex items-center justify-center">
+            <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          </div>
+        ) : !user ? (
+          <div className="flex-1 flex items-center justify-center px-4">
+            <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center shadow-lg">
+              <div className="mx-auto mb-4 h-14 w-14 rounded-full bg-primary/15 border border-primary/30 flex items-center justify-center">
+                <Lock className="h-6 w-6 text-primary" />
+              </div>
+              <h1 className="font-sans text-2xl font-bold text-foreground mb-2">
+                INFLUENIX Community
+              </h1>
+              <p className="text-sm text-muted-foreground mb-6">
+                Group chat join karne, photos &amp; files share karne aur sabke saath baat karne ke liye login karein.
+              </p>
+              <Link
+                to="/auth"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
+              >
+                Login / Sign Up
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="flex-1 flex flex-col min-h-0 sm:my-3 sm:rounded-2xl sm:border sm:border-border bg-background sm:bg-card/40 overflow-hidden">
+            {/* Telegram-style Group Header */}
+            <header className="shrink-0 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <img
+                  src={logoAsset.url}
+                  alt="INFLUENIX Community"
+                  className="h-10 w-10 rounded-full border border-primary/40 object-cover shrink-0"
+                />
+                <div className="min-w-0">
+                  <h1 className="font-sans text-base font-bold text-foreground truncate">
+                    INFLUENIX Community
+                  </h1>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <span className="inline-flex items-center gap-1 text-primary font-medium">
+                      <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                      {onlineCount} online
+                    </span>
+                    <span>•</span>
+                    <span className="inline-flex items-center gap-1">
+                      <Users size={12} />
+                      Group Chat
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen((v) => !v);
+                  if (searchOpen) setSearchQuery("");
+                }}
+                aria-label="Search messages"
+                className="rounded-xl p-2 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+              >
+                {searchOpen ? <X size={18} /> : <Search size={18} />}
+              </button>
+            </header>
+
+            {/* Search Bar */}
+            {searchOpen && (
+              <div className="shrink-0 border-b border-border bg-card/80 px-4 py-2">
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Messages ya member ka naam search karein..."
+                  autoFocus
+                  className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+              </div>
+            )}
+
+            {/* Pinned Message Banner */}
+            {pinnedMessage && (
+              <div className="shrink-0 flex items-center justify-between gap-3 border-b border-border bg-primary/10 px-4 py-2">
+                <button
+                  type="button"
+                  onClick={() => handleJumpToMessage(pinnedMessage.id)}
+                  className="flex items-center gap-2.5 min-w-0 text-left flex-1"
+                >
+                  <Pin size={14} className="text-primary shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-semibold text-primary">Pinned Message</p>
+                    <p className="text-xs text-foreground/90 truncate">
+                      {pinnedMessage.content || pinnedMessage.media_name || "Attachment"}
+                    </p>
+                  </div>
+                </button>
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => handleTogglePin(pinnedMessage)}
+                    aria-label="Unpin message"
+                    className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            {/* Messages Feed */}
+            <div
+              ref={feedRef}
+              onScroll={() => {
+                const el = feedRef.current;
+                if (!el) return;
+                const dist = el.scrollHeight - el.scrollTop - el.clientHeight;
+                if (dist < 120) setShowScrollDown(false);
+              }}
+              className="relative flex-1 overflow-y-auto px-2 sm:px-4 py-4 space-y-1"
+            >
+              {loadingMessages ? (
+                <div className="flex h-full items-center justify-center">
+                  <Loader2 className="h-6 w-6 animate-spin text-primary" />
+                </div>
+              ) : filteredMessages.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center text-center px-6">
+                  <div className="mb-3 h-12 w-12 rounded-full bg-primary/15 flex items-center justify-center">
+                    <MessageSquare className="h-6 w-6 text-primary" />
+                  </div>
+                  <p className="text-sm font-medium text-foreground">
+                    {searchQuery ? "Koi matching message nahi mila" : "Abhi koi message nahi hai"}
+                  </p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {searchQuery ? "Dusra keyword try karein." : "Pehla message bhej kar group chat shuru karein!"}
+                  </p>
+                </div>
+              ) : (
+                filteredMessages.map((msg, idx) => {
+                  const prev = idx > 0 ? filteredMessages[idx - 1] : undefined;
+                  const currentDay = formatDateDivider(msg.created_at);
+                  const prevDay = prev ? formatDateDivider(prev.created_at) : null;
+                  const showDivider = currentDay !== prevDay;
+
+                  return (
+                    <div key={msg.id}>
+                      {showDivider && (
+                        <div className="my-3 flex justify-center">
+                          <span className="rounded-full border border-border bg-card px-3 py-0.5 text-[11px] font-medium text-muted-foreground">
+                            {currentDay}
+                          </span>
+                        </div>
+                      )}
+                      <MessageBubble
+                        message={msg}
+                        repliedMessage={msg.reply_to_id ? messagesById.get(msg.reply_to_id) ?? null : null}
+                        reactions={reactionsByMsg.get(msg.id) ?? []}
+                        signedMediaUrl={msg.media_url ? signedUrls[msg.media_url] ?? null : null}
+                        currentUserId={user.id}
+                        isCurrentUserAdmin={isAdmin}
+                        onReply={(m) => {
+                          setReplyTo(m);
+                          textareaRef.current?.focus();
+                        }}
+                        onToggleReaction={handleToggleReaction}
+                        onTogglePin={handleTogglePin}
+                        onDelete={handleDelete}
+                        onJumpToMessage={handleJumpToMessage}
+                        onOpenLightbox={(url, name) => setLightbox({ url, name })}
+                      />
+                    </div>
+                  );
+                })
+              )}
+
+              {showScrollDown && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    scrollToBottom(true);
+                    setShowScrollDown(false);
+                  }}
+                  className="sticky bottom-3 left-1/2 -translate-x-1/2 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground shadow-lg"
+                >
+                  <ArrowDown size={14} />
+                  New messages
+                </button>
+              )}
+            </div>
+
+            {/* Composer Footer */}
+            <div className="shrink-0 border-t border-border bg-card px-3 sm:px-4 py-2.5">
+              {/* Reply Preview */}
+              {replyTo && (
+                <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border-l-2 border-primary bg-muted/50 px-3 py-1.5 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-primary truncate">Replying to {replyTo.sender_name}</p>
+                    <p className="text-muted-foreground truncate">
+                      {replyTo.content || replyTo.media_name || "Attachment"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReplyTo(null)}
+                    className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+
+              {/* Pending File Preview */}
+              {pendingFile && (
+                <div className="mb-2 flex items-center justify-between gap-3 rounded-xl border border-border bg-background px-3 py-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {pendingPreview && getMediaKind(pendingFile.type) === "image" ? (
+                      <img
+                        src={pendingPreview}
+                        alt={pendingFile.name}
+                        className="h-11 w-11 rounded-lg object-cover border border-border shrink-0"
+                      />
+                    ) : (
+                      <div className="h-10 w-10 rounded-lg bg-primary/15 flex items-center justify-center shrink-0">
+                        <FileText size={18} className="text-primary" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-foreground truncate">{pendingFile.name}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {(pendingFile.size / (1024 * 1024)).toFixed(2)} MB
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearPendingFile}
+                    className="rounded-lg p-1 text-muted-foreground hover:text-foreground"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              )}
+
+              {/* Emoji Picker */}
+              {showEmojiPicker && (
+                <div className="mb-2 flex flex-wrap gap-1.5 rounded-xl border border-border bg-popover p-2 shadow-md">
+                  {COMPOSER_EMOJIS.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => setText((prev) => prev + emoji)}
+                      className="rounded-lg p-1.5 text-lg hover:bg-muted transition-colors"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <form onSubmit={handleSend} className="flex items-end gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*,video/*,.pdf,.doc,.docx,.zip,.txt"
+                  onChange={handleFileChange}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={sending}
+                  aria-label="Attach photo, video or file"
+                  className="h-10 w-10 shrink-0 rounded-xl border border-border bg-background flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+                >
+                  <Paperclip size={18} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEmojiPicker((v) => !v)}
+                  disabled={sending}
+                  aria-label="Insert emoji"
+                  className="h-10 w-10 shrink-0 rounded-xl border border-border bg-background flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/50 transition-colors"
+                >
+                  <Smile size={18} />
+                </button>
+                <textarea
+                  ref={textareaRef}
+                  rows={1}
+                  value={text}
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      void handleSend();
+                    }
+                  }}
+                  placeholder="Message likhein..."
+                  className="flex-1 max-h-28 min-h-[40px] resize-none rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={sending || (!text.trim() && !pendingFile)}
+                  aria-label="Send message"
+                  className="h-10 w-10 shrink-0 rounded-xl bg-primary flex items-center justify-center text-primary-foreground hover:opacity-90 disabled:opacity-40 transition-opacity"
+                >
+                  {sending ? <Loader2 size={18} className="animate-spin" /> : <Send size={18} />}
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Image Lightbox */}
+      {lightbox && (
+        <div
+          onClick={() => setLightbox(null)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-background/90 backdrop-blur-sm p-4"
+        >
+          <button
+            type="button"
+            onClick={() => setLightbox(null)}
+            aria-label="Close preview"
+            className="absolute top-4 right-4 rounded-full bg-card border border-border p-2 text-foreground hover:bg-muted"
+          >
+            <X size={20} />
+          </button>
+          <img
+            src={lightbox.url}
+            alt={lightbox.name || "Photo preview"}
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-[88vh] max-w-[92vw] rounded-xl border border-border object-contain shadow-2xl"
+          />
+        </div>
+      )}
+    </div>
+  );
+}

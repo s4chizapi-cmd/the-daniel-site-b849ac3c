@@ -6,6 +6,7 @@ import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 const navLinks = [
   { label: "Home", href: "#home" },
   { label: "Courses", href: "#courses" },
+  { label: "Community", href: "/community" },
   { label: "Tools", href: "#products" },
   { label: "Downloader", href: "/downloader" },
   { label: "Support", href: "#contact" },

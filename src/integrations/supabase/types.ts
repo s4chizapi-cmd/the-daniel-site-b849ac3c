@@ -112,6 +112,91 @@ export type Database = {
         }
         Relationships: []
       }
+      community_messages: {
+        Row: {
+          content: string | null
+          created_at: string
+          id: string
+          is_admin: boolean
+          is_pinned: boolean
+          media_name: string | null
+          media_type: string | null
+          media_url: string | null
+          reply_to_id: string | null
+          sender_avatar: string | null
+          sender_name: string
+          user_id: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          is_admin?: boolean
+          is_pinned?: boolean
+          media_name?: string | null
+          media_type?: string | null
+          media_url?: string | null
+          reply_to_id?: string | null
+          sender_avatar?: string | null
+          sender_name: string
+          user_id: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          id?: string
+          is_admin?: boolean
+          is_pinned?: boolean
+          media_name?: string | null
+          media_type?: string | null
+          media_url?: string | null
+          reply_to_id?: string | null
+          sender_avatar?: string | null
+          sender_name?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "community_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_reactions: {
+        Row: {
+          created_at: string
+          emoji: string
+          id: string
+          message_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          emoji: string
+          id?: string
+          message_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          emoji?: string
+          id?: string
+          message_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_reactions_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "community_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       course_modules: {
         Row: {
           course_id: string
