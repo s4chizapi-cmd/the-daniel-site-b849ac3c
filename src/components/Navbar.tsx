@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { Menu, X, User, LogOut, ChevronDown, Crown, UserCircle, Users } from "lucide-react";
-import { Link, useNavigate } from "@/lib/router-compat";
+import { Link, useNavigate, useLocation } from "@/lib/router-compat";
+import { Link as RouterLink } from "@tanstack/react-router";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
 
 const navLinks = [
@@ -13,6 +14,8 @@ const navLinks = [
 ];
 
 const Navbar = () => {
+  const location = useLocation();
+  const authSearch = { redirect: location.pathname === "/community" ? "/community" : undefined };
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [user, setUser] = useState<any>(null);
@@ -205,9 +208,9 @@ const Navbar = () => {
               )}
             </div>
           ) : (
-            <Link to="/auth" className="px-5 py-2 text-[14px] font-medium text-primary-foreground bg-primary rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
+            <RouterLink to="/auth" search={authSearch} className="px-5 py-2 text-[14px] font-medium text-primary-foreground bg-primary rounded-full hover:bg-foreground/90 transition-all shadow-md hover:shadow-lg">
               Log in
-            </Link>
+            </RouterLink>
           )}
         </div>
 
@@ -275,9 +278,9 @@ const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <Link to="/auth" className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
+              <RouterLink to="/auth" search={authSearch} className="w-full bg-primary px-6 py-4 rounded-xl text-center text-base font-medium text-primary-foreground shadow-md">
                 Log in
-              </Link>
+              </RouterLink>
             )}
           </div>
         </div>

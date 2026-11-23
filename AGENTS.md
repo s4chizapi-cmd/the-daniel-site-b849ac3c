@@ -1,5 +1,7 @@
 # Architecture rules
 
+- Preserve the allowlisted community destination in auth search parameters for login and signup, and honor it only after existing account/device checks; this returns shared-link visitors without introducing open redirects.
+
 - Mount lower-homepage sections through DeferredSection near the viewport, preserving section IDs and navigation reveal events; this avoids downloading and querying every section at first paint.
 - Keep all personal query caches scoped by user ID and invalidate only relevant caches; never share enrolled content or signed media URLs in public caches.
 - Persist native-video progress on a throttled interval plus pause, hidden-tab and close events; embedded Drive/YouTube players cannot expose progress through native-video events.

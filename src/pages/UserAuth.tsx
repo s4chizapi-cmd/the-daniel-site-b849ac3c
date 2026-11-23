@@ -4,13 +4,14 @@ import { useNavigate, Link } from "@/lib/router-compat";
 import { toast } from "sonner";
 import { ArrowLeft } from "lucide-react";
 import { verifyDeviceLock, deviceErrorMessage } from "@/lib/deviceLock";
+import { communityAuthDestination } from "@/lib/auth-destination";
 
 const MAX_NAME = 100;
 const MAX_EMAIL = 255;
 const MIN_PASSWORD = 8;
 const MAX_PASSWORD = 72;
 
-const UserAuth = () => {
+const UserAuth = ({ returnTo }: { returnTo: string | undefined }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -71,6 +72,14 @@ const UserAuth = () => {
     }
 
     toast.success(isSignup ? "Account created!" : "Welcome back!");
+
+    // Both login and signup return community visitors after all existing checks.
+    const destination = communityAuthDestination(returnTo);
+    if (destination) {
+      await navigate(destination);
+      setLoading(false);
+      return;
+    }
 
     // If user has any enrolled courses, send them straight to dashboard.
     try {

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
-import { Link } from "@/lib/router-compat";
+import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { getCommunityMediaSignedUrls } from "@/lib/community-media.functions";
 import logoAsset from "@/assets/influenix-logo.jpg.asset.json";
@@ -493,6 +493,7 @@ export default function CommunityChat() {
               </p>
               <Link
                 to="/auth"
+                search={{ redirect: "/community" }}
                 className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90 transition-opacity"
               >
                 Login / Sign Up
